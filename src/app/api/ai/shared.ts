@@ -3,7 +3,7 @@ import { failureCode, spendAllowance, type ChatTurn } from "@/lib/ai";
 import { getAccess } from "@/lib/billing";
 import { one } from "@/lib/db";
 import { ensureBank, getQuestion, type Question } from "@/lib/questions";
-import { loadOwnedSession, type QuizSession } from "@/lib/quiz";
+import { isDeferred, loadOwnedSession, type QuizSession } from "@/lib/quiz";
 import { currentOwner, type Owner } from "@/lib/auth";
 
 export const fail = (status: number, error: string) => Response.json({ error }, { status });
@@ -41,7 +41,7 @@ export async function tutorContext(sessionId: unknown, questionId: unknown): Pro
   if (!session.question_ids.includes(questionId)) return fail(404, "That question isn't part of this session.");
   const q = getQuestion(questionId);
   if (!q) return fail(404, "Question not found.");
-  if (session.mode === "exam" && !session.finished_at) return fail(403, "The tutor is off during timed mock exams, like the real test.");
+  if (isDeferred(session) && !session.finished_at) return fail(403, session.mode === "exam" ? "The tutor is off during the official exam, like the real test." : "Answers are saved for the end in this session. Mia can help once you submit.");
   const attempt = await one(`select 1 from attempts where session_id = $1 and question_id = $2`, [sessionId, questionId]);
   return {
     session, owner, q,

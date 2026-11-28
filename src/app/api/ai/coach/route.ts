@@ -2,7 +2,7 @@ import { AiError, aiAvailable, cachedCoach, failureCode, spendAllowance, writeCo
 import { getAccess } from "@/lib/billing";
 import { DOMAIN_SHORT, getExam } from "@/lib/exams";
 import { ensureBank, getQuestion } from "@/lib/questions";
-import { loadOwnedSession, sessionAttempts } from "@/lib/quiz";
+import { isDeferred, loadOwnedSession, sessionAttempts } from "@/lib/quiz";
 import { fail, LIMIT_MESSAGE } from "../shared";
 
 export const maxDuration = 60;
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const loaded = await loadOwnedSession(body.sessionId);
   if (!loaded) return fail(404, "Session not found.");
   const { session, owner } = loaded;
-  if (session.mode === "exam" && !session.finished_at) return fail(403, "Finish the mock exam first.");
+  if (isDeferred(session) && !session.finished_at) return fail(403, "Submit the session first.");
   const exam = getExam(session.exam);
   if (!exam) return fail(404, "Session not found.");
 
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const review: SessionReview = {
     sessionId: session.id,
     examName: `${exam.code} ${exam.name}`,
-    mode: session.mode === "exam" ? "timed mock exam" : "practice",
+    mode: session.mode === "exam" ? "full-length timed exam" : session.time_limit_sec ? "timed practice" : "practice",
     score: `${correct}/${rows.length} correct`,
     avgSeconds: Math.round(rows.reduce((s, x) => s + (x.a.time_ms ?? 0), 0) / rows.length / 1000),
     domains,

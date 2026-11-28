@@ -6,6 +6,7 @@ import { getExam, type DomainId } from "./exams";
 import type { FlagRow } from "./flags";
 import { questionsFor, type Question } from "./questions";
 import { sampleIds } from "./samples";
+import { servicesOf } from "./serviceTags";
 
 const withoutSamples = (bank: Question[], exam: string) => {
   const ids = sampleIds(exam);
@@ -85,6 +86,11 @@ export function reviewQueue(attempts: AttemptRow[], flags: FlagRow[] = []): Revi
     if (box > 0 && box < GRADUATED_BOX && lastWrong) items.push({ questionId, box, dueAt, misses, lastWrong, flagged: isFlagged });
   }
   return items.sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
+}
+
+/** The queued questions that are due now. */
+export function dueIds(queue: ReviewItem[], now = Date.now()): Set<string> {
+  return new Set(queue.filter((r) => r.dueAt.getTime() <= now).map((r) => r.questionId));
 }
 
 export function dueCount(queue: ReviewItem[], now = Date.now()): number {
@@ -198,13 +204,18 @@ export interface Scope {
   areas: string[];
   /** Optional difficulty filter for practice sets: any of these levels. Empty or missing means all. */
   difficulty?: Question["difficulty"][];
+  /** Optional AWS services (or concept labels): any of these. */
+  services?: string[];
+  /** Whether a question also counts under its second service. */
+  second?: boolean;
 }
 
 export const FULL_SCOPE: Scope = { domains: [], areas: [] };
 
 export function inScope(q: Question, scope: Scope, exam: string): boolean {
   return (!scope.domains.length || scope.domains.includes(q.domain)) && (!scope.areas.length || scope.areas.includes(areaOf(exam, q.topic)))
-    && (!scope.difficulty?.length || scope.difficulty.includes(q.difficulty));
+    && (!scope.difficulty?.length || scope.difficulty.includes(q.difficulty))
+    && (!scope.services?.length || servicesOf(exam, q, !!scope.second).some((s) => scope.services!.includes(s)));
 }
 
 export interface SelectOptions {

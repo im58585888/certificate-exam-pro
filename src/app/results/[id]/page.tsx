@@ -13,7 +13,7 @@ import { getAccess, paymentsMode } from "@/lib/billing";
 import { getExam, PASS_DAYS, PASS_PRICE_CENTS } from "@/lib/exams";
 import { ensureBank, feedbackFor, getQuestion, toPublic } from "@/lib/questions";
 import { flagsFor } from "@/lib/flags";
-import { loadOwnedSession, sessionAttempts } from "@/lib/quiz";
+import { deadlineOf, isDeferred, loadOwnedSession, sessionAttempts, sessionLabel } from "@/lib/quiz";
 import { studySheet } from "@/lib/studysheet";
 
 export const metadata: Metadata = { title: "Results", robots: { index: false } };
@@ -27,7 +27,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
   if (!loaded) notFound();
   const { session, owner } = loaded;
   const attempts = await sessionAttempts(id);
-  if (!session.finished_at && session.mode === "exam") redirect(`/quiz/${id}`);
+  if (!session.finished_at && isDeferred(session)) redirect(`/quiz/${id}`);
   const exam = getExam(session.exam)!;
   const access = await getAccess(owner.userId, session.exam);
   const flagged = new Set((await flagsFor(owner, session.exam)).map((f) => f.question_id));
@@ -36,7 +36,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
   const items = session.question_ids.map((qid) => ({ q: getQuestion(qid)!, a: byQ.get(qid) })).filter((x) => x.q);
   const answered = items.filter((x) => x.a);
   const correct = answered.filter((x) => x.a!.correct).length;
-  const total = session.mode === "exam" ? items.length : answered.length;
+  const total = isDeferred(session) ? items.length : answered.length;
   const pct = total ? correct / total : 0;
   const scaled = Math.round(100 + 900 * pct);
   const avgSec = answered.length ? Math.round(answered.reduce((s, x) => s + (x.a!.time_ms ?? 0), 0) / answered.length / 1000) : 0;
@@ -50,14 +50,16 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
   const sheet = (await studySheet(owner, session.exam)).filter((t) => sessionTopics.has(t.topic));
   const newTopics = sheet.filter((t) => t.firstSessionId === id).length;
   const missedQs = answered.filter((x) => !x.a!.correct).map((x) => x.q);
-  if (session.mode === "exam") missedQs.push(...items.filter((x) => !x.a).map((x) => x.q));
+  if (isDeferred(session)) missedQs.push(...items.filter((x) => !x.a).map((x) => x.q));
   const dive = deepDive(missedQs);
 
+  const deadline = deadlineOf(session);
+  const overtimeMin = session.overtime && deadline && session.finished_at ? Math.max(0, Math.ceil((new Date(session.finished_at).getTime() - deadline) / 60000)) : 0;
   const ordered = [...items].sort((x, y) => Number(x.a?.correct ?? false) - Number(y.a?.correct ?? false));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <p className="eyebrow">{exam.code} · {session.mode === "exam" ? "Timed mock exam" : session.mode === "trial" ? "Free trial" : session.mode === "flagged" ? "Flagged questions" : "Practice session"} results</p>
+      <p className="eyebrow">{exam.code} · {sessionLabel(session)} results</p>
       <div className="mt-3 grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
         <div className="grid h-36 w-36 place-items-center rounded-full" style={{ background: `conic-gradient(var(--brand) ${pct * 360}deg, var(--line) 0)` }}>
           <div className="grid h-28 w-28 place-items-center rounded-full bg-bg text-center">
@@ -76,7 +78,8 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
           ) : (
             <h1 className="text-3xl font-extrabold">{pct >= 0.8 ? "Excellent work." : pct >= 0.6 ? "Solid progress." : "Good start. Now close the gaps."}</h1>
           )}
-          <p className="mt-2 text-soft">Average time per question: {avgSec}s{session.mode === "exam" ? ` (the real exam allows about ${Math.round((exam.examMinutes * 60) / exam.examQuestions)}s)` : ""}.</p>
+          <p className="mt-2 text-soft">Average time per question: {avgSec}s{session.time_limit_sec ? ` (the real exam allows about ${Math.round((exam.examMinutes * 60) / exam.examQuestions)}s)` : ""}.</p>
+          {overtimeMin > 0 && <p className="mt-1 text-sm font-semibold text-warn">⏱️ Finished {overtimeMin} min over your {Math.round(session.time_limit_sec! / 60)}-minute timer.</p>}
         </div>
       </div>
 

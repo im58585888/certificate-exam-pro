@@ -13,7 +13,7 @@ import { answeredCount, attemptsFor, selectQuestions, type Mode, type Scope } fr
 import { flagPromptDue, flagsFor, keepFlag, setFlag } from "@/lib/flags";
 import { FREE_TRIAL_QUESTIONS, getExam, TRIAL_NETWORK_CAP, PASS_DAYS, PASS_PRICE_CENTS, type DomainId } from "@/lib/exams";
 import { ensureBank, feedbackFor, getQuestion, grade, type Feedback, type Question } from "@/lib/questions";
-import { isExpired, loadOwnedSession } from "@/lib/quiz";
+import { isDeferred, isExpired, loadOwnedSession } from "@/lib/quiz";
 import { REPORT_REASONS } from "@/lib/reports";
 import { recordConversion } from "@/lib/traffic";
 import { activeOffer, discountedCents } from "@/lib/offers";
@@ -143,10 +143,11 @@ async function networkTrialUsage(ipHash: string, exam: string): Promise<number> 
 
 const COUNTS: Record<Mode, number[]> = {
   trial: [FREE_TRIAL_QUESTIONS],
-  practice: [10, 20, 30, 5],
+  practice: [10, 20, 30, 5, 65],
   reinforce: [10, 20],
-  review: [10, 20, 50],
-  flagged: [10, 20, 50],
+  // 500 = "all of them".
+  review: [10, 20, 50, 5, 500],
+  flagged: [10, 20, 50, 5, 500],
   exam: [65],
 };
 
@@ -163,7 +164,13 @@ export async function startQuizAction(form: FormData) {
     domains: [...new Set(domains)],
     areas: [...new Set(form.getAll("areas").map(String).filter((a) => isArea(examSlug, a)))],
     ...(levels.length && levels.length < 3 ? { difficulty: levels } : {}),
+    services: [...new Set(form.getAll("services").map(String).filter((s) => s && s.length <= 80))].slice(0, 60),
+    second: form.get("second") === "1",
   };
+  // Session setup (not for the free trial or the mock exam, which have fixed rules).
+  const custom = mode === "practice" || mode === "review" || mode === "flagged";
+  const timer = custom ? String(form.get("timer") ?? "off") : "off";
+  const deferred = custom && form.get("answers") === "end";
   const requested = Number(form.get("count")) || COUNTS[mode][0];
   let count = COUNTS[mode].includes(requested) ? requested : COUNTS[mode][0];
 
@@ -195,9 +202,15 @@ export async function startQuizAction(form: FormData) {
   const picked = selectQuestions({ exam: examSlug, mode: mode === "trial" && access.active ? "practice" : mode, count, scope, attempts, flags });
   if (picked.length === 0) redirect(`/practice/${examSlug}?empty=${mode}`);
 
+  // Timer: the mock exam's real limit; "pace" gives the real exam's time per question; "custom" is 5 to 180 minutes.
+  const minutes = mode === "exam" ? exam.examMinutes
+    : timer === "pace" ? Math.max(1, Math.round((picked.length * exam.examMinutes) / exam.examQuestions))
+    : timer === "custom" ? Math.min(180, Math.max(5, Math.round(Number(form.get("minutes")) || 0)))
+    : null;
+  const overtime = custom && minutes !== null && form.get("timeup") === "over";
   const row = await one<{ id: string }>(
-    `insert into quiz_sessions (user_id, anon_id, exam, mode, question_ids, time_limit_sec) values ($1, $2, $3, $4, $5, $6) returning id`,
-    [owner.userId ?? null, owner.anonId ?? null, examSlug, mode, picked.map((q) => q.id), mode === "exam" ? exam.examMinutes * 60 : null],
+    `insert into quiz_sessions (user_id, anon_id, exam, mode, question_ids, time_limit_sec, deferred, overtime) values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+    [owner.userId ?? null, owner.anonId ?? null, examSlug, mode, picked.map((q) => q.id), minutes ? minutes * 60 : null, deferred, overtime],
   );
   if (mode === "trial") {
     await recordTrial(owner, examSlug);
@@ -227,7 +240,7 @@ export async function submitAnswerAction(sessionId: string, questionId: string, 
 
   const existing = await one<{ picks: string[] }>(`select picks from attempts where session_id = $1 and question_id = $2`, [sessionId, questionId]);
   if (existing) {
-    if (session.mode !== "exam") return { status: "graded", feedback: feedbackFor(q, existing.picks) };
+    if (!isDeferred(session)) return { status: "graded", feedback: feedbackFor(q, existing.picks) };
     // Like the real test, exam answers can be changed until the exam is submitted.
     await query(`update attempts set picks = $3, correct = $4, created_at = now() where session_id = $1 and question_id = $2`, [sessionId, questionId, cleanPicks, grade(q, cleanPicks)]);
     return { status: "saved" };
@@ -247,7 +260,7 @@ export async function submitAnswerAction(sessionId: string, questionId: string, 
     [owner.userId ?? null, owner.anonId ?? null, sessionId, session.exam, questionId, cleanPicks, grade(q, cleanPicks), Math.max(0, Math.min(Math.round(timeMs), 3_600_000)), ipHash],
   );
   // Exam mode withholds feedback until the end, like the real test.
-  if (session.mode === "exam") return { status: "saved" };
+  if (isDeferred(session)) return { status: "saved" };
   return { status: "graded", feedback: feedbackFor(q, cleanPicks), flagPrompt: await flagPromptDue(owner, questionId) };
 }
 

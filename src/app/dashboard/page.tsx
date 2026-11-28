@@ -10,14 +10,13 @@ import { attemptsFor, dueCount, masteryBy, readiness, reviewQueue, weakestTopics
 import { DEFAULT_EXAM, EXAM_LIST, getExam } from "@/lib/exams";
 import { flagsFor } from "@/lib/flags";
 import { ensureBank, questionsFor } from "@/lib/questions";
-import { deadlineOf, isExpired, type QuizSession } from "@/lib/quiz";
+import { deadlineOf, isDeferred, isExpired, sessionLabel, type QuizSession } from "@/lib/quiz";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 const DAYS = 30;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-const MODE_NAME: Record<string, string> = { exam: "Timed mock exam", practice: "Practice", reinforce: "Weak areas", review: "Review mistakes", flagged: "Flagged questions" };
 const clock = (sec: number) => `${Math.floor(sec / 60)} min`;
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -93,8 +92,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
   for (const f of flags) { const t = topicOf.get(f.question_id); if (t) flagsByTopic.set(t, (flagsByTopic.get(t) ?? 0) + 1); }
   const topics = weakestTopics(attempts, bank, flags).map((t) => ({ key: t, mastery: topicMastery.get(t), flags: flagsByTopic.get(t) ?? 0 }));
 
-  const sessions = await query<{ id: string; mode: string; created_at: Date; n: number; ok: number; total: number }>(
-    `select s.id, s.mode, s.created_at, cardinality(s.question_ids) as total,
+  const sessions = await query<Pick<QuizSession, "id" | "mode" | "created_at" | "time_limit_sec" | "deferred"> & { n: number; ok: number; total: number }>(
+    `select s.id, s.mode, s.created_at, s.time_limit_sec, s.deferred, cardinality(s.question_ids) as total,
             count(a.id)::int as n, count(a.id) filter (where a.correct)::int as ok
      from quiz_sessions s left join attempts a on a.session_id = s.id
      where s.user_id = $1 and s.exam = $2 group by s.id order by s.created_at desc limit 8`,
@@ -145,7 +144,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
             {savedSessions.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{getExam(s.exam)?.code ?? s.exam.toUpperCase()} · {MODE_NAME[s.mode] ?? s.mode}</p>
+                  <p className="font-semibold">{getExam(s.exam)?.code ?? s.exam.toUpperCase()} · {sessionLabel(s)}</p>
                   <p className="text-xs text-muted">
                     {s.answered} of {s.question_ids.length} answered
                     {s.left !== null && <> · {s.paused_at ? `⏸ ${clock(s.left)} left on the clock` : `⏱ clock running, ${clock(s.left)} left`}</>}
@@ -154,8 +153,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
                 </div>
                 <form action={discardSavedAction}>
                   <input type="hidden" name="sessionId" value={s.id} />
-                  <button className="btn-ghost !px-3 !py-1.5 !text-xs" title={s.mode === "exam" ? "Submits the exam with the answers so far" : "Ends the session; your answers stay in your stats"}>
-                    {s.mode === "exam" ? "Submit as is" : "End session"}
+                  <button className="btn-ghost !px-3 !py-1.5 !text-xs" title={isDeferred(s) ? "Submits the session with the answers so far" : "Ends the session; your answers stay in your stats"}>
+                    {isDeferred(s) ? "Submit as is" : "End session"}
                   </button>
                 </form>
                 <Link className="btn-primary !px-4 !py-1.5 !text-sm" href={`/quiz/${s.id}`}>Resume</Link>
@@ -261,8 +260,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
                 {sessions.map((s) => (
                   <tr key={s.id} className="border-t border-line">
                     <td className="py-2">{new Date(s.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
-                    <td className="py-2 capitalize">{s.mode === "exam" ? "Mock exam" : s.mode === "reinforce" ? "Weak areas" : s.mode === "flagged" ? "Flagged" : s.mode}</td>
-                    <td className="py-2 text-right tabular-nums">{s.ok}/{s.mode === "exam" ? s.total : s.n}</td>
+                    <td className="py-2">{sessionLabel(s)}</td>
+                    <td className="py-2 text-right tabular-nums">{s.ok}/{isDeferred(s) ? s.total : s.n}</td>
                     <td className="py-2 text-right"><Link className="font-bold text-brand" href={`/results/${s.id}`}>Review</Link></td>
                   </tr>
                 ))}

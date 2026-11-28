@@ -16,10 +16,10 @@ export interface MapTile {
   focus?: number;
 }
 
-type Box = { x: number; y: number; w: number; h: number };
+export type Box = { x: number; y: number; w: number; h: number };
 type Placed<T> = T & Box;
 
-function squarify<T extends { v: number }>(items: T[], box: Box): Placed<T>[] {
+export function squarify<T extends { v: number }>(items: T[], box: Box): Placed<T>[] {
   const out: Placed<T>[] = [];
   let rest = [...items].filter((i) => i.v > 0).sort((a, b) => b.v - a.v);
   let { x, y, w, h } = box;

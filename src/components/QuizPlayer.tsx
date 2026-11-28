@@ -22,6 +22,12 @@ export interface QuizPlayerProps {
   initialFlags: string[];
   initial: Record<string, { picks: string[]; feedback?: Feedback }>;
   deadline: number | null;
+  /** Answers held back until the end (always for the official exam; optional for other sessions). */
+  deferred?: boolean;
+  /** When the timer runs out, keep going (marked as overtime) instead of submitting. */
+  overtime?: boolean;
+  /** The session's name in the bar, e.g. "Timed mistakes review". */
+  label?: string;
   signedIn: boolean;
   waitlist?: boolean;
   /** Exam code shown in the paywall, e.g. "AIF-C01". */
@@ -46,8 +52,9 @@ function formatClock(ms: number) {
   return `${h ? `${h}:` : ""}${String(m).padStart(h ? 2 : 1, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
-export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, deadline, signedIn, waitlist, examCode, tutor, canSave, sheetAccess, startAt, trialOffer }: QuizPlayerProps) {
-  const isExam = mode === "exam";
+export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, deadline, deferred, overtime, label, signedIn, waitlist, examCode, tutor, canSave, sheetAccess, startAt, trialOffer }: QuizPlayerProps) {
+  // "isExam": answers are saved without feedback and the session is submitted at the end, like the real test.
+  const isExam = mode === "exam" || !!deferred;
   const [answers, setAnswers] = useState(initial);
   const [index, setIndex] = useState(() => {
     const asked = startAt ? questions.findIndex((q) => q.id === startAt) : -1;
@@ -164,8 +171,8 @@ export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, 
   }, [deadline]);
   const remaining = deadline ? deadline - now : null;
   useEffect(() => {
-    if (remaining !== null && remaining <= 0) startTransition(async () => { await saveExamDraft(); finish(); });
-  }, [remaining, saveExamDraft, finish]);
+    if (remaining !== null && remaining <= 0 && !overtime) startTransition(async () => { await saveExamDraft(); finish(); });
+  }, [remaining, overtime, saveExamDraft, finish]);
 
   // Keyboard: 1–5 choose, Enter checks/advances.
   useEffect(() => {
@@ -192,7 +199,7 @@ export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, 
         {/* Session controls in one slim bar above the progress bar, so Mia can have the whole right column. */}
         <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-line pb-4">
           <p className="text-sm whitespace-nowrap">
-            <span className="eyebrow mr-2">{MODE_LABEL[mode]}</span>
+            <span className="eyebrow mr-2">{label ?? MODE_LABEL[mode]}</span>
             <b>{answeredCount}</b> <span className="text-soft">answered</span>
             {!isExam && answeredCount > 0 && <> · <b>{Math.round((correctSoFar / answeredCount) * 100)}%</b> <span className="text-soft">right</span></>}
           </p>
@@ -240,7 +247,9 @@ export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, 
             <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2 transition-all" style={{ width: `${((index + 1) / questions.length) * 100}%` }} />
           </div>
           {remaining !== null && (
-            <span className={`pill tabular-nums ${remaining < 10 * 60000 ? "bg-bad-soft text-bad" : "bg-surface-2 text-soft"}`}>{formatClock(remaining)}</span>
+            remaining <= 0 && overtime
+              ? <span className="pill tabular-nums bg-bad-soft text-bad" title="Time's up. Keep going: your results will show how far over you went.">+{formatClock(-remaining)} over</span>
+              : <span className={`pill tabular-nums ${remaining < 10 * 60000 ? "bg-bad-soft text-bad" : "bg-surface-2 text-soft"}`}>{formatClock(remaining)}</span>
           )}
         </div>
 
@@ -273,9 +282,9 @@ export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, 
               {!isLast && <button className="btn-primary" onClick={next} disabled={pending}>Next</button>}
               <button className={isLast ? "btn-primary" : "btn-ghost"} disabled={pending} onClick={() => {
                 const left = questions.length - Object.keys(answers).length - (draft.length === q.selectCount && !answers[q.id] ? 1 : 0);
-                if (left > 0 && !confirm(`${left} question${left > 1 ? "s are" : " is"} unanswered. Submit the exam anyway?`)) return;
+                if (left > 0 && !confirm(`${left} question${left > 1 ? "s are" : " is"} unanswered. Submit ${mode === "exam" ? "the exam" : "anyway"}?`)) return;
                 startTransition(async () => { if (await saveExamDraft()) finish(); });
-              }}>Submit exam</button>
+              }}>{mode === "exam" ? "Submit exam" : "Submit answers"}</button>
             </div>
           ) : feedback ? (
             <button className="btn-primary" onClick={next} disabled={pending}>{isLast ? "See results" : "Next question"}</button>

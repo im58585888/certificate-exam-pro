@@ -68,6 +68,10 @@ alter table attempts add column if not exists ip_hash text;
 alter table quiz_sessions add column if not exists saved_at timestamptz;
 alter table quiz_sessions add column if not exists paused_at timestamptz;
 alter table quiz_sessions add column if not exists paused_sec int not null default 0;
+-- Session setup: deferred = answers shown at the end (always true in effect for mock exams); overtime = keep going after the
+-- timer runs out instead of submitting automatically.
+alter table quiz_sessions add column if not exists deferred boolean not null default false;
+alter table quiz_sessions add column if not exists overtime boolean not null default false;
 create index if not exists attempts_ip_idx on attempts (ip_hash, created_at);
 
 create table if not exists password_resets (

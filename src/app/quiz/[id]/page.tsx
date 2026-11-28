@@ -10,7 +10,7 @@ import { QuizPlayer, type QuizPlayerProps } from "@/components/QuizPlayer";
 import { query } from "@/lib/db";
 import { flagsFor } from "@/lib/flags";
 import { ensureBank, feedbackFor, getQuestion, toPublic } from "@/lib/questions";
-import { deadlineOf, isExpired, loadOwnedSession, resumeSession, sessionAttempts } from "@/lib/quiz";
+import { deadlineOf, isDeferred, isExpired, loadOwnedSession, resumeSession, sessionAttempts, sessionLabel } from "@/lib/quiz";
 
 export const metadata: Metadata = { title: "Practice", robots: { index: false } };
 
@@ -31,7 +31,7 @@ export default async function QuizPage({ params, searchParams }: PageProps<"/qui
   const initial: QuizPlayerProps["initial"] = {};
   for (const a of await sessionAttempts(id)) {
     const q = getQuestion(a.question_id);
-    if (q) initial[q.id] = session.mode === "exam" ? { picks: a.picks } : { picks: a.picks, feedback: feedbackFor(q, a.picks) };
+    if (q) initial[q.id] = isDeferred(session) ? { picks: a.picks } : { picks: a.picks, feedback: feedbackFor(q, a.picks) };
   }
 
   const passActive = !!owner.userId && (await getAccess(owner.userId, session.exam)).active;
@@ -54,6 +54,9 @@ export default async function QuizPage({ params, searchParams }: PageProps<"/qui
       initialFlags={flagged}
       initial={initial}
       deadline={deadlineOf(session)}
+      deferred={isDeferred(session)}
+      overtime={!!session.overtime}
+      label={sessionLabel(session)}
       canSave={!!owner.userId && session.mode !== "trial" && passActive}
       startAt={typeof (await searchParams).q === "string" ? ((await searchParams).q as string) : undefined}
       trialOffer={trialOffer}
