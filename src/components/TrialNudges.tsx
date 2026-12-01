@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { MiaPose } from "./Mia";
+import { WEEKLY_FREE_QUESTIONS } from "@/lib/exams";
 
 // Free-trial pop-ups: a sign-up nudge after question 2, then (if they skip it) the half-price offer after question 3.
 // Each shows once per visitor; the offer also appears on the end-of-trial screen.
@@ -51,7 +52,7 @@ export function SignupNudge({ answered, correct, back, google, onClose }: { answ
     <Modal label="Create a free account" onClose={onClose}>
       <MiaPose pose="welcoming" height={120} className="mx-auto" />
       <h2 className="mt-2 text-xl font-extrabold">{title}</h2>
-      <p className="mt-1 text-sm text-soft">Create a free account so I can remember your progress, your weak spots and everything you&apos;ve learned. Your answers so far come with you.</p>
+      <p className="mt-1 text-sm text-soft">Create a free account so I can remember your progress, your weak spots and everything you&apos;ve learned. Your answers so far come with you, and you get {WEEKLY_FREE_QUESTIONS} new free questions every week.</p>
       <div className="mt-5 flex flex-col gap-2">
         {google && <a className="btn-primary !py-3" href={`/api/auth/google?next=${next}`}>Continue with Google</a>}
         <Link className={google ? "btn-ghost !py-2.5" : "btn-primary !py-3"} href={`/register?next=${next}`}>Sign up with email</Link>

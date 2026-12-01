@@ -8,7 +8,8 @@ import { areaOf, areasFor } from "@/lib/areas";
 import { currentOwner, getUser } from "@/lib/auth";
 import { getAccess } from "@/lib/billing";
 import { answeredCount, attemptsFor, dueIds, reviewQueue } from "@/lib/engine";
-import { FREE_TRIAL_QUESTIONS, getExam } from "@/lib/exams";
+import { FREE_TRIAL_QUESTIONS, getExam, WEEKLY_FREE_QUESTIONS } from "@/lib/exams";
+import { freeAllowance } from "@/lib/freeQuota";
 import { flagsFor } from "@/lib/flags";
 import { ensureBank, questionsFor } from "@/lib/questions";
 import { serviceTag } from "@/lib/serviceTags";
@@ -47,6 +48,7 @@ export default async function PracticeHub({ params, searchParams }: PageProps<"/
   const owner = await currentOwner();
   const attempts = owner ? await attemptsFor(owner, slug) : [];
   const used = owner ? await answeredCount(owner, slug) : 0;
+  const free = owner ? await freeAllowance(owner, slug) : { phase: "trial" as const, left: FREE_TRIAL_QUESTIONS, resets: null };
   const flags = owner ? await flagsFor(owner, slug) : [];
   const queue = reviewQueue(attempts, flags);
 
@@ -95,14 +97,21 @@ export default async function PracticeHub({ params, searchParams }: PageProps<"/
         </section>
       ) : (
         <div className="mt-8 grid items-start gap-5 md:grid-cols-2">
-          <ModeCard title="Free trial" body={used >= FREE_TRIAL_QUESTIONS ? "You've used all your free questions. Get a pass to keep practicing." : `${FREE_TRIAL_QUESTIONS - used} of ${FREE_TRIAL_QUESTIONS} free questions left, with full explanations.`}>
-            {used >= FREE_TRIAL_QUESTIONS ? (
-              <Link className="btn-primary w-full" href={user ? "/pricing" : "/register?next=/pricing"}>Get unlimited access</Link>
-            ) : (
+          <ModeCard title={free.phase === "weekly" ? "Free questions" : "Free trial"} body={
+            free.phase === "weekly"
+              ? (free.left > 0 ? `${free.left} of ${WEEKLY_FREE_QUESTIONS} free questions left this week, with full explanations.` : `You've used this week's ${WEEKLY_FREE_QUESTIONS} free questions. New ones arrive on Monday.`)
+              : free.phase === "none"
+                ? `You've used your free questions. Create a free account for ${WEEKLY_FREE_QUESTIONS} new questions every week.`
+                : `${free.left} of ${FREE_TRIAL_QUESTIONS} free questions left, with full explanations.`}>
+            {free.left > 0 ? (
               <form action={startQuizAction}>
                 <input type="hidden" name="exam" value={slug} /><input type="hidden" name="mode" value="trial" />
-                <button className="btn-primary w-full">{used ? "Continue free trial" : "Start free trial"}</button>
+                <button className="btn-primary w-full">{free.phase === "weekly" ? `Practise ${free.left} free` : used ? "Continue free trial" : "Start free trial"}</button>
               </form>
+            ) : free.phase === "none" ? (
+              <Link className="btn-primary w-full" href={`/register?next=${encodeURIComponent(`/practice/${slug}`)}`}>Create a free account</Link>
+            ) : (
+              <Link className="btn-primary w-full" href="/pricing">Get unlimited access</Link>
             )}
           </ModeCard>
           <ModeCard title="Practice set" body="Practise by AWS service, exam domain, topic and difficulty. Untimed or against a timer you set, review your mistakes by service, or take the official-length exam." locked>

@@ -10,11 +10,15 @@ import { deepDive } from "@/lib/deepdive";
 import { DOMAIN_LABEL, ExplanationPanel, OptionList, QuestionMeta, QuestionText } from "@/components/QuestionParts";
 import { aiAvailable } from "@/lib/ai";
 import { getAccess, paymentsMode } from "@/lib/billing";
-import { getExam, PASS_DAYS, PASS_PRICE_CENTS } from "@/lib/exams";
+import { getExam, PASS_DAYS, PASS_PRICE_CENTS, WEEKLY_FREE_QUESTIONS } from "@/lib/exams";
 import { ensureBank, feedbackFor, getQuestion, toPublic } from "@/lib/questions";
 import { flagsFor } from "@/lib/flags";
 import { deadlineOf, isDeferred, loadOwnedSession, sessionAttempts, sessionLabel } from "@/lib/quiz";
 import { studySheet } from "@/lib/studysheet";
+import { serviceTag } from "@/lib/serviceTags";
+import { freeAllowance } from "@/lib/freeQuota";
+import { googleConfigured } from "@/lib/google";
+import { FreeNext, type SessionService, type WeakService } from "@/components/FreeNext";
 
 export const metadata: Metadata = { title: "Results", robots: { index: false } };
 
@@ -55,6 +59,31 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
 
   const deadline = deadlineOf(session);
   const overtimeMin = session.overtime && deadline && session.finished_at ? Math.max(0, Math.ceil((new Date(session.finished_at).getTime() - deadline) / 60000)) : 0;
+  // Without a pass: this session's services and the ones to fix first (most missed), for the free-account prompt.
+  const services: SessionService[] = [];
+  const weak: WeakService[] = [];
+  if (!access.active) {
+    const bySvc = new Map<string, SessionService>();
+    for (const x of answered) {
+      const name = serviceTag(session.exam, x.q).main;
+      const v = bySvc.get(name) ?? { name, right: 0, total: 0 };
+      v.total++;
+      if (x.a!.correct) v.right++;
+      bySvc.set(name, v);
+    }
+    services.push(...[...bySvc.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)));
+    const missedBy = new Map<string, WeakService>();
+    for (const q of missedQs) {
+      const name = serviceTag(session.exam, q).main;
+      const w = missedBy.get(name) ?? { name, missed: 0, tip: q.explanation.examTip ?? "" };
+      w.missed++;
+      missedBy.set(name, w);
+    }
+    weak.push(...[...missedBy.values()].sort((a, b) => b.missed - a.missed || a.name.localeCompare(b.name)).slice(0, 3));
+  }
+  const allowance = !access.active && owner.userId ? await freeAllowance(owner, session.exam) : null;
+  const passLabel = paymentsMode === "waitlist" ? "Get notified when passes launch" : `Unlock ${exam.code}: ${PASS_DAYS} days for $${(PASS_PRICE_CENTS / 100).toFixed(2)}`;
+
   const ordered = [...items].sort((x, y) => Number(x.a?.correct ?? false) - Number(y.a?.correct ?? false));
 
   return (
@@ -145,20 +174,8 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
       )}
 
       {!access.active ? (
-        <div className="card mt-8 bg-gradient-to-br from-[#4338CA] to-[#A21CAF] p-7 text-white">
-          <h2 className="text-2xl font-extrabold">Keep going with unlimited practice</h2>
-          <ul className="mt-3 space-y-1 text-white/90">
-            <li>✓ The full question bank, with detailed explanations for every option</li>
-            <li>✓ Missed questions come back on a spaced schedule until you&apos;ve got them</li>
-            <li>✓ Timed 65-question mock exams and readiness analytics</li>
-          </ul>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link className="btn !bg-white !px-6 !py-3 !text-[#4338CA]" href={owner.userId || paymentsMode === "waitlist" ? "/pricing" : "/register?next=/pricing"}>
-              {paymentsMode === "waitlist" ? "Get notified when passes launch" : `Unlock ${exam.code}: ${PASS_DAYS} days for $${(PASS_PRICE_CENTS / 100).toFixed(2)}`}
-            </Link>
-            {!owner.userId && <Link className="font-bold text-white underline underline-offset-4" href="/register?next=/dashboard">Or create a free account to save these results</Link>}
-          </div>
-        </div>
+        <FreeNext sessionId={id} exam={session.exam} examCode={exam.code} signedIn={!!owner.userId} google={googleConfigured}
+          allowance={allowance} weak={weak} services={services} passLabel={passLabel} weeklyCount={WEEKLY_FREE_QUESTIONS} />
       ) : (
         <div className="mt-8 flex flex-wrap gap-3">
           <Link className="btn-primary" href={`/practice/${session.exam}`}>Start another session</Link>

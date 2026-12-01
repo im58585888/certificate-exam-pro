@@ -43,7 +43,11 @@ export default async function StudySheetPage({ params, searchParams }: PageProps
   const access = user ? await getAccess(user.id, slug) : null;
 
   // The study sheet is part of the exam pass. Everyone else sees what it does and how to unlock it.
-  if (!access?.active) return <Locked exam={exam} practised={topics.length} access={user ? "no-pass" : "signed-out"} back={back} />;
+  if (!access?.active) {
+    // Free accounts see their top three services to fix; the full heat map, notes and Mia's plan come with the pass.
+    const top = user ? studyData(topics).fallbackGroups.slice(0, 3).map((g) => ({ service: g.service, missed: g.ids.length })) : [];
+    return <Locked exam={exam} practised={topics.length} access={user ? "no-pass" : "signed-out"} back={back} top={top} />;
+  }
 
   const notebook = await loadNotebook(user!.id, slug);
   const data = studyData(topics);
@@ -71,7 +75,7 @@ export default async function StudySheetPage({ params, searchParams }: PageProps
   );
 }
 
-function Locked({ exam, practised, access, back }: { exam: NonNullable<ReturnType<typeof getExam>>; practised: number; access: "no-pass" | "signed-out"; back: string | null }) {
+function Locked({ exam, practised, access, back, top }: { exam: NonNullable<ReturnType<typeof getExam>>; practised: number; access: "no-pass" | "signed-out"; back: string | null; top: { service: string; missed: number }[] }) {
   const features = [
     ["🗺️", "A heat map of your gaps", "Every AWS service you've missed questions on, sized by how much there is to fix, with Mia's top three to fix first."],
     ["📌", "Save from the AI tutor", "Keep explanations, tables and diagrams from any practice question."],
@@ -89,6 +93,20 @@ function Locked({ exam, practised, access, back }: { exam: NonNullable<ReturnTyp
           ? `You've already practised ${practised} topic${practised === 1 ? "" : "s"}. They're ready to go on your study sheet as soon as you unlock it.`
           : "Everything you study, organised in one tidy place, built from your practice."}
       </p>
+      {top.length > 0 && (
+        <section className="card clear-both mt-6 p-5" aria-labelledby="top-fix">
+          <h2 id="top-fix" className="font-extrabold">Your top {top.length} to fix <span className="pill ml-1 bg-ok-soft align-middle text-xs text-ok">Free account</span></h2>
+          <ol className="mt-3 grid gap-2">
+            {top.map((t, i) => (
+              <li key={t.service} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-extrabold text-on-brand">{i + 1}</span>
+                <span className="font-bold">{t.service}</span><span className="text-sm text-muted">· {t.missed} to fix</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-sm text-soft">The full heat map, every question with the rule to remember, and Mia&apos;s study plan come with the pass.</p>
+        </section>
+      )}
       <div className="clear-both mt-6 grid gap-3 sm:grid-cols-2">
         {features.map(([icon, title, body]) => (
           <div key={title} className="card p-4">

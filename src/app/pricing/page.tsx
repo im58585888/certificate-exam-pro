@@ -6,7 +6,7 @@ import { getAccess, paymentsMode } from "@/lib/billing";
 import { MiaPose } from "@/components/Mia";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { activeOffer, discountedCents, hadOffer, money, OFFER_PERCENT } from "@/lib/offers";
-import { EXAM_LIST, FREE_TRIAL_QUESTIONS, PASS_DAYS, PASS_PRICE_CENTS } from "@/lib/exams";
+import { EXAM_LIST, FREE_TRIAL_QUESTIONS, PASS_DAYS, PASS_PRICE_CENTS, WEEKLY_FREE_QUESTIONS } from "@/lib/exams";
 import { AI_DAILY } from "@/lib/ai";
 import { REFUND_DAYS } from "@/lib/seo";
 
@@ -43,11 +43,13 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14">
-      {(reason === "trial" || reason === "trial-used") && (
+      {(reason === "trial" || reason === "trial-used" || reason === "weekly") && (
         <p className="mx-auto mb-6 max-w-2xl rounded-xl bg-brand-soft px-4 py-3 text-center font-semibold text-brand">
-          {reason === "trial"
-            ? <>You&apos;ve used your {FREE_TRIAL_QUESTIONS} free questions for this exam. Nice work getting started.</>
-            : <>You&apos;ve already used your free {offerExam?.code ?? ""} questions on this device or network.</>}
+          {reason === "weekly"
+            ? <>You&apos;ve used this week&apos;s {WEEKLY_FREE_QUESTIONS} free {offerExam?.code ?? ""} questions. New ones arrive on Monday.</>
+            : reason === "trial"
+              ? <>You&apos;ve used your {FREE_TRIAL_QUESTIONS} free questions for this exam. Nice work getting started.{!user && <> <Link href="/register?next=/dashboard" className="underline underline-offset-4">Create a free account</Link> for {WEEKLY_FREE_QUESTIONS} more every week.</>}</>
+              : <>You&apos;ve already used your free {offerExam?.code ?? ""} questions on this device or network.</>}
         </p>
       )}
       {offer && offerExam && (
@@ -74,7 +76,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
         One {price} pass unlocks one exam for {PASS_DAYS} days. No subscription: buy a pass when you&apos;re studying and let it lapse when you&apos;ve passed.
       </p>
 
-      <div className="mt-10 grid gap-5 lg:grid-cols-3">
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
         <div className="card flex flex-col p-7">
           <h2 className="text-lg font-extrabold">Free trial</h2>
           <p className="mt-2 text-4xl font-extrabold">$0</p>
@@ -83,6 +85,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
             <li>✓ {FREE_TRIAL_QUESTIONS} questions on each exam</li>
             <li>✓ Full explanations on every question</li>
             <li>✓ Results with a domain breakdown</li>
+            <li className="text-muted">– Progress isn&apos;t saved</li>
           </ul>
           <div className="mt-7 space-y-2">
             {EXAM_LIST.map((exam) => (
@@ -95,6 +98,28 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
           </div>
         </div>
 
+        <div className="card relative flex flex-col border-2 !border-ok/60 p-7">
+          <span className="pill absolute -top-3 left-7 bg-ok text-on-brand">New</span>
+          <h2 className="text-lg font-extrabold">Free account</h2>
+          <p className="mt-2 text-4xl font-extrabold">$0</p>
+          <p className="text-sm text-muted">Sign up with Google or email</p>
+          <ul className="mt-6 flex-1 space-y-2 text-soft">
+            <li>✓ Everything in the free trial</li>
+            <li>✓ <b className="text-ink">{WEEKLY_FREE_QUESTIONS} new questions every week</b> on each exam</li>
+            <li>✓ Your progress and results saved</li>
+            <li>✓ Your top 3 AWS services to fix</li>
+          </ul>
+          <div className="mt-7">
+            {user ? (
+              <Link href="/practice" className="btn-ghost w-full">You have one: practise free</Link>
+            ) : (
+              <Link href="/register?next=/dashboard" className="btn-primary w-full !py-3">Create a free account</Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
         {exams.map(({ exam, access }) => (
           <div key={exam.slug} className="card relative flex flex-col border-2 !border-brand p-7">
             <span className="pill absolute -top-3 left-7 bg-brand text-on-brand">{exam.code}</span>

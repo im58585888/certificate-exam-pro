@@ -1,5 +1,6 @@
 "use client";
 
+import { WEEKLY_FREE_QUESTIONS } from "@/lib/exams";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { finishQuizAction, keepFlagAction, saveQuizAction, setFlagAction, submitAnswerAction } from "@/app/actions";
@@ -323,6 +324,7 @@ export function QuizPlayer({ sessionId, mode, questions, initialFlags, initial, 
                   <Link className="btn-primary !py-3" href={waitlist || signedIn ? "/pricing" : "/register?next=/pricing"}>{waitlist ? "Get notified when passes launch" : `Unlock ${examCode} for $9.99`}</Link>
                   <button className="btn-ghost" onClick={finish}>See my trial results</button>
                 </div>
+                {!signedIn && <p className="mt-3 text-sm text-soft">Or <Link className="font-bold text-brand" href="/register?next=/dashboard">create a free account</Link> for {WEEKLY_FREE_QUESTIONS} new questions every week.</p>}
               </>
             )}
           </div>

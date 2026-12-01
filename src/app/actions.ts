@@ -9,7 +9,7 @@ import { mailConfigured, sendMail } from "@/lib/mailer";
 import { allowAttempt, appOrigin, clientIpHash, recordAttempt } from "@/lib/request";
 import { getAccess, grantPass, paymentsMode, stripe } from "@/lib/billing";
 import { isArea } from "@/lib/areas";
-import { answeredCount, attemptsFor, selectQuestions, type Mode, type Scope } from "@/lib/engine";
+import { attemptsFor, selectQuestions, type Mode, type Scope } from "@/lib/engine";
 import { flagPromptDue, flagsFor, keepFlag, setFlag } from "@/lib/flags";
 import { FREE_TRIAL_QUESTIONS, getExam, TRIAL_NETWORK_CAP, PASS_DAYS, PASS_PRICE_CENTS, type DomainId } from "@/lib/exams";
 import { ensureBank, feedbackFor, getQuestion, grade, type Feedback, type Question } from "@/lib/questions";
@@ -18,6 +18,7 @@ import { REPORT_REASONS } from "@/lib/reports";
 import { recordConversion } from "@/lib/traffic";
 import { activeOffer, discountedCents } from "@/lib/offers";
 import { recordTrial, trialBlocked } from "@/lib/trial";
+import { freeAllowance } from "@/lib/freeQuota";
 import { CONTACT_TOPICS, isContactTopic } from "@/lib/contact";
 
 // ---------- Auth ----------
@@ -178,13 +179,19 @@ export async function startQuizAction(form: FormData) {
   const access = await getAccess(user?.id, examSlug);
   const owner: Owner = user ? { userId: user.id } : { anonId: await ensureAnonId() };
 
+  let weekly = false;
   if (!access.active) {
     if (mode !== "trial") redirect(user ? "/pricing" : `/register?next=${encodeURIComponent("/pricing")}`);
-    const left = FREE_TRIAL_QUESTIONS - (await answeredCount(owner, examSlug));
-    if (left <= 0) redirect(`/pricing?reason=trial&exam=${examSlug}`);
-    // One free trial per person: a second one from this browser, device or (beyond two people) network is refused.
-    if (await trialBlocked(owner, examSlug)) redirect(`/pricing?reason=trial-used&exam=${examSlug}`);
-    if ((await networkTrialUsage(await clientIpHash(), examSlug)) >= TRIAL_NETWORK_CAP) redirect(`/pricing?reason=trial-used&exam=${examSlug}`);
+    // The one-time trial, then (free accounts only) a few new questions every week.
+    const free = await freeAllowance(owner, examSlug);
+    const left = free.left;
+    weekly = free.phase === "weekly";
+    if (left <= 0) redirect(`/pricing?reason=${free.phase === "weekly" ? "weekly" : "trial"}&exam=${examSlug}`);
+    if (free.phase === "trial") {
+      // One free trial per person: a second one from this browser, device or (beyond two people) network is refused.
+      if (await trialBlocked(owner, examSlug)) redirect(`/pricing?reason=trial-used&exam=${examSlug}`);
+      if ((await networkTrialUsage(await clientIpHash(), examSlug)) >= TRIAL_NETWORK_CAP) redirect(`/pricing?reason=trial-used&exam=${examSlug}`);
+    }
     // Resume an unfinished trial rather than dealing a fresh set (otherwise skipping would reveal unlimited questions).
     const [clause, param] = ownerClause(owner, 2);
     const open = await one<{ id: string }>(
@@ -212,7 +219,7 @@ export async function startQuizAction(form: FormData) {
     `insert into quiz_sessions (user_id, anon_id, exam, mode, question_ids, time_limit_sec, deferred, overtime) values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
     [owner.userId ?? null, owner.anonId ?? null, examSlug, mode, picked.map((q) => q.id), minutes ? minutes * 60 : null, deferred, overtime],
   );
-  if (mode === "trial") {
+  if (mode === "trial" && !weekly) {
     await recordTrial(owner, examSlug);
     await recordConversion("trial");
   }
@@ -250,8 +257,9 @@ export async function submitAnswerAction(sessionId: string, questionId: string, 
   // Only free answers carry a network fingerprint; paid usage is never tracked by IP.
   const ipHash = access.active ? null : await clientIpHash();
   if (ipHash) {
-    if ((await answeredCount(owner, session.exam)) >= FREE_TRIAL_QUESTIONS) return { status: "paywall" };
-    if ((await networkTrialUsage(ipHash, session.exam)) >= TRIAL_NETWORK_CAP) return { status: "paywall" };
+    const free = await freeAllowance(owner, session.exam);
+    if (free.left <= 0) return { status: "paywall" };
+    if (free.phase === "trial" && (await networkTrialUsage(ipHash, session.exam)) >= TRIAL_NETWORK_CAP) return { status: "paywall" };
   }
 
   await query(

@@ -80,6 +80,8 @@ export const EXAM_LIST: ExamInfo[] = [EXAMS["clf-c02"], EXAMS["aif-c01"], EXAMS[
 export const DEFAULT_EXAM = "saa-c03";
 
 export const FREE_TRIAL_QUESTIONS = 10;
+/** New free questions per exam each week for free accounts, after the trial. */
+export const WEEKLY_FREE_QUESTIONS = 10;
 /** Free questions allowed per network (hashed IP) per exam per 30 days across all visitors and free accounts. */
 export const TRIAL_NETWORK_CAP = Number(process.env.TRIAL_NETWORK_CAP) || 20;
 /** One pass unlocks one exam. */
