@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { EXAM_LIST } from "@/lib/exams";
 import { ARTICLES } from "@/lib/library";
 import { graph } from "@/lib/seo";
+import { SLUG as DB_SLUG, SUMMARY as DB_SUMMARY, TITLE as DB_TITLE } from "./aws-databases-visual-cheat-sheet/data";
 
 export const metadata: Metadata = {
   title: { absolute: "AWS Certification Guides: Roadmap, Costs, Readiness · Certificate Exam Pro" },
@@ -21,6 +22,11 @@ export default function Guides() {
       <Breadcrumbs items={crumbs} />
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">AWS certification guides</h1>
       <div className="mt-8 grid gap-3">
+        <Link href={`/guides/${DB_SLUG}`} className="card border-brand p-5 hover:border-brand">
+          <span className="pill bg-brand-soft text-brand">Visual cheat sheet</span>
+          <span className="mt-2 block text-lg font-extrabold">{DB_TITLE}</span>
+          <span className="mt-1 block text-soft">{DB_SUMMARY}</span>
+        </Link>
         {ARTICLES.map((a) => (
           <Link key={a.slug} href={`/guides/${a.slug}`} className="card p-5 hover:border-brand">
             <span className="block text-lg font-extrabold">{a.title}</span>
