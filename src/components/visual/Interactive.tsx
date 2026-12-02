@@ -1,26 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { FAMILY, QUIZ, SERVICES, type Fam } from "./data";
-import s from "./page.module.css";
+import s from "./sheet.module.css";
 
-export function ServiceGrid() {
-  const [filter, setFilter] = useState<Fam | "all">("all");
-  const shown = SERVICES.filter((v) => filter === "all" || v.f === filter);
+// Interactive parts of the visual cheat sheets: filterable service cards and a tap-to-answer quiz.
+// `f` is a color key styled in sheet.module.css ([data-f=...]).
+
+export interface SheetService { f: string; name: string; speed?: string; one: string; analogy?: string; clues: string[]; trap: string }
+export interface QuizItem { q: string; options: string[]; answer: number; why: string }
+
+export function ServiceGrid({ services, families, filterLabel = "Filter by type" }: { services: SheetService[]; families: Record<string, string>; filterLabel?: string }) {
+  const [filter, setFilter] = useState("all");
+  const used = Object.keys(families).filter((f) => services.some((v) => v.f === f));
+  const shown = services.filter((v) => filter === "all" || v.f === filter);
   return (
     <>
-      <div className={s.filters} role="group" aria-label="Filter by database type">
-        {(["all", ...Object.keys(FAMILY)] as (Fam | "all")[]).map((f) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === "all" ? "All" : FAMILY[f]}</button>
+      <div className={s.filters} role="group" aria-label={filterLabel}>
+        {["all", ...used].map((f) => (
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === "all" ? "All" : families[f]}</button>
         ))}
       </div>
       <div className={s.grid}>
         {shown.map((v) => (
           <article key={v.name} className={`card ${s.svcCard}`} data-f={v.f}>
-            <span className={s.speed} title="Typical latency">{v.speed}</span>
-            <span className={s.fam}>{FAMILY[v.f]}</span>
+            {v.speed && <span className={s.speed} title="Typical latency">{v.speed}</span>}
+            <span className={s.fam}>{families[v.f]}</span>
             <h3>{v.name}</h3>
             <p className={s.one}>{v.one}</p>
+            {v.analogy && <p className={s.analogy}><span aria-hidden>💡</span> {v.analogy}</p>}
             <div>
               <p className={s.lbl}>Clue words</p>
               <div className={s.clues}>{v.clues.map((c) => <span key={c} className={s.clue}>{c}</span>)}</div>
@@ -33,11 +40,11 @@ export function ServiceGrid() {
   );
 }
 
-export function Quiz() {
+export function Quiz({ items }: { items: QuizItem[] }) {
   const [picked, setPicked] = useState<Record<number, number>>({});
   return (
     <div className={s.quiz}>
-      {QUIZ.map((q, i) => {
+      {items.map((q, i) => {
         const p = picked[i];
         return (
           <div key={i} className={`card ${s.qz}`}>

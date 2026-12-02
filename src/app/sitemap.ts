@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...COMPARISONS.map((p) => ({ url: `${base}/aws/compare/${p.slug}`, lastModified: at(p.reviewed), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${base}/guides`, changeFrequency: "monthly" as const, priority: 0.6 },
     { url: `${base}/guides/aws-databases-visual-cheat-sheet`, lastModified: at("2026-12-01"), changeFrequency: "monthly" as const, priority: 0.7 },
+    { url: `${base}/guides/aws-data-analytics-visual-cheat-sheet`, lastModified: at("2026-12-01"), changeFrequency: "monthly" as const, priority: 0.7 },
     ...ARTICLES.map((p) => ({ url: `${base}/guides/${p.slug}`, lastModified: at(p.reviewed), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${base}/changelog`, lastModified: at(CHANGELOG[0].date), changeFrequency: "weekly" as const, priority: 0.5 },
   ];

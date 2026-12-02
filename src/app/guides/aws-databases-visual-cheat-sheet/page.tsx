@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Breadcrumbs, breadcrumbLd } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, SITE_URL } from "@/lib/seo";
-import { FAMILY, NUMBERS, PAIRS, REFERENCES, SLUG, TITLE, TREE } from "./data";
-import { Quiz, ServiceGrid } from "./Interactive";
-import s from "./page.module.css";
+import { FAMILY, NUMBERS, PAIRS, QUIZ, REFERENCES, SERVICES, SLUG, TITLE, TREE } from "./data";
+import { Quiz, ServiceGrid } from "@/components/visual/Interactive";
+import s from "@/components/visual/sheet.module.css";
 
 const PUBLISHED = "2026-12-01";
 const META_TITLE = "AWS Databases Cheat Sheet (2026): SQL vs NoSQL, Visualized for AWS Exams";
@@ -133,7 +133,7 @@ export default function DatabasesVisual() {
       <section id="services">
         <h2>3. Every AWS database on one card</h2>
         <p className={s.sub}>The clue words are the phrases exam questions use. The red box is the wrong answer that most often looks right.</p>
-        <ServiceGrid />
+        <ServiceGrid services={SERVICES} families={FAMILY} filterLabel="Filter by database type" />
       </section>
 
       <section id="speed">
@@ -173,7 +173,7 @@ export default function DatabasesVisual() {
       <section id="quiz">
         <h2>7. Quick check: 5 scenarios</h2>
         <p className={s.sub}>Tap an answer. Then try full exam-style questions free.</p>
-        <Quiz />
+        <Quiz items={QUIZ} />
       </section>
 
       <div className={s.cta}>

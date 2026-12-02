@@ -115,3 +115,60 @@
 .cta h2 { color: var(--on-brand); }
 .cta p { font-size: 15px; opacity: .9; }
 .ctaBtn { padding: 12px 20px; border-radius: 99px; background: var(--on-brand); color: var(--brand); font-weight: 800; white-space: nowrap; }
+
+/* Analytics sheet: stage colors reuse the family hues. */
+.page [data-f="store"] { --c: var(--rel); --c-soft: var(--rel-soft); }
+.page [data-f="catalog"] { --c: var(--time); --c-soft: var(--time-soft); }
+.page [data-f="transform"] { --c: var(--kv); --c-soft: var(--kv-soft); }
+.page [data-f="govern"] { --c: var(--mem); --c-soft: var(--mem-soft); }
+.page [data-f="query"] { --c: var(--ana); --c-soft: var(--ana-soft); }
+.page [data-f="search"] { --c: var(--graph); --c-soft: var(--graph-soft); }
+.page [data-f="viz"] { --c: var(--doc); --c-soft: var(--doc-soft); }
+
+.analogy { padding: 7px 10px; border-radius: 10px; background: var(--c-soft); font-size: 13px; }
+
+/* Pipeline: stages left to right, stacked on phones. */
+.pipe { margin-top: 18px; padding: 18px; }
+.stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+.stage { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-top: 4px solid var(--c); border-radius: 12px; background: var(--c-soft); }
+.stage:not(:last-child)::after { content: "→"; position: absolute; top: 40%; right: -18px; font-weight: 800; color: var(--muted); }
+.stageName { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--c); }
+.stageQ { font-size: 12.5px; color: var(--soft); }
+.chip { align-self: flex-start; padding: 4px 9px; border-radius: 8px; background: var(--surface); border: 1.5px solid var(--c); color: var(--ink); font-size: 13px; font-weight: 800; }
+.span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; padding: 10px 12px; border: 1.5px dashed var(--c); border-radius: 12px; background: var(--c-soft); font-size: 13.5px; }
+.span b { color: var(--c); }
+@media (max-width: 760px) {
+  .stages { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .stage:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -19px; left: 50%; }
+}
+
+/* Row vs column storage */
+.storeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+@media (max-width: 760px) { .storeGrid { grid-template-columns: minmax(0, 1fr); } }
+.storeCard { padding: 14px; }
+.storeCard h3 { font-size: 15px; font-weight: 800; }
+.cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 10px; }
+.cell { padding: 4px 3px; border-radius: 5px; background: var(--surface-2); color: var(--muted); font-size: 11px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cell[data-hd] { font-weight: 800; color: var(--soft); background: transparent; }
+.cell[data-read] { background: var(--c); color: var(--surface); font-weight: 700; }
+.folders { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; }
+.folder { padding: 5px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.folder[data-read] { background: var(--c); color: var(--surface); font-weight: 700; }
+.scan { margin-top: 10px; font-size: 13px; color: var(--soft); }
+.scanBar { height: 10px; margin-top: 4px; border-radius: 99px; background: var(--c); }
+
+/* Comparison table */
+.cmp { width: 100%; margin-top: 18px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.cmp th, .cmp td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.cmp thead th { position: sticky; top: 0; background: var(--c-soft); color: var(--c); font-weight: 800; }
+.cmp tbody th { width: 22%; color: var(--soft); font-weight: 700; }
+.cmpWrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.cmpWrap .cmp { margin-top: 0; min-width: 620px; }
+
+/* Architecture patterns */
+.flows { display: grid; gap: 12px; margin-top: 18px; }
+.flow { padding: 14px 16px; }
+.flow h3 { font-size: 15px; font-weight: 800; }
+.flowSteps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.flowSteps .chip { align-self: auto; }
+.flowArrow { font-weight: 800; color: var(--muted); }
