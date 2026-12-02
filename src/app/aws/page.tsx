@@ -5,6 +5,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { fmtDate } from "@/lib/changelog";
 import { CATEGORY_ORDER, COMPARISONS, LIBRARY_REVIEWED, SERVICES } from "@/lib/library";
 import { SITE_URL, graph } from "@/lib/seo";
+import { VISUAL_SHEETS } from "../guides/visualSheets";
+
+// Library categories, plus "Data and analytics", which so far only has a visual cheat sheet.
+const SECTIONS: string[] = CATEGORY_ORDER.flatMap((c) => (c === "Database" ? [c, "Data and analytics"] : [c]));
 
 export const metadata: Metadata = {
   title: { absolute: "AWS Cheat Sheets (2026): Services & Comparisons for AWS Exams · Certificate Exam Pro" },
@@ -17,7 +21,10 @@ const crumbs = [{ name: "Home", href: "/" }, { name: "AWS cheat sheets", href: "
 export default function AwsHub() {
   const ld = graph(breadcrumbLd(crumbs), {
     "@type": "CollectionPage", name: "AWS cheat sheets", url: `${SITE_URL}/aws`, dateModified: LIBRARY_REVIEWED,
-    hasPart: [...SERVICES, ...COMPARISONS].map((p) => ({ "@type": "Article", headline: p.title, url: `${SITE_URL}/aws/${p.kind === "compare" ? "compare/" : ""}${p.slug}` })),
+    hasPart: [
+      ...[...SERVICES, ...COMPARISONS].map((p) => ({ "@type": "Article", headline: p.title, url: `${SITE_URL}/aws/${p.kind === "compare" ? "compare/" : ""}${p.slug}` })),
+      ...VISUAL_SHEETS.map((v) => ({ "@type": "Article", headline: v.title, url: `${SITE_URL}/guides/${v.slug}` })),
+    ],
   });
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -30,14 +37,22 @@ export default function AwsHub() {
       </p>
       <p className="mt-2 text-sm text-muted">Every page is checked against the official AWS documentation it links to. Last reviewed {fmtDate(LIBRARY_REVIEWED)}.</p>
 
-      {CATEGORY_ORDER.map((cat) => {
+      {SECTIONS.map((cat) => {
         const sheets = SERVICES.filter((s) => s.category === cat);
         const comps = COMPARISONS.filter((c) => c.category === cat);
-        if (!sheets.length && !comps.length) return null;
+        const visual = VISUAL_SHEETS.filter((v) => v.category === cat);
+        if (!sheets.length && !comps.length && !visual.length) return null;
         return (
           <section key={cat} className="mt-10" aria-labelledby={`cat-${cat}`}>
             <h2 id={`cat-${cat}`} className="text-xl font-extrabold">{cat}</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {visual.map((v) => (
+                <Link key={v.slug} href={`/guides/${v.slug}`} className="card border-brand p-4 hover:border-brand">
+                  <span className="text-xs font-bold text-brand">Visual cheat sheet</span>
+                  <span className="block font-extrabold">{v.label}</span>
+                  <span className="mt-1 line-clamp-2 block text-sm text-soft">{v.summary}</span>
+                </Link>
+              ))}
               {sheets.map((s) => (
                 <Link key={s.slug} href={`/aws/${s.slug}`} className="card p-4 hover:border-brand">
                   <span className="text-xs font-bold text-muted">Cheat sheet</span>

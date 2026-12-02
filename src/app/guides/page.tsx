@@ -5,10 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { EXAM_LIST } from "@/lib/exams";
 import { ARTICLES } from "@/lib/library";
 import { graph } from "@/lib/seo";
-import * as analytics from "./aws-data-analytics-visual-cheat-sheet/data";
-import * as databases from "./aws-databases-visual-cheat-sheet/data";
-
-const VISUAL = [databases, analytics];
+import { VISUAL_SHEETS } from "./visualSheets";
 
 export const metadata: Metadata = {
   title: { absolute: "AWS Certification Guides: Roadmap, Costs, Readiness · Certificate Exam Pro" },
@@ -25,11 +22,11 @@ export default function Guides() {
       <Breadcrumbs items={crumbs} />
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">AWS certification guides</h1>
       <div className="mt-8 grid gap-3">
-        {VISUAL.map((v) => (
-          <Link key={v.SLUG} href={`/guides/${v.SLUG}`} className="card border-brand p-5 hover:border-brand">
+        {VISUAL_SHEETS.map((v) => (
+          <Link key={v.slug} href={`/guides/${v.slug}`} className="card border-brand p-5 hover:border-brand">
             <span className="pill bg-brand-soft text-brand">Visual cheat sheet</span>
-            <span className="mt-2 block text-lg font-extrabold">{v.TITLE}</span>
-            <span className="mt-1 block text-soft">{v.SUMMARY}</span>
+            <span className="mt-2 block text-lg font-extrabold">{v.title}</span>
+            <span className="mt-1 block text-soft">{v.summary}</span>
           </Link>
         ))}
         {ARTICLES.map((a) => (
