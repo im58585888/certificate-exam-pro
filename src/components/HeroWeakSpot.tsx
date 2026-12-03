@@ -50,8 +50,14 @@ export function HeroWeakSpot() {
   const right = ANSWERS.filter(Boolean).length;
   const report = phase === "report";
 
+  const say = phase === "answers" ? "Answer 10 questions and I'll find your weak spots." : phase === "reading" ? "Reading your answers…" : "Start with S3. That's your biggest win.";
+
   return (
     <div className={s.stage} ref={box}>
+      <div className={s.mia} aria-hidden="true">
+        <p key={phase} className={s.bubble}>{say}</p>
+        <Image src="/mia/friendly.webp" alt="" width={308} height={440} priority className={s.miaImg} />
+      </div>
       <div className={s.card} aria-label="Sample Weak Spot Report">
         <span className={s.sample}>Sample</span>
         <div className={s.head}>
