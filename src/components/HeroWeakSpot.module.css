@@ -39,12 +39,16 @@
 
 /* Mia beside the card: standing at its lower left on wide screens, a small figure above it on narrow ones. */
 .stage { margin-left: 150px; }
-.mia { position: absolute; z-index: 2; left: -162px; bottom: 33px; width: 170px; pointer-events: none; }
-.miaImg { display: block; width: 170px; height: auto; filter: drop-shadow(0 18px 24px rgba(43, 36, 51, .18)); }
+.mia { position: absolute; z-index: 2; left: -150px; bottom: 33px; width: 160px; pointer-events: none; }
+/* Wide screens: bigger, up beside the headline. */
+@media (min-width: 1200px) { .mia { left: -330px; bottom: 165px; width: 235px; } }
+.miaImg { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.miaImg { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgba(43, 36, 51, .18)); }
 .bubble { position: relative; width: max-content; max-width: 165px; margin: 0 0 10px 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); box-shadow: 0 10px 24px -14px rgba(43, 36, 51, .4); color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.35; animation: bubbleIn .35s ease-out both; }
 @keyframes bubbleIn { from { opacity: 0; transform: translateY(6px) scale(.96); } }
 @media (max-width: 960px) {
   .stage { margin-left: 0; }
+  .miaImg { -webkit-mask-image: none; mask-image: none; }
   .mia { position: static; display: flex; align-items: flex-end; gap: 10px; width: auto; margin-bottom: -6px; }
   .miaImg { order: -1; width: 92px; }
   .bubble { margin: 0 0 22px; max-width: 220px; border-radius: 14px 14px 14px 4px; }
