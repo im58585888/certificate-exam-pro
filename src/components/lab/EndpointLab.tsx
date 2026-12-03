@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LabMode } from "@/lib/lab/catalog";
 import { ENDPOINT_META as META } from "./endpointContent";
 import { cx, useLab, type Goal, type Lab } from "./core";
-import { DetailGrid, DetailTabs, LabShell, ResourceTable, styles as s } from "./LabShell";
+import { Crumb, DetailGrid, DetailTabs, HelpLink, Icon, LabShell, PageHeader, ResourceTable, styles as s } from "./LabShell";
 import { LabMap, type MapInfo } from "./LabMap";
 
 // SAA-C03 lab: S3 uploads from private subnets go through the NAT gateway and pay per-GB processing. The fix is a free
@@ -85,7 +85,7 @@ function Cost({ lab }: P) {
     : [["EC2: instance hours", "$412.80", "+1%"], ["NAT Gateway: data processing", "$126.10", "+2%"], ["NAT Gateway: hours", "$32.40", "0%"], ["S3: requests and storage", "$18.90", "+3%"]];
   return (
     <>
-      <div className={s.crumb}>Billing › Cost Explorer</div>
+      <Crumb>Billing › Cost Explorer</Crumb>
       <div className={s.panel}>
         <div className={s.ph}><h2>Daily cost, last 14 days</h2><span className={cx(s.pill, tr ? s.bad : s.gray)}>{tr ? "Forecast $6,240 · budget $2,000" : "Forecast $1,840 · budget $2,000"}</span></div>
         <Bars bars={daily} unit="USD" labels={["14 days ago", tr ? "the 3rd: export goes live" : "", "today"]} />
@@ -101,11 +101,11 @@ function NatGateways({ lab }: P) {
   const bars = Array.from({ length: 14 }, (_, i) => (tr && i >= 2 ? (i === 13 && fixed ? 0.3 : 4.4) : 0.3));
   return (
     <>
-      <div className={s.crumb}>VPC › NAT gateways</div>
+      <Crumb>VPC › NAT gateways</Crumb>
       <ResourceTable lab={lab} title="NAT gateways" cols={["Name", "NAT gateway ID", "State", "Subnet", "Primary public IPv4"]}
         rows={[{ id: "nat", cells: ["nat-public-a", mono("nat-03f9a1c2"), <><span className={s.dot} />Available</>, "public-a", "54.210.18.7"] }]} />
       {lab.s.sel === "nat" && (
-        <DetailTabs lab={lab} tabs={[["mon", "Monitoring"], ["details", "Details"]]}>
+        <DetailTabs lab={lab} title="nat-03f9a1c2 / nat-public-a" tabs={[["mon", "Monitoring"], ["details", "Details"]]}>
           {(tab) => tab === "details" ? <DetailGrid pairs={[["Connectivity", "Public"], ["Pricing", "$0.045 per hour + $0.045 per GB processed"], ["Sizes", "None: scales automatically up to 100 Gbps"]]} /> : (
             <><p style={{ padding: "12px 14px 0", fontWeight: 700 }}>Bytes processed per day (TB)</p><Bars bars={bars} unit="TB" labels={["14 days ago", "", "today"]} />
               <p className={s.empty}>Top destination: {tr && !fixed ? "52.216.0.0/15 (Amazon S3, us-east-1) · 96% of bytes" : "52.4.10.9 (packages.example-repo.com)"}</p></>
@@ -128,7 +128,7 @@ function RouteTables({ lab }: P) {
   };
   return (
     <>
-      <div className={s.crumb}>VPC › Route tables</div>
+      <Crumb>VPC › Route tables</Crumb>
       <ResourceTable lab={lab} title="Route tables" cols={["Name", "Route table ID", "Used by"]} rows={(Object.keys(RTS) as Rt[]).map((k) => ({ id: RTS[k][0], cells: [RTS[k][1], mono(RTS[k][0]), RTS[k][2]] }))} />
       {sel && (
         <DetailTabs lab={lab} tabs={[["routes", "Routes"]]}>
@@ -155,16 +155,15 @@ function Endpoints({ lab }: P) {
   });
   return (
     <>
-      <div className={s.crumb}>VPC › Endpoints</div>
+      <Crumb>VPC › Endpoints</Crumb>
       <ResourceTable lab={lab} title="Endpoints" cols={["Endpoint ID", "Service name", "Type", "Status", "Route tables / subnets"]}
         rows={d.endpoints.map((e) => ({ id: e.id, cells: [mono(e.id), mono(`com.amazonaws.us-east-1.${e.svc}`), e.type, <><span className={s.dot} />Available</>, e.type === "Gateway" ? e.rts.map((r) => RTS[r][1]).join(", ") || "–" : "private-app-a, private-app-b"] }))}
         actions={<>
           <button className={cx(s.btn, s.sec)} disabled={!ep} onClick={() => lab.up((x) => { x.d.endpoints = x.d.endpoints.filter((y) => y.id !== x.sel); x.sel = null; x.flash = ["ok", "Endpoint deleted."]; })}>Delete endpoint</button>
           <button className={s.btn} data-name="Create endpoint button" onClick={() => lab.up((x) => { x.d.wizard = { svc: "", rts: [] }; })}>Create endpoint</button>
         </>} />
-      {!d.endpoints.length && <p className={s.empty}>No endpoints in this VPC yet.</p>}
       {ep && (
-        <DetailTabs lab={lab} tabs={[["details", "Details"], ...(ep.type === "Gateway" ? [["rts", "Route tables"] as [string, string]] : [])]}>
+        <DetailTabs lab={lab} title={ep.id} tabs={[["details", "Details"], ...(ep.type === "Gateway" ? [["rts", "Route tables"] as [string, string]] : [])]}>
           {(tab) => tab === "rts" && ep.type === "Gateway" ? (
             d.manage ? (
               <div style={{ padding: "8px 14px" }}>
@@ -182,9 +181,21 @@ function Endpoints({ lab }: P) {
   );
 }
 
+const CATEGORIES: [string, string][] = [
+  ["AWS services", "Connect to services provided by Amazon with an Interface endpoint, or a Gateway endpoint"],
+  ["PrivateLink Ready partner services", "Connect to SaaS services that have a Service Ready designation with an Interface endpoint"],
+  ["Marketplace services", "Connect to SaaS services you have bought through the Marketplace with an Interface endpoint"],
+  ["EC2 Instance Connect Endpoint", "An elastic network interface that lets you connect to resources in a private subnet"],
+  ["Resources", "Connect to resources like Amazon RDS databases with a Resource endpoint"],
+  ["Service networks", "Connect to VPC Lattice service networks with a Service network endpoint"],
+  ["Endpoint services that use NLBs and GWLBs", "Find services shared with you by service name, behind a Network or Gateway Load Balancer"],
+];
+
 function CreateEndpoint({ lab }: P) {
   const w = lab.s.d.wizard!;
   const svc = SERVICES.find((x) => x[0] === w.svc);
+  const [q, setQ] = useState("");
+  const shown = SERVICES.filter(([, n, type]) => `${n} ${type}`.toLowerCase().includes(q.trim().toLowerCase()));
   const create = () => {
     if (!svc) return lab.toast("Pick a service first.");
     if (svc[2] === "Gateway" && !w.rts.length) return lab.toast("Pick at least one route table for a gateway endpoint.");
@@ -200,31 +211,74 @@ function CreateEndpoint({ lab }: P) {
   };
   return (
     <>
-      <div className={s.crumb}>VPC › Endpoints › Create endpoint</div>
-      <h1>Create endpoint</h1>
-      <div className={s.panel}>
-        <div className={s.ph}><h2>Services</h2></div>
-        <div className={s.tableWrap}><table className={s.t}><thead><tr><th /><th>Service name</th><th>Owner</th><th>Type</th></tr></thead>
-          <tbody>{SERVICES.map(([k, n, type]) => (
-            <tr key={k} className={cx(s.rowSel, w.svc === k && s.rowOn)} onClick={() => lab.up((x) => { x.d.wizard!.svc = k; })}>
-              <td><input type="radio" name="svc" checked={w.svc === k} readOnly aria-label={`${n} ${type}`} /></td><td className={s.mono}>{n}</td><td>amazon</td><td>{type}</td>
-            </tr>
-          ))}</tbody></table></div>
-      </div>
-      {svc?.[2] === "Gateway" && (
-        <div className={s.panel}>
-          <div className={s.ph}><h2>Route tables</h2></div>
-          <div style={{ padding: "0 14px 12px" }}>
-            {(Object.keys(RTS) as Rt[]).map((k) => <label key={k} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13.5 }}><input type="checkbox" checked={w.rts.includes(k)} onChange={(e) => lab.up((x) => { const ww = x.d.wizard!; ww.rts = e.target.checked ? [...ww.rts, k] : ww.rts.filter((y) => y !== k); })} /> <b>{RTS[k][1]}</b> <span style={{ color: "var(--muted)" }}>· used by {RTS[k][2]}</span></label>)}
-            <p style={{ color: "var(--muted)", fontSize: 12.5, marginTop: 6 }}>A route to the service is added to each table you pick. No charge for gateway endpoints.</p>
+      <Crumb>VPC › Endpoints › Create endpoint</Crumb>
+      <PageHeader lab={lab} title="Create endpoint" help="What's the difference between a gateway endpoint and an interface endpoint?"
+        desc="Create the type of VPC endpoint that supports the service, service network or resource to which you want to connect." />
+      <section className={s.panel}>
+        <div className={s.ph}><h2>Endpoint settings</h2></div>
+        <div className={s.secBody}>
+          <p>Specify a name and select the type of endpoint.</p>
+          <label className={s.field}><b>Name tag - <i>optional</i></b><small>Creates a tag with a key of &apos;Name&apos; and a value that you specify.</small><input type="text" placeholder="my-endpoint-01" /></label>
+          <div className={s.field} style={{ maxWidth: "none" }}><b>Type <HelpLink lab={lab} q="Which endpoint type category should I pick here?" /></b><small>Select a category</small>
+            <div className={s.tiles} role="radiogroup" aria-label="Endpoint type">
+              {CATEGORIES.map(([n, desc], i) => (
+                <button key={n} role="radio" aria-checked={i === 0} className={cx(s.tile, i === 0 && s.tileOn)} onClick={() => { if (i) lab.toast(`${n} aren't part of this scenario.`); }}>
+                  <span className={cx(s.rdo, i === 0 && s.rdoOn)} /><span><b style={{ fontWeight: 400 }}>{n}</b><small>{desc}</small></span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
+      </section>
+      <section className={s.panel}>
+        <div className={s.note2}><Icon d="info" />Showing services available in service region: United States (N. Virginia) (us-east-1)</div>
+      </section>
+      <section className={s.panel}>
+        <div className={s.ph}><h2>Services <span className={s.cnt}>({shown.length})</span></h2></div>
+        <div className={s.tools}>
+          <input className={s.filter} placeholder="Filter resources" aria-label="Filter services" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className={s.pager} aria-hidden="true"><span>‹</span><b>1</b><span>›</span><span className={s.gear}><Icon d="gear" /></span></span>
+        </div>
+        <div className={s.tableWrap}><table className={s.t}><thead><tr><th className={s.selCol} /><th>Service Name</th><th>Owner</th><th>Type</th></tr></thead>
+          <tbody>{shown.map(([k, n, type]) => (
+            <tr key={k} className={cx(s.rowSel, w.svc === k && s.rowOn)} onClick={() => lab.up((x) => { x.d.wizard!.svc = k; })}>
+              <td className={s.selCol}><span className={cx(s.rdo, w.svc === k && s.rdoOn)} style={{ display: "inline-block" }} role="radio" aria-checked={w.svc === k} aria-label={`${n} ${type}`} /></td><td>{n}</td><td>amazon</td><td>{type}</td>
+            </tr>
+          ))}{!shown.length && <tr><td colSpan={4} className={s.noRows}>No services match “{q}”</td></tr>}</tbody></table></div>
+      </section>
+      <section className={s.panel}>
+        <div className={s.ph}><h2>Network settings</h2></div>
+        <div className={s.secBody}>
+          <p>Select the VPC in which to create the endpoint</p>
+          <label className={s.field}><b>VPC</b><small>Create the VPC endpoint in the VPC in the same Region from which you will access a resource.</small>
+            <select disabled={!svc} defaultValue="vpc">{svc ? <option value="vpc">vpc-0a7c41d2 (northwind-prod)</option> : <option value="vpc">Select a VPC</option>}</select></label>
+        </div>
+      </section>
+      {svc?.[2] === "Gateway" && (
+        <section className={s.panel}>
+          <div className={s.ph}><h2>Route tables <span className={s.cnt}>({w.rts.length}/3)</span><HelpLink lab={lab} q="Which route tables should a gateway endpoint be added to?" /></h2></div>
+          <p style={{ padding: "0 20px 10px", color: "var(--soft)" }}>A route to the service is added to each route table you select. No charge for gateway endpoints.</p>
+          <div className={s.tableWrap}><table className={s.t}><thead><tr><th className={s.selCol} /><th>Route table ID</th><th>Name</th><th>Associated with</th></tr></thead>
+            <tbody>{(Object.keys(RTS) as Rt[]).map((k) => {
+              const on = w.rts.includes(k);
+              const toggle = () => lab.up((x) => { const ww = x.d.wizard!; ww.rts = on ? ww.rts.filter((y) => y !== k) : [...ww.rts, k]; });
+              return (
+                <tr key={k} className={cx(s.rowSel, on && s.rowOn)} onClick={toggle}>
+                  <td className={s.selCol}><span className={cx(s.cbox, on && s.cboxOn)} role="checkbox" aria-checked={on} aria-label={RTS[k][1]} /></td>
+                  <td>{RTS[k][0]}</td><td>{RTS[k][1]}</td><td>{RTS[k][2]}</td>
+                </tr>
+              );
+            })}</tbody></table></div>
+        </section>
       )}
       {svc?.[2] === "Interface" && (
-        <div className={s.panel}><div className={s.ph}><h2>Subnets</h2></div>
-          <p style={{ padding: "0 14px 12px", fontSize: 13.5 }}>A network interface will be created in <b>private-app-a</b> and <b>private-app-b</b>, with private DNS on. <span style={{ color: "var(--warn)", fontWeight: 700 }}>Charged $0.01 per hour per AZ plus $0.01 per GB processed.</span></p></div>
+        <section className={s.panel}><div className={s.ph}><h2>Subnets</h2></div>
+          <p style={{ padding: "0 20px 16px" }}>A network interface will be created in <b>private-app-a</b> and <b>private-app-b</b>, with private DNS on. <span style={{ color: "var(--warn)", fontWeight: 700 }}>Charged $0.01 per hour per AZ plus $0.01 per GB processed.</span></p></section>
       )}
-      <div className={s.foot} style={{ padding: 0 }}><span /><span><button className={cx(s.btn, s.link)} onClick={() => lab.up((x) => { x.d.wizard = null; })}>Cancel</button> <button className={s.btn} onClick={create}>Create endpoint</button></span></div>
+      <div className={s.formFoot}>
+        <button className={cx(s.btn, s.link)} onClick={() => lab.up((x) => { x.d.wizard = null; })}>Cancel</button>
+        <button className={s.btn} onClick={create}>Create endpoint</button>
+      </div>
     </>
   );
 }
@@ -232,7 +286,7 @@ function CreateEndpoint({ lab }: P) {
 function Instances({ lab }: P) {
   const sel = lab.s.sel;
   return (
-    <><div className={s.crumb}>EC2 › Instances</div>
+    <><Crumb>EC2 › Instances</Crumb>
       <ResourceTable lab={lab} title="Instances" cols={["Name", "Instance ID", "State", "Private IPv4", "Public IPv4", "Subnet"]}
         rows={[["app-1", "i-0a1f3e27c", "10.0.11.24", "private-app-a"], ["app-2", "i-0b77d014e", "10.0.11.37", "private-app-a"], ["app-3", "i-0c4e9a51b", "10.0.12.15", "private-app-b"]].map(([n, id, ip, sub]) => ({ id: n, cells: [n, mono(id), <><span className={s.dot} />Running</>, ip, "–", sub] }))}
         actions={<button className={cx(s.btn, s.sec)} disabled={!sel} onClick={() => lab.up((x) => { x.d.shell = true; })}>Connect</button>} />
@@ -257,10 +311,10 @@ function Bucket({ lab }: P) {
   const gw = d.endpoints.find((e) => e.svc === "s3" && e.type === "Gateway" && e.rts.includes("private"));
   return (
     <>
-      <div className={s.crumb}>S3 › Buckets</div>
+      <Crumb>S3 › Buckets</Crumb>
       <ResourceTable lab={lab} title="Buckets" cols={["Name", "Region", "Access", "Size"]} rows={[{ id: "b", cells: ["northwind-exports", "us-east-1", "Bucket and objects not public", lab.s.mode === "trouble" ? "61.8 TB" : "1.2 TB"] }]} />
       {lab.s.sel === "b" && (
-        <DetailTabs lab={lab} tabs={[["perm", "Permissions"], ["props", "Properties"]]}>
+        <DetailTabs lab={lab} title="northwind-exports" tabs={[["perm", "Permissions"], ["props", "Properties"]]}>
           {(tab) => tab === "props" ? <DetailGrid pairs={[["Storage class", "S3 Standard (unchanged since creation)"], ["Versioning", "Off"], ["Encryption", "SSE-S3"]]} /> : (
             <div style={{ padding: "8px 14px 14px" }}>
               <b>Bucket policy</b>

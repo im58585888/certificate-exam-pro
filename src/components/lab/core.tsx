@@ -76,7 +76,11 @@ export interface Core<D> {
   mia: MiaMsg[];
   miaBusy: boolean;
   toast: string | null;
-  menu: "svc" | "acct" | null;
+  menu: "svc" | "acct" | "help" | null;
+  /** A question queued for Ask Mia by an "Ask Mia" help link. */
+  askQ: string | null;
+  /** The help panel (ticket, goals, Ask Mia) on the right is open. */
+  helpOpen: boolean;
   d: D;
 }
 
@@ -110,7 +114,7 @@ export function useLab<D>(meta: LabMeta, mode: LabMode, initial: () => D): Lab<D
     mode, page: meta.firstPage, sel: null, tab: "", flash: null, pulse: null, events: new Set(), log: [], hints: 0, t0: 0,
     launched: Date.now(), briefing: true, done: false, time: "", resolving: false, rcPenalty: 0, rcNote: "", lens: false,
     quizAns: {}, celebrated: false, cheer: null, dtab: "lab", pointing: false, mia: [{ who: "mia", text: meta.greeting[mode] }],
-    miaBusy: false, toast: null, menu: null, d: initial(),
+    miaBusy: false, toast: null, menu: null, askQ: null, helpOpen: true, d: initial(),
   }));
   useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
   const s = store.s;

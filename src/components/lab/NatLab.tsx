@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LabMode } from "@/lib/lab/catalog";
 import { NAT_META as META } from "./content";
 import { cx, useLab, type Goal, type Lab } from "./core";
-import { DetailGrid, DetailTabs, LabShell, ResourceTable, styles as s } from "./LabShell";
+import { Crumb, DetailGrid, DetailTabs, Icon, LabShell, PageHeader, ResourceTable, styles as s } from "./LabShell";
 
 // SAA-C03 lab: private app servers can't reach the internet. Guided: the private route table never had a default route.
 // Troubleshoot: a cleanup job deleted the NAT gateway the route pointed to, leaving a blackhole route.
@@ -91,25 +91,64 @@ export function NatLab({ mode }: { mode: LabMode }) {
 type P = { lab: Lab<NatState> };
 
 function Dashboard({ lab }: P) {
-  const tiles: [string, string, string | number][] = [["vpcs", "VPCs", 1], ["subnets", "Subnets", 4], ["rtbs", "Route tables", 3], ["igws", "Internet gateways", 1], ["nat", "NAT gateways", lab.s.mode === "trouble" ? "1 (+1 deleted)" : 1], ["sg", "Security groups", 3], ["nacl", "Network ACLs", 1], ["instances", "Running instances", 3]];
+  const cards: [page: string | null, label: string, count: string | number][] = [
+    ["vpcs", "VPCs", 1], [null, "Endpoint Services", 0], ["subnets", "Subnets", 4], ["nat", "NAT Gateways", lab.s.mode === "trouble" ? "1 (+1 deleted)" : 1],
+    ["rtbs", "Route Tables", 3], [null, "VPC Peering Connections", 1], ["igws", "Internet Gateways", 1], ["nacl", "Network ACLs", 1],
+    [null, "Egress-only Internet Gateways", 0], ["sg", "Security Groups", 3], [null, "DHCP option sets", 1], ["instances", "Running Instances", 3],
+  ];
+  const ask = (q: string) => lab.up((x) => { x.askQ = q; });
   return (
     <>
-      <div className={s.crumb}>VPC › Dashboard</div>
-      <h1>VPC dashboard</h1>
-      <div className={s.stats}>{tiles.map(([p, n, c]) => <button key={p} className={s.stat} onClick={() => lab.go(p)}><span>{n}</span><b>{c}</b><small>US East (N. Virginia) · lab</small></button>)}</div>
-      <div className={s.panel} style={{ marginTop: 14, padding: 14 }}><b>Service health</b><p style={{ color: "var(--soft)", marginTop: 4 }}><span className={s.dot} />All networking services are operating normally in this Region.</p></div>
+      <Crumb>VPC dashboard</Crumb>
+      <div className={s.dash}>
+        <div>
+          <div className={s.dashBtns}>
+            <button className={s.btn} onClick={() => lab.toast("You don't need a new VPC for this. The problem is in northwind-prod.")}>Create VPC</button>
+            <button className={cx(s.btn, s.sec)} onClick={() => lab.go("instances")}>Launch EC2 Instances</button>
+          </div>
+          <p className={s.dashNote}>Note: Your Instances will launch in the United States region.</p>
+          <div className={s.rbr}>
+            <div><h2>Resources by Region</h2><p>You are using the following Amazon VPC resources</p></div>
+            <button onClick={() => lab.toast("Refreshed. Nothing new.")}><Icon d="refresh" /> Refresh Resources</button>
+          </div>
+          <div className={s.rcards}>
+            {cards.map(([page, label, n]) => (
+              <button key={label} className={s.rcard} onClick={() => page ? lab.go(page) : lab.toast(`${label} aren't part of this scenario.`)}>
+                <div><b>{label}</b><span>N. Virginia<u>{n}</u></span></div>
+                <small>› Regions</small>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={s.side}>
+          <div className={s.panel}>
+            <h3>Service Health</h3>
+            <p><span className={cx(s.pill, s.ok)}>Amazon VPC is operating normally</span></p>
+          </div>
+          <div className={s.panel}>
+            <h3>Settings</h3>
+            {["Block Public Access", "Zones", "Console Experiments"].map((x) => <button key={x} className={s.sideLink} onClick={() => lab.toast(`${x} isn't part of this scenario.`)}>{x}</button>)}
+          </div>
+          <div className={s.panel}>
+            <h3>Ask Mia</h3>
+            {["What's the difference between a public and a private subnet?", "How does a route table decide where traffic goes?", "NAT gateway or internet gateway: when do I use each?"].map((q) => (
+              <button key={q} className={s.sideLink} onClick={() => ask(q)}>{q}</button>
+            ))}
+          </div>
+        </div>
+      </div>
     </>
   );
 }
 
 function Vpcs({ lab }: P) {
-  return (<><div className={s.crumb}>VPC › Your VPCs</div><ResourceTable lab={lab} title="Your VPCs" cols={["Name", "VPC ID", "State", "IPv4 CIDR", "Main route table", "DNS hostnames"]} rows={[{ id: "vpc", cells: ["northwind-prod", mono("vpc-0a7c41d2"), <><span className={s.dot} />Available</>, "10.0.0.0/16", mono("rtb-0a11d2"), "Enabled"] }]} /></>);
+  return (<><Crumb>VPC › Your VPCs</Crumb><ResourceTable lab={lab} title="Your VPCs" cols={["Name", "VPC ID", "State", "IPv4 CIDR", "Main route table", "DNS hostnames"]} rows={[{ id: "vpc", cells: ["northwind-prod", mono("vpc-0a7c41d2"), <><span className={s.dot} />Available</>, "10.0.0.0/16", mono("rtb-0a11d2"), "Enabled"] }]} /></>);
 }
 
 function Subnets({ lab }: P) {
   const rows = [["public-a", "subnet-0d21a9", "10.0.1.0/24", "us-east-1a", "rtb-0b22e7", "public-rt", "Yes"], ["public-b", "subnet-0d21b4", "10.0.2.0/24", "us-east-1b", "rtb-0b22e7", "public-rt", "Yes"], ["private-app-a", "subnet-07fe11", "10.0.11.0/24", "us-east-1a", "rtb-0c33f9", "private-app-rt", "No"], ["private-app-b", "subnet-07fe12", "10.0.12.0/24", "us-east-1b", "rtb-0c33f9", "private-app-rt", "No"]];
   const open = (rtb: string) => { lab.go("rtbs"); lab.up((x) => { x.sel = rtb; x.tab = "routes"; }); };
-  return (<><div className={s.crumb}>VPC › Subnets</div><ResourceTable lab={lab} title="Subnets" cols={["Name", "Subnet ID", "IPv4 CIDR", "Availability Zone", "Route table", "Auto-assign public IPv4"]}
+  return (<><Crumb>VPC › Subnets</Crumb><ResourceTable lab={lab} title="Subnets" cols={["Name", "Subnet ID", "IPv4 CIDR", "Availability Zone", "Route table", "Auto-assign public IPv4"]}
     rows={rows.map((r) => ({ id: r[1], cells: [r[0], mono(r[1]), r[2], r[3], <a key="rt" className={s.mono} onClick={(e) => { e.stopPropagation(); open(r[4]); }}>{r[4]} | {r[5]}</a>, r[6]] }))} /></>);
 }
 
@@ -120,20 +159,19 @@ function RouteTables({ lab }: P) {
   const sel = st.sel && RTB[st.sel] ? st.sel : null;
   return (
     <>
-      <div className={s.crumb}>VPC › Route tables</div>
+      <Crumb>VPC › Route tables</Crumb>
       <ResourceTable lab={lab} title="Route tables" cols={["Name", "Route table ID", "Explicit subnet associations", "Main", "VPC"]} rows={rows}
         actions={<><button className={cx(s.btn, s.sec)} disabled>Actions ▾</button><button className={s.btn} onClick={() => lab.toast("You don't need a new route table for this.")}>Create route table</button></>} />
       {sel && (
         <>
-          <h2 style={{ fontSize: 16, margin: "4px 0 8px", fontWeight: 800 }}>{sel} / {RTB[sel][1]}</h2>
-          <DetailTabs lab={lab} tabs={[["routes", "Routes"], ["assoc", "Subnet associations"], ["details", "Details"]]}>
+          <DetailTabs lab={lab} title={`${sel} / ${RTB[sel][1]}`} tabs={[["routes", "Routes"], ["assoc", "Subnet associations"], ["details", "Details"]]}>
             {(tab) => tab === "routes" ? (
-              <>
+              <div className={s.panel}>
                 <div className={s.ph}><h2>Routes <span className={s.cnt}>({st.d.routes[RTB[sel][0]].length})</span></h2>
                   <div className={s.pa}><button className={cx(s.btn, s.sec)} onClick={() => lab.up((x) => { x.d.editing = sel; x.d.editRows = x.d.routes[RTB[sel][0]].map((r) => [...r] as Route); })}>Edit routes</button></div></div>
-                <div className={s.tableWrap}><table className={s.t}><thead><tr><th>Destination</th><th>Target</th><th>Status</th><th>Propagated</th></tr></thead>
-                  <tbody>{st.d.routes[RTB[sel][0]].map(([dest, tg]) => <tr key={dest}><td className={s.mono}>{dest}</td><td className={s.mono}>{tg ? TGT[tg] : ""}</td><td>{tg === "natold" ? <span className={cx(s.pill, s.bad)}>Blackhole</span> : <span className={cx(s.pill, s.ok)}>Active</span>}</td><td>No</td></tr>)}</tbody></table></div>
-              </>
+                <div className={s.tableWrap}><table className={s.t}><thead><tr><th>Destination</th><th>Target</th><th>Status</th><th>Propagated</th><th>Route Origin</th></tr></thead>
+                  <tbody>{st.d.routes[RTB[sel][0]].map(([dest, tg]) => <tr key={dest}><td className={s.mono}>{dest}</td><td>{tg === "local" ? "local" : tg ? <a>{TGT[tg]}</a> : ""}</td><td>{tg === "natold" ? <span className={cx(s.pill, s.bad)}>Blackhole</span> : <span className={cx(s.pill, s.ok)}>Active</span>}</td><td>No</td><td>{tg === "local" ? "Create Route Table" : "Create Route"}</td></tr>)}</tbody></table></div>
+              </div>
             ) : tab === "assoc" ? (
               <div className={s.tableWrap}><table className={s.t}><thead><tr><th>Name</th><th>Subnet ID</th><th>IPv4 CIDR</th></tr></thead><tbody>
                 {RTB[sel][0] === "b" ? <><tr><td>public-a</td><td className={s.mono}>subnet-0d21a9</td><td>10.0.1.0/24</td></tr><tr><td>public-b</td><td className={s.mono}>subnet-0d21b4</td><td>10.0.2.0/24</td></tr></>
@@ -148,10 +186,18 @@ function RouteTables({ lab }: P) {
   );
 }
 
+// Target types in the console's order. Only some have resources in this VPC.
+const TARGET_TYPES: [type: string, label: string][] = [
+  ["cgw", "Carrier Gateway"], ["eigw", "Egress Only Internet Gateway"], ["gwlbe", "Gateway Load Balancer Endpoint"], ["i", "Instance"],
+  ["igw", "Internet Gateway"], ["nat", "NAT Gateway"], ["eni", "Network Interface"], ["pcx", "Peering Connection"], ["tgw", "Transit Gateway"], ["vgw", "Virtual Private Gateway"],
+];
+const typeOf = (tg: Target | ""): string => (tg === "natold" ? "nat" : tg);
+
 function EditRoutes({ lab }: P) {
   const d = lab.s.d;
   const id = d.editing!;
   const [key, name] = RTB[id];
+  const [pend, setPend] = useState<Record<number, string>>({});
   const setRow = (i: number, col: 0 | 1, v: string) => lab.up((x) => { x.d.editRows[i][col] = v as never; });
   const save = () => {
     if (d.editRows.some(([dest, tg]) => !dest.trim() || !tg)) return lab.toast("Every route needs a destination and a target.");
@@ -169,40 +215,67 @@ function EditRoutes({ lab }: P) {
       x.d.editing = null; x.sel = id; x.tab = "routes";
     });
   };
+  const ids = (type: string, tg: Target | ""): [Target, string][] => type === "igw" ? [["igw", "igw-07a1b2c3"]]
+    : type === "nat" ? [...(tg === "natold" ? [["natold", "nat-0b7e55aa (deleted)"] as [Target, string]] : []), ["nat", "nat-03f9a1c2"]]
+    : type === "pcx" ? [["pcx", "pcx-011bcd4e"]] : [];
+  const preview = () => {
+    const before = d.routes[key].map(([a, b]) => `${a}→${b}`), after = d.editRows.map(([a, b]) => `${a.trim()}→${b}`);
+    const added = after.filter((x) => !before.includes(x)).length, removed = before.filter((x) => !after.includes(x)).length;
+    lab.toast(added || removed ? `Preview: ${added} route${added === 1 ? "" : "s"} added or changed, ${removed} removed.` : "Preview: no changes.");
+  };
   return (
     <>
-      <div className={s.crumb}>VPC › Route tables › {id} › Edit routes</div>
-      <h1>Edit routes</h1>
-      <div className={s.panel}>
-        <div className={cx(s.editRow, s.editHead)}><span>Destination</span><span>Target</span><span>Status</span><span /></div>
-        {d.editRows.map(([dest, tg], i) => tg === "local" ? (
-          <div key={i} className={s.editRow}><input type="text" value={dest} disabled aria-label="Destination" /><select disabled aria-label="Target"><option>local</option></select><span className={cx(s.pill, s.ok)}>Active</span><span /></div>
-        ) : (
-          <div key={i} className={s.editRow}>
-            <input type="text" value={dest} placeholder="e.g. 0.0.0.0/0" aria-label="Destination" onChange={(e) => setRow(i, 0, e.target.value)} />
-            <select value={tg} aria-label="Target" onChange={(e) => setRow(i, 1, e.target.value)}>
-              <option value="">Choose a target…</option>
-              {tg === "natold" && <option value="natold">NAT gateway · nat-0b7e55aa (deleted)</option>}
-              <option value="igw">Internet gateway · igw-07a1b2c3</option>
-              <option value="nat">NAT gateway · nat-03f9a1c2</option>
-              <option value="pcx">Peering connection · pcx-011bcd4e</option>
-            </select>
-            <span>{tg === "natold" ? <span className={cx(s.pill, s.bad)}>Blackhole</span> : "–"}</span>
-            <button className={cx(s.btn, s.sec)} onClick={() => lab.up((x) => { x.d.editRows.splice(i, 1); })}>Remove</button>
-          </div>
-        ))}
-        <div className={s.foot}>
-          <button className={cx(s.btn, s.sec)} onClick={() => lab.up((x) => { x.d.editRows.push(["", ""]); })}>Add route</button>
-          <span><button className={cx(s.btn, s.link)} onClick={() => lab.up((x) => { x.d.editing = null; })}>Cancel</button> <button className={s.btn} onClick={save}>Save changes</button></span>
-        </div>
+      <Crumb>VPC › Route tables › {id} › Edit routes</Crumb>
+      <PageHeader lab={lab} title={`Edit routes: ${id}`} help="How do I pick the right target for a route?" />
+      <div className={cx(s.panel, s.editPanel)}>
+        <div className={cx(s.editRow, s.editHead)}><span>Destination</span><span>Target</span><span>Status</span><span>Propagated</span><span>Route Origin</span><span /></div>
+        {d.editRows.map(([dest, tg], i) => {
+          if (tg === "local") return (
+            <div key={i} className={s.editRow}>
+              <span style={{ paddingTop: 6 }}>{dest}</span>
+              <div className={s.tgtStack}><select disabled aria-label="Target"><option>local</option></select><input type="text" className={s.searchSel} value="local" disabled aria-label="Target ID" /></div>
+              <span style={{ paddingTop: 6 }}><span className={cx(s.pill, s.ok)}>Active</span></span><span style={{ paddingTop: 6 }}>No</span><span style={{ paddingTop: 6 }}>CreateRouteTable</span><span />
+            </div>
+          );
+          const type = pend[i] ?? typeOf(tg);
+          const opts = ids(type, tg);
+          const saved = d.routes[key].some(([a, b]) => a === dest && b === tg);
+          return (
+            <div key={i} className={s.editRow}>
+              <input type="text" className={s.searchSel} value={dest} placeholder="0.0.0.0/0" aria-label="Destination" data-name="Destination" onChange={(e) => setRow(i, 0, e.target.value)} />
+              <div className={s.tgtStack}>
+                <select value={type} aria-label="Target type" data-name="Target type" onChange={(e) => { const v = e.target.value; setPend((p) => ({ ...p, [i]: v })); setRow(i, 1, ""); }}>
+                  <option value="">Choose a target type</option>
+                  {TARGET_TYPES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+                </select>
+                {type && (opts.length ? (
+                  <select className={s.searchSel} value={tg} aria-label="Target ID" data-name="Target ID" onChange={(e) => setRow(i, 1, e.target.value)}>
+                    <option value="">Choose a resource</option>
+                    {opts.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+                  </select>
+                ) : <small style={{ color: "var(--muted)" }}>No resources of this type in this VPC.</small>)}
+              </div>
+              <span style={{ paddingTop: 6 }}>{tg === "natold" ? <span className={cx(s.pill, s.bad)}>Blackhole</span> : saved ? <span className={cx(s.pill, s.ok)}>Active</span> : "–"}</span>
+              <span style={{ paddingTop: 6 }}>No</span>
+              <span style={{ paddingTop: 6 }}>{saved ? "CreateRoute" : "–"}</span>
+              <button className={cx(s.btn, s.sec)} onClick={() => { setPend({}); lab.up((x) => { x.d.editRows.splice(i, 1); }); }}>Remove</button>
+            </div>
+          );
+        })}
+        <div className={s.editAdd}><button className={cx(s.btn, s.sec)} onClick={() => lab.up((x) => { x.d.editRows.push(["", ""]); })}>Add route</button></div>
       </div>
-      <p style={{ color: "var(--muted)", fontSize: 12.5 }}>Route table <b>{name}</b> is used by: {key === "c" ? "private-app-a, private-app-b" : key === "b" ? "public-a, public-b" : "subnets without an explicit association"}</p>
+      <div className={s.formFoot}>
+        <button className={cx(s.btn, s.link)} onClick={() => lab.up((x) => { x.d.editing = null; })}>Cancel</button>
+        <button className={cx(s.btn, s.sec)} onClick={preview}>Preview</button>
+        <button className={s.btn} onClick={save}>Save changes</button>
+      </div>
+      <p style={{ color: "var(--muted)", fontSize: 13 }}>Route table <b>{name}</b> is used by: {key === "c" ? "private-app-a, private-app-b" : key === "b" ? "public-a, public-b" : "subnets without an explicit association"}</p>
     </>
   );
 }
 
 function Igws({ lab }: P) {
-  return (<><div className={s.crumb}>VPC › Internet gateways</div><ResourceTable lab={lab} title="Internet gateways" cols={["Name", "Internet gateway ID", "State", "VPC ID"]} rows={[{ id: "igw", cells: ["northwind-igw", mono("igw-07a1b2c3"), <><span className={s.dot} />Attached</>, mono("vpc-0a7c41d2")] }]} /></>);
+  return (<><Crumb>VPC › Internet gateways</Crumb><ResourceTable lab={lab} title="Internet gateways" cols={["Name", "Internet gateway ID", "State", "VPC ID"]} rows={[{ id: "igw", cells: ["northwind-igw", mono("igw-07a1b2c3"), <><span className={s.dot} />Attached</>, mono("vpc-0a7c41d2")] }]} /></>);
 }
 
 function NatGateways({ lab }: P) {
@@ -214,7 +287,7 @@ function NatGateways({ lab }: P) {
   const bars = old ? [40, 42, 38, 41, 39, 0, 0, 0, 0, 0, 0, 0] : tr ? [3, 2, 4, 3, 2, 2, 3, 2, 3, 2, 2, 3] : Array(12).fill(1);
   return (
     <>
-      <div className={s.crumb}>VPC › NAT gateways</div>
+      <Crumb>VPC › NAT gateways</Crumb>
       <ResourceTable lab={lab} title="NAT gateways" cols={["Name", "NAT gateway ID", "State", "Connectivity", "Primary public IPv4", "Primary private IPv4", "Subnet"]} rows={rows}
         actions={<button className={s.btn} onClick={() => lab.toast("You don't need a new NAT gateway for this.")}>Create NAT gateway</button>} />
       {sel && (
@@ -233,7 +306,7 @@ function SecurityGroups({ lab }: P) {
   const sel = lab.s.sel && rules[lab.s.sel] ? lab.s.sel : null;
   return (
     <>
-      <div className={s.crumb}>VPC › Security groups</div>
+      <Crumb>VPC › Security groups</Crumb>
       <ResourceTable lab={lab} title="Security groups" cols={["Name", "Security group ID", "Description", "Inbound rules", "Outbound rules"]}
         rows={[["sg-app", "sg-0app", "App servers", "1 rule", "1 rule"], ["sg-alb", "sg-0alb", "Public load balancer", "2 rules", "1 rule"], ["default", "sg-0def", "Default VPC security group", "1 rule", "1 rule"]].map((r) => ({ id: r[1], cells: [r[0], mono(r[1]), r[2], r[3], r[4]] }))} />
       {sel && (
@@ -247,7 +320,7 @@ function SecurityGroups({ lab }: P) {
 }
 
 function Nacls({ lab }: P) {
-  return (<><div className={s.crumb}>VPC › Network ACLs</div><ResourceTable lab={lab} title="Network ACLs" cols={["Name", "Network ACL ID", "Associated with", "Default", "Inbound", "Outbound"]} rows={[{ id: "acl", cells: ["default", mono("acl-0f00a1"), "4 subnets", "Yes", "100: All traffic · ALLOW", "100: All traffic · ALLOW"] }]} /></>);
+  return (<><Crumb>VPC › Network ACLs</Crumb><ResourceTable lab={lab} title="Network ACLs" cols={["Name", "Network ACL ID", "Associated with", "Default", "Inbound", "Outbound"]} rows={[{ id: "acl", cells: ["default", mono("acl-0f00a1"), "4 subnets", "Yes", "100: All traffic · ALLOW", "100: All traffic · ALLOW"] }]} /></>);
 }
 
 function analyze(d: NatState): Reach {
@@ -290,7 +363,7 @@ function Analyzer({ lab }: P) {
   }
   return (
     <>
-      <div className={s.crumb}>Network analysis › Reachability Analyzer</div>
+      <Crumb>Network analysis › Reachability Analyzer</Crumb>
       <h1>Reachability Analyzer</h1>
       <div className={s.panel}>
         <div className={s.ph}><h2>Create and analyze path</h2></div>
@@ -343,7 +416,7 @@ function Instances({ lab }: P) {
   const patched = privTarget(lab.s.d) === "nat" && lab.has("verify");
   return (
     <>
-      <div className={s.crumb}>EC2 › Instances</div>
+      <Crumb>EC2 › Instances</Crumb>
       <ResourceTable lab={lab} title="Instances" cols={["Name", "Instance ID", "State", "Type", "Availability Zone", "Private IPv4", "Public IPv4", "Subnet"]}
         rows={INST.map(([n, id, ip, az, sub]) => ({ id: n, cells: [n, mono(id), <><span className={s.dot} />Running</>, "t3.small", az, ip, "–", sub] }))}
         actions={<><button className={cx(s.btn, s.sec)} disabled={!sel} onClick={() => lab.up((x) => { x.d.shell = true; x.d.host = sel ?? "app-1"; })}>Connect</button><button className={cx(s.btn, s.sec)} disabled>Instance state ▾</button></>} />
@@ -362,7 +435,7 @@ function Trail({ lab }: P) {
   const ev = lab.s.mode === "trouble"
     ? [["Today 01:55:14", "ReleaseAddress", "deploy-bot", "ec2.amazonaws.com", "eipalloc-0e19"], ["Today 01:55:12", "DeleteNatGateway", "deploy-bot", "ec2.amazonaws.com", "nat-0b7e55aa"], ["Today 01:54:58", "ExecuteChangeSet", "deploy-bot", "cloudformation.amazonaws.com", "nat-cleanup-v2"], ["Yesterday 16:20", "CreateNatGateway", "priya.shah", "ec2.amazonaws.com", "nat-03f9a1c2"], ["Yesterday 16:02", "RunInstances", "deploy-bot", "ec2.amazonaws.com", "i-0a1f3e27c +2"]]
     : [["Today 09:10:02", "ConsoleLogin", "cloudadmin", "signin.amazonaws.com", "–"], ["Yesterday 16:20", "CreateNatGateway", "priya.shah", "ec2.amazonaws.com", "nat-03f9a1c2"], ["Yesterday 16:02", "RunInstances", "deploy-bot", "ec2.amazonaws.com", "i-0a1f3e27c +2"]];
-  return (<><div className={s.crumb}>CloudTrail › Event history</div><ResourceTable lab={lab} title="Event history" cols={["Event time", "Event name", "User name", "Event source", "Resource"]} rows={ev.map((r, i) => ({ id: `e${i}`, cells: [r[0], <b key="n">{r[1]}</b>, r[2], r[3], mono(r[4])] }))} /></>);
+  return (<><Crumb>CloudTrail › Event history</Crumb><ResourceTable lab={lab} title="Event history" cols={["Event time", "Event name", "User name", "Event source", "Resource"]} rows={ev.map((r, i) => ({ id: `e${i}`, cells: [r[0], <b key="n">{r[1]}</b>, r[2], r[3], mono(r[4])] }))} /></>);
 }
 
 // ---------- Terminal (Session Manager on an app server) ----------
@@ -473,7 +546,7 @@ function NetworkMap({ lab, mini }: P & { mini?: boolean }) {
       <div className={s.ph}>
         <h2>Live network map <span className={s.cnt}>· app servers → packages.example-repo.com</span></h2>
         <div className={s.pa}>
-          <span className={s.legend}><i style={{ background: fail ? "var(--bad)" : "var(--link)" }} />{fail ? "traffic blocked" : "traffic flowing"}</span>
+          <span className={s.legend}><i style={{ background: fail ? "var(--bad)" : "var(--brand)" }} />{fail ? "traffic blocked" : "traffic flowing"}</span>
           <button className={cx(s.btn, s.link)} onClick={() => lab.up((x) => { x.d.mapOpen = false; })}>Hide</button>
         </div>
       </div>

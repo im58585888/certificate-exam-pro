@@ -3,7 +3,7 @@
 import type { LabMode } from "@/lib/lab/catalog";
 import { SERVICES_META as META } from "./servicesContent";
 import { cx, useLab, type Goal, type Lab } from "./core";
-import { LabShell, ResourceTable, styles as s } from "./LabShell";
+import { Crumb, LabShell, ResourceTable, styles as s } from "./LabShell";
 
 // AIF-C01 lab: route each intake job to the purpose-built AI service that fits its input and the output needed.
 // Guided: nothing is routed. Troubleshoot: invoices, calls and photos were wired to the wrong services.
@@ -108,7 +108,7 @@ function Pipeline({ lab }: P) {
   };
   return (
     <>
-      <div className={s.crumb}>AI services › Intake › Pipeline</div>
+      <Crumb>AI services › Intake › Pipeline</Crumb>
       <div className={s.panel}>
         <div className={s.ph}><h2>Routing</h2><div className={s.pa}><button className={s.btn} disabled={d.running} onClick={run} data-name="Run sample batch button">{d.running ? "Running…" : "Run sample batch"}</button></div></div>
         <div className={s.tableWrap}><table className={s.t}>
@@ -135,10 +135,10 @@ function Pipeline({ lab }: P) {
 
 function Results({ lab }: P) {
   const d = lab.s.d;
-  if (!d.lastRun) return (<><div className={s.crumb}>AI services › Intake › Results</div><p className={s.empty}>No runs yet. Route the jobs on Pipeline and run a sample batch.</p></>);
+  if (!d.lastRun) return (<><Crumb>AI services › Intake › Results</Crumb><p className={s.empty}>No runs yet. Route the jobs on Pipeline and run a sample batch.</p></>);
   return (
     <>
-      <div className={s.crumb}>AI services › Intake › Results</div>
+      <Crumb>AI services › Intake › Results</Crumb>
       <ResourceTable lab={lab} title={`Last run${d.runs ? ` · batch #${d.runs}` : " · yesterday 18:02 (production)"}`} cols={["Job", "Service", "Status", "Output"]}
         rows={JOBS.map(([j, name]) => { const [ok, text] = output(j, d.lastRun![j]); return { id: j, cells: [<b key="n">{name}</b>, svcName(d.lastRun![j]), <span key="p" className={cx(s.pill, ok ? s.ok : s.bad)}>{ok ? "OK" : "Wrong output"}</span>, <span key="o" style={{ whiteSpace: "normal", display: "block", maxWidth: 520 }}>{text}</span>] }; })} />
     </>
@@ -148,7 +148,7 @@ function Results({ lab }: P) {
 function Catalog({ lab }: P) {
   return (
     <>
-      <div className={s.crumb}>AI services › Service catalog</div>
+      <Crumb>AI services › Service catalog</Crumb>
       <ResourceTable lab={lab} title="AI services in this account" cols={["Service", "Takes in", "Gives back"]}
         rows={SVCS.map(([v, n, input, out]) => ({ id: v, cells: [<b key="n">{n}</b>, input === "any" ? "A text prompt (plus images for some models)" : INPUT_NAME[input], <span key="o" style={{ whiteSpace: "normal" }}>{out}</span>] }))} />
       <p style={{ color: "var(--muted)", fontSize: 12.5 }}>Simplified for practice. Each service has more features than listed here.</p>

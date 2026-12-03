@@ -3,7 +3,7 @@
 import type { LabMode } from "@/lib/lab/catalog";
 import { FRAUD_META as META } from "./fraudContent";
 import { cx, useLab, type Goal, type Lab } from "./core";
-import { DetailGrid, LabShell, ResourceTable, styles as s } from "./LabShell";
+import { Crumb, DetailGrid, LabShell, ResourceTable, styles as s } from "./LabShell";
 
 // AIF-C01 lab: a card-fraud classifier looks 99% accurate because fraud is 1% of transactions, but its threshold misses
 // most fraud. Pick a threshold with recall ≥ 80% and precision ≥ 50%, deploy it, and track recall or F1.
@@ -66,7 +66,7 @@ function Matrix({ th, title }: { th: number; title: string }) {
   return (
     <div className={s.panel} data-name="Confusion matrix">
       <div className={s.ph}><h2>{title}</h2></div>
-      <div className={s.cm}>
+      <div className={s.cmx}>
         <span /><span>Model said: fraud</span><span>Model said: legit</span>
         <span>Actually fraud (100)</span>
         <div className={cx(s.cmCell, s.cmGood)}><b>{k.tp}</b><small>True positives · caught</small></div>
@@ -105,7 +105,7 @@ function Monitor({ lab }: P) {
   const vals = weekly(d.metric);
   return (
     <>
-      <div className={s.crumb}>SageMaker AI › Model monitor › fraud-scorer</div>
+      <Crumb>SageMaker AI › Model monitor › fraud-scorer</Crumb>
       <div className={s.panel}>
         <div className={s.ph}><h2>{METRICS.find((x) => x[0] === d.metric)![1]}, last 8 weeks</h2><b>{pct(vals.at(-1)!, d.metric === "accuracy" ? 1 : 0)}</b></div>
         <div className={s.chart} role="img" aria-label="Weekly metric chart">{vals.map((v, i) => <i key={i} style={{ height: Math.max(4, v * 64) }} title={pct(v, 1)} />)}</div>
@@ -131,12 +131,12 @@ function Monitor({ lab }: P) {
 function Data({ lab }: P) {
   return (
     <>
-      <div className={s.crumb}>SageMaker AI › Datasets</div>
+      <Crumb>SageMaker AI › Datasets</Crumb>
       <ResourceTable lab={lab} title="Datasets" cols={["Name", "Rows", "Label", "Last updated"]} rows={[{ id: "ds", cells: ["card-transactions (validation)", "10,000", "is_fraud", "Last month"] }]} />
       {lab.s.sel === "ds" && (
         <div className={s.panel}>
           <div className={s.ph}><h2>Class balance</h2></div>
-          <div className={s.balance} role="img" aria-label="99% legitimate, 1% fraud"><i style={{ width: "99%", background: "var(--link)" }} /><i style={{ width: "1%", background: "var(--bad)", minWidth: 4 }} /></div>
+          <div className={s.balance} role="img" aria-label="99% legitimate, 1% fraud"><i style={{ width: "99%", background: "var(--brand)" }} /><i style={{ width: "1%", background: "var(--bad)", minWidth: 4 }} /></div>
           <DetailGrid pairs={[["Legitimate", "9,900 (99%)"], ["Fraud", "100 (1%)"], ["Features", "amount, merchant category, country, hour, card age, 14 more"], ["Note", "A model that flagged nothing would be 99% accurate on this data"]]} />
         </div>
       )}
@@ -148,7 +148,7 @@ function Evaluation({ lab }: P) {
   const d = lab.s.d;
   return (
     <>
-      <div className={s.crumb}>SageMaker AI › Models › fraud-xgb-v3 › Evaluation</div>
+      <Crumb>SageMaker AI › Models › fraud-xgb-v3 › Evaluation</Crumb>
       <div className={s.panel}>
         <div className={s.ph}><h2>Decision threshold</h2></div>
         <label className={s.slider} data-name="Threshold slider">Flag as fraud when score ≥
@@ -176,7 +176,7 @@ function Endpoint({ lab }: P) {
   });
   return (
     <>
-      <div className={s.crumb}>SageMaker AI › Endpoints › fraud-scorer</div>
+      <Crumb>SageMaker AI › Endpoints › fraud-scorer</Crumb>
       <ResourceTable lab={lab} title="Endpoints" cols={["Name", "Model", "Status", "Threshold", "Instance"]} rows={[{ id: "ep", cells: ["fraud-scorer", "fraud-xgb-v3", <><span className={s.dot} />InService</>, key(d.deployedTh), "ml.m5.large × 2"] }]} />
       <div className={s.panel}>
         <div className={s.ph}><h2>Update threshold</h2></div>

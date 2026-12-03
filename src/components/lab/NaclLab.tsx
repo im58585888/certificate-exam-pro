@@ -3,7 +3,7 @@
 import type { LabMode } from "@/lib/lab/catalog";
 import { NACL_META as META } from "./naclContent";
 import { cx, useLab, type Goal, type Lab } from "./core";
-import { DetailGrid, DetailTabs, LabShell, ResourceTable, styles as s } from "./LabShell";
+import { Crumb, DetailGrid, DetailTabs, LabShell, PageHeader, ResourceTable, styles as s } from "./LabShell";
 import { LabMap, type MapInfo } from "./LabMap";
 
 // SAA-C03 lab: a custom network ACL on the web subnets lets requests in but drops the replies, because it's stateless
@@ -97,7 +97,7 @@ function WebsiteCheck({ lab }: P) {
   };
   return (
     <>
-      <div className={s.crumb}>CloudWatch › Synthetics › Canaries › homepage-check</div>
+      <Crumb>CloudWatch › Synthetics › Canaries › homepage-check</Crumb>
       <div className={s.panel}>
         <div className={s.ph}><h2>homepage-check</h2><div className={s.pa}><button className={s.btn} disabled={d.running} onClick={run} data-name="Run now button">{d.running ? "Running…" : "Run now"}</button></div></div>
         <DetailGrid pairs={[["Target", mono("https://www.northwind-outfitters.example/")], ["Runs from", "Outside the VPC, like a customer"], ["Schedule", "Every 5 minutes"], ["Timeout", "10 seconds"]]} />
@@ -112,7 +112,7 @@ function WebsiteCheck({ lab }: P) {
 
 function Subnets({ lab }: P) {
   const rows = [["public-a", "subnet-0d21a9", "10.0.1.0/24", "us-east-1a", "acl-web"], ["public-b", "subnet-0d21b4", "10.0.2.0/24", "us-east-1b", "acl-web"], ["private-app-a", "subnet-07fe11", "10.0.11.0/24", "us-east-1a", "default"], ["private-app-b", "subnet-07fe12", "10.0.12.0/24", "us-east-1b", "default"]];
-  return (<><div className={s.crumb}>VPC › Subnets</div><ResourceTable lab={lab} title="Subnets" cols={["Name", "Subnet ID", "IPv4 CIDR", "Availability Zone", "Network ACL"]}
+  return (<><Crumb>VPC › Subnets</Crumb><ResourceTable lab={lab} title="Subnets" cols={["Name", "Subnet ID", "IPv4 CIDR", "Availability Zone", "Network ACL"]}
     rows={rows.map((x) => ({ id: x[1], cells: [x[0], mono(x[1]), x[2], x[3], <a key="a" onClick={(e) => { e.stopPropagation(); lab.go("nacl"); lab.up((y) => { y.sel = x[4] === "acl-web" ? "acl-web" : "acl-def"; }); }}>{x[4]}</a>] }))} /></>);
 }
 
@@ -143,21 +143,21 @@ function Nacls({ lab }: P) {
   const edit = (dir: Dir) => lab.up((x) => { x.d.editing = dir; x.d.editRows = x.d.acl[dir].map((y) => ({ ...y })); });
   return (
     <>
-      <div className={s.crumb}>VPC › Network ACLs</div>
+      <Crumb>VPC › Network ACLs</Crumb>
       <ResourceTable lab={lab} title="Network ACLs" cols={["Name", "Network ACL ID", "Associated with", "Default", "Inbound rules", "Outbound rules"]}
         rows={[
           { id: "acl-web", cells: ["acl-web", mono("acl-0b5e2c71"), "2 subnets (public-a, public-b)", "No", `${d.acl.in.length + 1} rules`, `${d.acl.out.length + 1} rules`] },
           { id: "acl-def", cells: ["default", mono("acl-0f00a1"), "2 subnets (private-app-a, private-app-b)", "Yes", "2 rules", "2 rules"] },
         ]} />
       {sel && (
-        <DetailTabs lab={lab} tabs={[["in", "Inbound rules"], ["out", "Outbound rules"], ["assoc", "Subnet associations"]]}>
+        <DetailTabs lab={lab} title={sel === "acl-web" ? "acl-0b5e2c71 / acl-web" : "acl-0f00a1 / default"} tabs={[["in", "Inbound rules"], ["out", "Outbound rules"], ["assoc", "Subnet associations"]]}>
           {(tab) => tab === "assoc" ? (
             <DetailGrid pairs={sel === "acl-web" ? [["public-a", mono("subnet-0d21a9 · 10.0.1.0/24")], ["public-b", mono("subnet-0d21b4 · 10.0.2.0/24")]] : [["private-app-a", mono("subnet-07fe11")], ["private-app-b", mono("subnet-07fe12")]]} />
           ) : (
-            <>
-              {sel === "acl-web" && <div className={s.ph}><h2>{tab === "out" ? "Outbound" : "Inbound"} rules</h2><div className={s.pa}><button className={cx(s.btn, s.sec)} onClick={() => edit(tab === "out" ? "out" : "in")} data-name={`Edit ${tab === "out" ? "outbound" : "inbound"} rules button`}>Edit {tab === "out" ? "outbound" : "inbound"} rules</button></div></div>}
+            <div className={s.panel}>
+              {sel === "acl-web" ? <div className={s.ph}><h2>{tab === "out" ? "Outbound" : "Inbound"} rules</h2><div className={s.pa}><button className={cx(s.btn, s.sec)} onClick={() => edit(tab === "out" ? "out" : "in")} data-name={`Edit ${tab === "out" ? "outbound" : "inbound"} rules button`}>Edit {tab === "out" ? "outbound" : "inbound"} rules</button></div></div> : <div className={s.ph}><h2>{tab === "out" ? "Outbound" : "Inbound"} rules</h2></div>}
               <RuleTable rules={sel === "acl-web" ? d.acl[tab === "out" ? "out" : "in"] : [r(100, "All")]} dir={tab === "out" ? "out" : "in"} />
-            </>
+            </div>
           )}
         </DetailTabs>
       )}
@@ -187,9 +187,10 @@ function EditRules({ lab }: P) {
   };
   return (
     <>
-      <div className={s.crumb}>VPC › Network ACLs › acl-web › Edit {dir === "in" ? "inbound" : "outbound"} rules</div>
-      <h1>Edit {dir === "in" ? "inbound" : "outbound"} rules</h1>
-      <div className={s.panel}>
+      <Crumb>VPC › Network ACLs › acl-web › Edit {dir === "in" ? "inbound" : "outbound"} rules</Crumb>
+      <PageHeader lab={lab} title={`Edit ${dir === "in" ? "inbound" : "outbound"} rules: acl-0b5e2c71`} help="How does a network ACL decide which rule applies?"
+        desc="Rules are evaluated in order, starting with the lowest numbered rule. The first rule that matches decides." />
+      <div className={cx(s.panel, s.editPanel)}>
         <div className={cx(s.aclRow, s.editHead)}><span>Rule number</span><span>Type</span><span>Port range</span><span>{dir === "in" ? "Source" : "Destination"}</span><span>Allow/Deny</span><span /></div>
         {d.editRows.map((x, i) => (
           <div key={i} className={s.aclRow}>
@@ -208,12 +209,15 @@ function EditRules({ lab }: P) {
           </div>
         ))}
         <div className={s.aclRow} style={{ color: "var(--muted)" }}><span>*</span><span>All traffic</span><span>All</span><span>0.0.0.0/0</span><span>Deny</span><span /></div>
-        <div className={s.foot}>
+        <div className={s.editAdd}>
           <button className={cx(s.btn, s.sec)} onClick={() => lab.up((y) => { const next = Math.max(90, ...y.d.editRows.map((z) => Number(z.n) || 0)) + 10; y.d.editRows.push(r(next, "", "ALLOW")); })}>Add new rule</button>
-          <span><button className={cx(s.btn, s.link)} onClick={() => lab.up((y) => { y.d.editing = null; })}>Cancel</button> <button className={s.btn} onClick={save}>Save changes</button></span>
         </div>
       </div>
-      <p style={{ color: "var(--muted)", fontSize: 12.5 }}>Rules are evaluated from the lowest number up. The first match wins.</p>
+      <div className={s.formFoot}>
+        <button className={cx(s.btn, s.link)} onClick={() => lab.up((y) => { y.d.editing = null; })}>Cancel</button>
+        <button className={cx(s.btn, s.sec)} onClick={() => lab.toast("Preview: the rules above replace the current ones when you save.")}>Preview</button>
+        <button className={s.btn} onClick={save}>Save changes</button>
+      </div>
     </>
   );
 }
@@ -222,7 +226,7 @@ function SecurityGroups({ lab }: P) {
   const sel = lab.s.sel === "sg-web" ? "sg-web" : null;
   return (
     <>
-      <div className={s.crumb}>VPC › Security groups</div>
+      <Crumb>VPC › Security groups</Crumb>
       <ResourceTable lab={lab} title="Security groups" cols={["Name", "Security group ID", "Description", "Inbound rules", "Outbound rules"]}
         rows={[{ id: "sg-web", cells: ["sg-web", mono("sg-0web4c1"), "Storefront web servers", "2 rules", "1 rule"] }, { id: "sg-def", cells: ["default", mono("sg-0def"), "Default VPC security group", "1 rule", "1 rule"] }]} />
       {sel && (
@@ -247,7 +251,7 @@ function FlowLogs({ lab }: P) {
   ];
   return (
     <>
-      <div className={s.crumb}>VPC › Flow logs › public subnets (newest first)</div>
+      <Crumb>VPC › Flow logs › public subnets (newest first)</Crumb>
       <ResourceTable lab={lab} title="Flow log records" cols={["Time", "Interface", "Source", "Destination", "Src port", "Dst port", "Protocol", "Action"]}
         rows={rows.map(([t, src, dst, sp, dp, ok], i) => ({ id: `f${i}`, cells: [t, mono(src.startsWith("10.0.2") || dst.startsWith("10.0.2") ? "eni-0b2 (web-2)" : "eni-0a1 (web-1)"), mono(src), mono(dst), sp, dp, "TCP", <span key="a" className={cx(s.pill, ok ? s.ok : s.bad)}>{ok ? "ACCEPT" : "REJECT"}</span>] }))} />
       <p style={{ color: "var(--muted)", fontSize: 12.5 }}>Each line is one direction of one connection. Records show metadata only, never packet contents.</p>
@@ -256,7 +260,7 @@ function FlowLogs({ lab }: P) {
 }
 
 function Instances({ lab }: P) {
-  return (<><div className={s.crumb}>EC2 › Instances</div><ResourceTable lab={lab} title="Instances" cols={["Name", "Instance ID", "State", "Type", "Private IPv4", "Public IPv4", "Subnet", "Security group"]}
+  return (<><Crumb>EC2 › Instances</Crumb><ResourceTable lab={lab} title="Instances" cols={["Name", "Instance ID", "State", "Type", "Private IPv4", "Public IPv4", "Subnet", "Security group"]}
     rows={[["web-1", "i-0e1a7c2f", "10.0.1.20", "54.84.12.30", "public-a"], ["web-2", "i-0e2b8d3a", "10.0.2.31", "54.84.12.41", "public-b"]].map(([n, id, ip, pub, sub]) => ({ id: n, cells: [n, mono(id), <><span className={s.dot} />Running</>, "t3.medium", ip, pub, sub, "sg-web"] }))} />
     <p style={{ color: "var(--muted)", fontSize: 12.5 }}>CPU 3% · memory 41% · status checks 2/2 passed on both servers.</p></>);
 }
@@ -265,7 +269,7 @@ function Trail({ lab }: P) {
   const ev = lab.s.mode === "trouble"
     ? [["Today 22:40:12", "ReplaceNetworkAclEntry", "sec-hardening", "acl-0b5e2c71 · egress rule 100: All traffic → TCP 443"], ["Today 22:40:09", "CreateNetworkAclEntry", "sec-hardening", "acl-0b5e2c71 · ingress rule 110: TCP 80"], ["Today 22:40:05", "ReplaceNetworkAclEntry", "sec-hardening", "acl-0b5e2c71 · ingress rule 100: All traffic → TCP 443"], ["3 weeks ago", "CreateNetworkAcl", "alex.kim", "acl-0b5e2c71 (acl-web)"]]
     : [["Today 09:12:40", "ReplaceNetworkAclAssociation", "alex.kim", "public-a, public-b → acl-0b5e2c71"], ["Today 09:12:31", "CreateNetworkAclEntry", "alex.kim", "acl-0b5e2c71 · ingress rule 110: TCP 80"], ["Today 09:12:22", "CreateNetworkAclEntry", "alex.kim", "acl-0b5e2c71 · ingress rule 100: TCP 443"], ["Today 09:11:58", "CreateNetworkAcl", "alex.kim", "acl-0b5e2c71 (acl-web)"]];
-  return (<><div className={s.crumb}>CloudTrail › Event history</div><ResourceTable lab={lab} title="Event history" cols={["Event time", "Event name", "User name", "Resource"]} rows={ev.map((x, i) => ({ id: `e${i}`, cells: [x[0], <b key="n">{x[1]}</b>, x[2], mono(x[3])] }))} /></>);
+  return (<><Crumb>CloudTrail › Event history</Crumb><ResourceTable lab={lab} title="Event history" cols={["Event time", "Event name", "User name", "Resource"]} rows={ev.map((x, i) => ({ id: `e${i}`, cells: [x[0], <b key="n">{x[1]}</b>, x[2], mono(x[3])] }))} /></>);
 }
 
 const INFO: MapInfo = {

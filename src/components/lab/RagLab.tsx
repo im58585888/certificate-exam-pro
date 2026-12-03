@@ -3,7 +3,7 @@
 import type { LabMode } from "@/lib/lab/catalog";
 import { RAG_META as META } from "./content";
 import { cx, useLab, type Goal, type Lab } from "./core";
-import { DetailGrid, DetailTabs, LabShell, ResourceTable, styles as s } from "./LabShell";
+import { Crumb, DetailGrid, DetailTabs, LabShell, ResourceTable, styles as s } from "./LabShell";
 
 // AIF-C01 lab: the support chatbot guesses (knowledge base never synced or attached), varies (temperature 0.9) and
 // leaks personal data (no guardrail). The same broken setup is used in both modes; Troubleshoot just hides the steps.
@@ -103,7 +103,7 @@ function Chat({ lab }: P) {
   const set = (fn: (x: RagState) => void) => lab.up((x) => fn(x.d));
   return (
     <>
-      <div className={s.crumb}>Amazon Bedrock › Playgrounds › Chat</div>
+      <Crumb>Amazon Bedrock › Playgrounds › Chat</Crumb>
       <h1>Chat playground</h1>
       <div className={s.play}>
         <div className={cx(s.panel, s.cfg)} data-name="Chat configuration panel">
@@ -163,12 +163,12 @@ function KnowledgeBases({ lab }: P) {
   };
   return (
     <>
-      <div className={s.crumb}>Amazon Bedrock › Knowledge bases</div>
+      <Crumb>Amazon Bedrock › Knowledge bases</Crumb>
       <ResourceTable lab={lab} title="Knowledge bases" cols={["Name", "Status", "Data sources", "Description"]}
         rows={[{ id: "kb", cells: ["support-docs-kb", <><span className={s.dot} />Available</>, "1", "Customer support policies"] }]}
         actions={<button className={s.btn} onClick={() => lab.toast("You don't need a new knowledge base for this.")}>Create knowledge base</button>} />
       {lab.s.sel === "kb" && (
-        <DetailTabs lab={lab} tabs={[["ds", "Data source"], ["details", "Details"]]}>
+        <DetailTabs lab={lab} title="support-docs-kb" tabs={[["ds", "Data source"], ["details", "Details"]]}>
           {(tab) => tab === "details" ? <DetailGrid pairs={[["Knowledge base ID", "KB7QX2N4"], ["Embeddings model", "Lab-Embed"], ["Vector store", "Managed (lab)"], ["Created", "Last Tuesday"]]} /> : (
             <>
               <div className={s.tableWrap}><table className={s.t}>
@@ -199,7 +199,7 @@ function Guardrails({ lab }: P) {
   });
   return (
     <>
-      <div className={s.crumb}>Amazon Bedrock › Guardrails</div>
+      <Crumb>Amazon Bedrock › Guardrails</Crumb>
       <ResourceTable lab={lab} title="Guardrails" cols={["Name", "Status", "PII filters", "Denied topics", "Used by"]}
         rows={[{ id: "g", cells: ["support-guardrail", <span key="p" className={cx(s.pill, s.gray)}>Working draft</span>, `${Object.values(d.piiSaved).filter((v) => v !== "none").length} of 3 on`, d.legalSaved ? "1" : "0", d.guardAttach === "g" ? "Chat playground" : "–"] }]} />
       {lab.s.sel === "g" && (
@@ -230,7 +230,7 @@ function Guardrails({ lab }: P) {
 function Models({ lab }: P) {
   return (
     <>
-      <div className={s.crumb}>Amazon Bedrock › Model catalog</div>
+      <Crumb>Amazon Bedrock › Model catalog</Crumb>
       <ResourceTable lab={lab} title="Models" cols={["Model", "Type", "Context", "Price per 1M tokens", "Typical latency"]}
         rows={[["Lab-Lite", "Text", "32K", "$0.60", "1.1 s"], ["Lab-Pro", "Text", "200K", "$4.80", "2.9 s"], ["Lab-Embed", "Embeddings", "8K", "$0.10", "–"]].map((r) => ({ id: r[0], cells: [<b key="b">{r[0]}</b>, ...r.slice(1)] }))} />
       <p style={{ color: "var(--muted)", fontSize: 12.5 }}>Simulated models with made-up prices, for practice only.</p>
@@ -242,7 +242,7 @@ function Logs({ lab }: P) {
   const rows = [["Mon 10:14", "…opened items within 60 days for a full refund!"], ["Mon 15:41", "…within 14 days, minus a 20% restocking fee."], ["Tue 11:02", "…for 90 days with the receipt."], ["Wed 09:27", "…Call (415) 555-0142."]];
   return (
     <>
-      <div className={s.crumb}>Amazon Bedrock › Invocation logs</div>
+      <Crumb>Amazon Bedrock › Invocation logs</Crumb>
       <ResourceTable lab={lab} title="Invocation logs (this week)" cols={["Time", "Model", "Temperature", "Knowledge base", "Guardrail", "Output"]}
         rows={rows.map(([time, out], i) => ({ id: `l${i}`, cells: [time, "Lab-Lite", "0.9", "–", "–", <span key="o" style={{ color: "var(--bad)" }}>{out}</span>] }))} />
     </>

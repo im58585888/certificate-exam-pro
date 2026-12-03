@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LabPage({ searchParams }: PageProps<"/lab">) {
-  const { exam } = await searchParams;
+  const { exam, topic } = await searchParams;
   const initial: LabExam = typeof exam === "string" && Object.hasOwn(TRACKS, exam) ? (exam as LabExam) : "saa-c03";
-  return <LabHome key={initial} initialExam={initial} />;
+  return <LabHome key={initial} initialExam={initial} initialTopic={typeof topic === "string" ? topic : undefined} />;
 }

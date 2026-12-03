@@ -74,7 +74,7 @@ export function LabMap({ title, height, boxes = [], nodes, links = [], flows, fa
         <h2>{title}</h2>
         <div className={s.pa}>
           {extra}
-          <span className={s.legend}><i style={{ background: fail ? "var(--bad)" : "var(--link)" }} />{fail ? badText : okText}</span>
+          <span className={s.legend}><i style={{ background: fail ? "var(--bad)" : "var(--brand)" }} />{fail ? badText : okText}</span>
           <button className={cx(s.btn, s.link)} onClick={() => setOpen(false)}>Hide</button>
         </div>
       </div>

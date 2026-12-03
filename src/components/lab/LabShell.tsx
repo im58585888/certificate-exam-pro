@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ChatMarkdown } from "@/components/ChatMarkdown";
 import { streamPost } from "@/components/Tutor";
 import { labHref, PROGRESS_KEY, TRACKS } from "@/lib/lab/catalog";
@@ -43,6 +44,7 @@ export function LabShell<D>(p: ShellProps<D>) {
   const track = TRACKS[meta.exam];
   const met = allGoalsMet(goals);
   const [launchStep, setLaunchStep] = useState(0);
+  const [navOpen, setNavOpen] = useState(true);
 
   // Launch screen: tick the provisioning lines, then show the briefing.
   useEffect(() => {
@@ -76,6 +78,14 @@ export function LabShell<D>(p: ShellProps<D>) {
 
   const ask = useAskMia(lab, p.context);
 
+  // "Ask Mia" help links queue a question; send it here, where the chat lives.
+  useEffect(() => {
+    if (!st.askQ) return;
+    const q = st.askQ;
+    lab.up((x) => { x.askQ = null; x.dtab = "mia"; x.helpOpen = true; });
+    ask(q);
+  }, [st.askQ, lab, ask]);
+
   // Point and ask: while pointing, the next click in the console becomes a question instead of an action.
   const onClickCapture = (e: ReactMouseEvent) => {
     if (!st.pointing) return;
@@ -99,54 +109,38 @@ export function LabShell<D>(p: ShellProps<D>) {
 
   return (
     <div className={cx(s.lab, st.pointing && s.pointing)} onClickCapture={onClickCapture}>
-      <header className={s.top}>
-        <Link href={`/lab?exam=${meta.exam}`} className={s.logo}><i>◆</i> Cloud Lab</Link>
-        <div style={{ position: "relative" }}>
-          <button className={s.tb} onClick={() => lab.up((x) => { x.menu = x.menu === "svc" ? null : "svc"; })}>Services ▾</button>
-          {st.menu === "svc" && (
-            <div className={s.menu} style={{ left: 0 }}>
-              <h5>Services in this lab account</h5>
-              <div className={s.svcGrid}>
-                {p.services.map(([label, page]) => (
-                  <button key={label} onClick={() => { if (page) lab.go(page); else { lab.up((x) => { x.menu = null; }); lab.toast(`${label} isn't part of this scenario.`); } }}>{label}</button>
-                ))}
-              </div>
+      <ConsoleTop
+        home={`/lab?exam=${meta.exam}`}
+        onSearch={runSearch}
+        onSpark={() => lab.up((x) => { x.dtab = "mia"; x.helpOpen = true; })}
+        menu={st.menu}
+        setMenu={(m) => lab.up((x) => { x.menu = m; })}
+        services={
+          <>
+            <h5>Services in this lab account</h5>
+            <div className={s.svcGrid}>
+              {p.services.map(([label, page]) => (
+                <button key={label} onClick={() => { if (page) lab.go(page); else { lab.up((x) => { x.menu = null; }); lab.toast(`${label} isn't part of this scenario.`); } }}>{label}</button>
+              ))}
             </div>
-          )}
-        </div>
-        <div className={s.search}>
-          <input placeholder="Search services, features and resources" aria-label="Search the console" onKeyDown={(e) => { if (e.key === "Enter") runSearch(e.currentTarget.value); }} />
-        </div>
-        <div className={s.tright}>
-          {p.topExtra}
-          <Link href={`/lab?exam=${meta.exam}`} className={cx(s.tb, s.hideSm)}>🔔 Tickets</Link>
-          <span className={cx(s.tb, s.hideSm)}>US East (N. Virginia) · lab</span>
-          <div style={{ position: "relative" }}>
-            <button className={s.tb} onClick={() => lab.up((x) => { x.menu = x.menu === "acct" ? null : "acct"; })}>CloudAdmin ▾</button>
-            {st.menu === "acct" && (
-              <div className={s.menu} style={{ right: 0 }}>
-                <h5>Northwind Outfitters · lab account</h5>
-                <a href={labHref(meta.exam, meta.slug, st.mode === "guided" ? "trouble" : "guided")}>Switch to {st.mode === "guided" ? "Troubleshoot" : "Guided"} mode</a>
-                <Link href={`/lab?exam=${meta.exam}`}>Back to all scenarios</Link>
-                <Link href="/">Leave Cloud Lab</Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-      <div className={s.sub}>
-        <Link href={`/lab?exam=${meta.exam}`}>Console Home</Link> › <b>{meta.svcName}</b>
-        <span className={s.subRight}>
-          <span className={cx(s.pill, s.brandPill)}>{track.code} track</span>
-          <span className={cx(s.pill, st.mode === "guided" ? s.ok : s.bad)}>{st.mode === "guided" ? "Guided" : "Troubleshoot"}</span>
-        </span>
-      </div>
-
-      <div className={s.wrap} onClick={() => { if (st.menu) lab.up((x) => { x.menu = null; }); }}>
+          </>
+        }
+        extra={<>{p.topExtra}<span className={cx(s.badgeMode, st.mode === "guided" ? s.badgeGuided : s.badgeTrouble, s.tbHide)}>{track.code} · {st.mode === "guided" ? "Guided" : "Troubleshoot"}</span></>}
+        account={
+          <>
+            <h5>Northwind Outfitters · lab account</h5>
+            <a href={labHref(meta.exam, meta.slug, st.mode === "guided" ? "trouble" : "guided")}>Switch to {st.mode === "guided" ? "Troubleshoot" : "Guided"} mode</a>
+            <Link href={`/lab?exam=${meta.exam}`}>Back to Console Home</Link>
+            <Link href="/">Leave Cloud Lab</Link>
+          </>
+        }
+      />
+      <CrumbBar navOpen={navOpen} onToggle={() => setNavOpen((o) => !o)} onLink={() => lab.go(meta.nav[0].items[0][0])} helpOpen={st.helpOpen} onHelp={() => lab.up((x) => { x.helpOpen = !x.helpOpen; })}>
+      <div className={cx(s.wrap, !navOpen && s.navClosed, !st.helpOpen && s.helpClosed)} onClick={() => { if (st.menu) lab.up((x) => { x.menu = null; }); }}>
         <nav className={s.nav} data-pt-area aria-label={`${meta.svcName} pages`}>
-          {meta.nav.map((g) => (
+          {meta.nav.map((g, gi) => (
             <div key={g.title}>
-              {g.big ? <h5>{g.title}</h5> : <h6>{g.title}</h6>}
+              {g.big ? <h5>{g.title}{gi === 0 && <button onClick={() => setNavOpen(false)} aria-label="Close navigation">‹</button>}</h5> : <h6>{g.title}</h6>}
               {g.items.map(([page, label]) => (
                 <button key={page} className={cx(st.page === page && s.navOn, st.pulse === page && st.page !== page && s.pulse)} onClick={() => lab.go(page)}>{label}</button>
               ))}
@@ -162,6 +156,7 @@ export function LabShell<D>(p: ShellProps<D>) {
           )}
           {st.done ? <Debrief lab={lab} penalty={p.penalty} onAgain={() => router.push(`${labHref(meta.exam, meta.slug, "trouble")}${st.mode === "trouble" ? `&run=${Date.now()}` : ""}`)} /> : (
             <>
+              <MiaBanner onAsk={() => lab.up((x) => { x.dtab = "mia"; x.helpOpen = true; })} />
               <AlarmBar lab={lab} ok={met} />
               {p.map}
               {st.flash && (
@@ -178,6 +173,7 @@ export function LabShell<D>(p: ShellProps<D>) {
           <Drawer lab={lab} goals={goals} met={met} ask={ask} />
         </aside>
       </div>
+      </CrumbBar>
 
       {launching ? <LaunchScreen lab={lab} step={launchStep} /> : st.briefing ? <Briefing lab={lab} goals={goals} visual={p.briefingVisual} /> : p.overlay}
       {st.toast && <div className={s.toast} role="status">{st.toast}</div>}
@@ -289,7 +285,7 @@ function Drawer<D>({ lab, goals, met, ask }: { lab: Lab<D>; goals: Goal[]; met: 
               <div className={s.drS}>
                 <h4 className={s.lensH}>Your ticket <LensButton lab={lab} /></h4>
                 <div className={cx(s.ticket, st.done && s.ticketDone)}>
-                  <div className={s.th}><span>{meta.ticket.id} · {meta.ticket.sev}</span><span className={cx(s.pill, st.done ? s.ok : s.bad)}>{st.done ? "Resolved" : "Open"}</span></div>
+                  <div className={s.th}><span>{meta.ticket.id} · {meta.ticket.sev}</span><span className={cx(s.pill, st.done ? s.ok : s.warn)}>{st.done ? "Resolved" : "Open"}</span></div>
                   <b>{meta.ticket.title}</b>
                   <div style={{ marginTop: 4 }}><Lensed lab={lab} text={meta.ticket.body} /></div>
                   <p className={s.from}>From {meta.ticket.from}</p>
@@ -382,7 +378,7 @@ function Briefing<D>({ lab, goals, visual }: { lab: Lab<D>; goals: Goal[]; visua
             <div className={s.mia}><Image src={MIA} alt="" width={40} height={40} className={s.miaImg} /><p className={s.say}>{plainText(meta.task)}</p></div>
           ) : (
             <div className={s.ticket}>
-              <div className={s.th}><span>From {meta.ticket.from}</span><span className={cx(s.pill, s.bad)}>{meta.ticket.sev} · open</span></div>
+              <div className={s.th}><span>From {meta.ticket.from}</span><span className={cx(s.pill, s.redPill)}>{meta.ticket.sev} · open</span></div>
               {plainText(meta.ticket.body)}
             </div>
           )}
@@ -408,6 +404,7 @@ function Debrief<D>({ lab, penalty, onAgain }: { lab: Lab<D>; penalty?: number; 
   const right = meta.quiz.filter((q, i) => st.quizAns[i] === q.a).length;
   return (
     <div className={s.deb}>
+      <Crumb>{`${meta.svcName} › ${st.mode === "guided" ? "Lab complete" : `${meta.ticket.id} resolved`}`}</Crumb>
       <div className={s.debTop}>
         <div className={s.ring} style={{ ["--p" as string]: total }}><b>{total}</b><small>SCORE</small></div>
         <div>
@@ -549,41 +546,208 @@ function AskMia<D>({ lab, ask }: { lab: Lab<D>; ask: (q: string) => void }) {
   );
 }
 
-/** A selectable resource table, console style. */
+/** "Ask Mia" help link next to a heading, where the console puts its own help link. Opens Ask Mia with the question. */
+export function HelpLink<D>({ lab, q }: { lab: Lab<D>; q: string }) {
+  return <button type="button" className={s.help} onClick={() => lab.up((x) => { x.askQ = q; })}>Ask Mia</button>;
+}
+
+/** A page heading: title, optional count and description, help link, and the page's buttons on the right. */
+export function PageHeader<D>({ lab, title, count, desc, help, actions }: { lab: Lab<D>; title: ReactNode; count?: number; desc?: ReactNode; help?: string; actions?: ReactNode }) {
+  return (
+    <div className={s.pageH}>
+      <div>
+        <h1>{title}{count != null && <span className={s.cnt}> ({count})</span>}{help && <HelpLink lab={lab} q={help} />}</h1>
+        {desc && <p>{desc}</p>}
+      </div>
+      {actions && <div className={s.pa}>{actions}</div>}
+    </div>
+  );
+}
+
+/** A list page's resource table: big title with count, refresh, actions, a filter and pager, then rows you select. */
 export function ResourceTable<D>({ lab, title, cols, rows, actions, onSelect }: {
   lab: Lab<D>; title: string; cols: string[]; rows: { id: string; cells: ReactNode[] }[]; actions?: ReactNode; onSelect?: (id: string) => void;
 }) {
   const sel = lab.s.sel;
   return (
-    <div className={s.panel}>
-      <div className={s.ph}><h2>{title} <span className={s.cnt}>({rows.length})</span></h2><div className={s.pa}>{actions}</div></div>
-      <input className={s.filter} placeholder={`Filter ${title.toLowerCase()}`} aria-label={`Filter ${title.toLowerCase()}`} />
+    <section className={s.list}>
+      <div className={s.listH}>
+        <h2>{title} <span className={s.cnt}>({rows.length})</span><HelpLink lab={lab} q={`What am I looking at in “${title}”, and what do the columns mean?`} /></h2>
+        <div className={s.pa}>
+          <span className={cx(s.updated, s.tbHide)}>Last updated<br />less than a minute ago</span>
+          <button className={cx(s.btn, s.sec, s.iconBtn)} aria-label="Refresh" title="Refresh" onClick={() => lab.toast("Refreshed. Nothing new.")}><Icon d="refresh" /></button>
+          {actions}
+        </div>
+      </div>
+      <div className={s.tools}>
+        <input className={s.filter} placeholder={`Find ${title.toLowerCase()} by attribute or tag`} aria-label={`Find ${title.toLowerCase()}`} />
+        <span className={s.pager} aria-hidden="true"><span>‹</span><b>1</b><span>›</span><span className={s.gear}><Icon d="gear" /></span></span>
+      </div>
       <div className={s.tableWrap}>
         <table className={s.t}>
-          <thead><tr><th style={{ width: 30 }} />{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <thead><tr><th className={s.selCol}><span className={s.cbox} /></th>{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={cx(s.rowSel, sel === r.id && s.rowOn)} onClick={() => { lab.up((x) => { x.sel = r.id; x.tab = ""; lab.emit(x, `sel:${r.id}`); }); onSelect?.(r.id); }}>
-                <td><span className={cx(s.radio, sel === r.id && s.radioOn)} /></td>
+                <td className={s.selCol}><span className={cx(s.cbox, sel === r.id && s.cboxOn)} /></td>
                 {r.cells.map((c, i) => <td key={i}>{c}</td>)}
               </tr>
             ))}
+            {!rows.length && <tr><td colSpan={cols.length + 1} className={s.noRows}>No {title.toLowerCase()} found</td></tr>}
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+/** The split panel under a list: the selected resource's name, then its detail tabs. */
+export function DetailTabs<D>({ lab, tabs, title, children }: { lab: Lab<D>; tabs: [string, string][]; title?: ReactNode; children: (tab: string) => ReactNode }) {
+  const tab = lab.s.tab || tabs[0][0];
+  return (
+    <section className={s.split}>
+      <span className={s.grip} aria-hidden="true" />
+      <div className={s.splitH}>
+        <h2>{title ?? lab.s.sel}</h2>
+        <span className={s.splitIcons} aria-hidden="true"><Icon d="gear" /><span className={s.vsep} /><Icon d="down" /></span>
+      </div>
+      <div className={s.dtabs} role="tablist">{tabs.map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} className={cx(tab === k && s.dtabOn)} onClick={() => lab.up((x) => { x.tab = k; })}>{n}</button>)}</div>
+      <div className={s.splitB}>{children(tab)}</div>
+    </section>
+  );
+}
+
+const BANNER_KEY = "cloudlab:mia-banner";
+const noSub = () => () => {};
+
+/** The help banner at the top of the console, like the console's own assistant banner. Dismissed for good with ×. */
+function MiaBanner({ onAsk }: { onAsk: () => void }) {
+  const dismissed = useSyncExternalStore(noSub, () => { try { return localStorage.getItem(BANNER_KEY) === "1"; } catch { return false; } }, () => true);
+  const [closed, setClosed] = useState(false);
+  if (dismissed || closed) return null;
+  return (
+    <div className={s.infoBar} role="status">
+      <span className={s.infoIc}><Icon d="info" /></span>
+      <div>
+        <b>Cloud Lab now gives you personal help through Mia</b>
+        <p>Click <b>Ask Mia</b> next to any heading, or point at anything on screen, and Mia explains it. In Troubleshoot mode she won&apos;t give away the fix.</p>
+      </div>
+      <button className={cx(s.btn, s.sec)} onClick={onAsk}>Ask Mia</button>
+      <button className={s.infoX} aria-label="Dismiss" onClick={() => { try { localStorage.setItem(BANNER_KEY, "1"); } catch { /* storage blocked */ } setClosed(true); }}>×</button>
     </div>
   );
 }
 
-/** Detail tabs under a selected resource. */
-export function DetailTabs<D>({ lab, tabs, children }: { lab: Lab<D>; tabs: [string, string][]; children: (tab: string) => ReactNode }) {
-  const tab = lab.s.tab || tabs[0][0];
+// ---------- Console chrome: header, breadcrumb bar ----------
+
+const ICONS = {
+  grid: "M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z",
+  shell: "M3 4h18v16H3zM7 9l3 3-3 3M12 15h5",
+  bell: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01",
+  gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z",
+  menu: "M3 6h18M3 12h18M3 18h18",
+  panel: "M3 4h18v16H3zM9 4v16",
+  sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01",
+  refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
+  feedback: "M4 4h16v11H9l-5 4zM9 9h6",
+  share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+  copy: "M8 8h12v12H8zM4 16V4h12",
+  gearSm: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  down: "M6 9l6 6 6-6",
+};
+export function Icon({ d }: { d: keyof typeof ICONS }) {
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[d]} /></svg>;
+}
+
+/** The console header: wordmark, services menu, search, icons, mode, region and account. Shared by the labs and Console Home. */
+export function ConsoleTop({ home, onSearch, menu, setMenu, services, extra, account, onShell, onSpark }: {
+  home: string; onSearch: (q: string) => void; menu: string | null; setMenu: (m: "svc" | "acct" | "help" | null) => void;
+  services: ReactNode; extra?: ReactNode; account: ReactNode; onShell?: () => void; onSpark?: () => void;
+}) {
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.altKey && e.code === "KeyS") { e.preventDefault(); box.current?.focus(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const toggle = (m: "svc" | "acct" | "help") => setMenu(menu === m ? null : m);
   return (
-    <div className={s.panel}>
-      <div className={s.dtabs}>{tabs.map(([k, n]) => <button key={k} className={cx(tab === k && s.dtabOn)} onClick={() => lab.up((x) => { x.tab = k; })}>{n}</button>)}</div>
-      {children(tab)}
-    </div>
+    <header className={s.top}>
+      <Link href={home} className={s.logo}><i>◆</i> Cloud Lab</Link>
+      <button className={cx(s.tb, s.tbIcon, s.tbHide)} aria-label="Ask Mia" title="Ask Mia" onClick={onSpark}><Icon d="sparkle" /></button>
+      <span className={cx(s.tbSep, s.tbHide)} />
+      <div style={{ position: "relative" }}>
+        <button className={cx(s.tb, s.tbIcon)} onClick={() => toggle("svc")} aria-label="Services" title="Services"><Icon d="grid" /></button>
+        {menu === "svc" && <div className={s.menu} style={{ left: 0 }}>{services}</div>}
+      </div>
+      <div className={s.search}>
+        <input ref={box} placeholder="Search" aria-label="Search the console" onKeyDown={(e) => { if (e.key === "Enter") onSearch(e.currentTarget.value); }} />
+        <span className={cx(s.kbd, s.tbHide)}>[Option+S]</span>
+      </div>
+      <div className={s.tright}>
+        <button className={cx(s.tb, s.tbIcon, s.tbHide)} aria-label="CloudShell" title="CloudShell" onClick={onShell}><Icon d="shell" /></button>
+        <Link href={home} className={cx(s.tb, s.tbIcon, s.tbHide)} aria-label="Open tickets" title="Open tickets"><Icon d="bell" /></Link>
+        <button className={cx(s.tb, s.tbIcon, s.tbHide)} aria-label="Help" title="Help" onClick={() => toggle("help")}><Icon d="help" /></button>
+        <button className={cx(s.tb, s.tbIcon, s.tbHide)} aria-label="Settings" title="Settings" onClick={() => toggle("help")}><Icon d="gear" /></button>
+        {menu === "help" && (
+          <div className={s.menu} style={{ right: 260 }}>
+            <h5>Cloud Lab help</h5>
+            <Link href={home}>Console Home and topics</Link>
+            <Link href="/faq">FAQ</Link>
+          </div>
+        )}
+        <span className={cx(s.tbSep, s.tbHide)} />
+        {extra}
+        <span className={cx(s.tb, s.tbHide)}>United States (N. Virginia) ▾</span>
+        <div style={{ position: "relative" }}>
+          <button className={cx(s.tb, s.tbAcct)} onClick={() => toggle("acct")}><span><b>CloudAdmin <span className={s.tbHide}>(4821-7730-1956)</span> ▾</b><small className={s.tbHide}>northwind-admin</small></span></button>
+          {menu === "acct" && <div className={s.menu} style={{ right: 0 }}>{account}</div>}
+        </div>
+      </div>
+    </header>
   );
+}
+
+const CrumbCtx = createContext<{ slot: HTMLElement | null; onLink?: () => void }>({ slot: null });
+
+/** The bar under the header: navigation toggle and breadcrumbs. Pages render their <Crumb> into it. */
+export function CrumbBar({ navOpen, onToggle, onLink, helpOpen, onHelp, children }: {
+  navOpen: boolean; onToggle: () => void; onLink?: () => void; helpOpen?: boolean; onHelp?: () => void; children: ReactNode;
+}) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  return (
+    <CrumbCtx.Provider value={{ slot, onLink }}>
+      <div className={s.crumbBar}>
+        <button className={cx(s.navToggle, navOpen && s.navToggleOn)} onClick={onToggle} aria-label={navOpen ? "Close navigation" : "Open navigation"} aria-expanded={navOpen}><Icon d="panel" /></button>
+        <div className={s.crumbSlot} ref={setSlot} />
+        <span className={s.crumbTools}>
+          {onHelp && <button className={cx(s.navToggle, helpOpen && s.navToggleOn)} onClick={onHelp} aria-label={helpOpen ? "Close the help panel" : "Open the help panel"} aria-expanded={helpOpen} title="Help panel"><Icon d="info" /></button>}
+          <span className={cx(s.navToggle, s.tbHide)} aria-hidden="true"><Icon d="feedback" /></span>
+          <span className={cx(s.navToggle, s.tbHide)} aria-hidden="true"><Icon d="share" /></span>
+        </span>
+      </div>
+      {children}
+    </CrumbCtx.Provider>
+  );
+}
+
+/** Console breadcrumbs from "A › B › C" text, shown in the bar under the header. Earlier parts are links. */
+export function Crumb({ children }: { children: ReactNode }) {
+  const { slot, onLink } = useContext(CrumbCtx);
+  const parts = [children].flat().join("").split(" › ");
+  const nav = (
+    <nav className={s.crumb} aria-label="Breadcrumbs">
+      {parts.map((p, i) => (
+        <span key={i}>
+          {i > 0 && <span className={s.crumbSep} aria-hidden="true">/</span>}
+          {i === parts.length - 1 ? <span className={s.crumbHere} aria-current="page">{p}</span> : <a className={s.crumbLink} onClick={onLink}>{p}</a>}
+        </span>
+      ))}
+    </nav>
+  );
+  return slot ? createPortal(nav, slot) : null;
 }
 
 export function DetailGrid({ pairs }: { pairs: [string, ReactNode][] }) {
