@@ -16,12 +16,14 @@ export async function SiteHeader() {
     ? [
       { href: "/practice", title: "Practice", note: "Practice sets and mock exams", icon: "practice" },
       { href: "/study", title: "Weak Spot Report", note: "What to fix first, by AWS service", icon: "study" },
+      { href: "/lab", title: "Cloud Lab", note: "Hands-on scenarios in a practice console", icon: "lab" },
       { href: "/aws", title: "Cheat sheets", note: "AWS services and comparisons", icon: "sheets" },
       { href: "/dashboard", title: "Dashboard", note: "Scores, progress and streak", icon: "dashboard" },
       { href: "/account", title: "Account", note: "Your passes, email and password", icon: "account", divider: true },
     ]
     : [
       { href: "/practice", title: "Practice", note: `Free trial: ${FREE_TRIAL_QUESTIONS} questions per exam`, icon: "practice" },
+      { href: "/lab", title: "Cloud Lab", note: "Hands-on scenarios in a practice console", icon: "lab" },
       { href: "/aws", title: "Cheat sheets", note: "AWS services and comparisons", icon: "sheets" },
     ];
 

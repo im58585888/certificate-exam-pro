@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-export type NavIcon = "practice" | "study" | "sheets" | "dashboard" | "account";
+export type NavIcon = "practice" | "study" | "lab" | "sheets" | "dashboard" | "account";
 export interface NavItem { href: string; title: string; note: string; icon: NavIcon; divider?: boolean }
 
 const PATHS: Record<NavIcon, string> = {
+  lab: "M4 5.5h16v10H4v-10Zm4 14h8M12 15.5v4M7.5 9l2.5 2-2.5 2M12 13h4",
   practice: "M8 5.5v13l10.5-6.5L8 5.5Z",
   study: "M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3v-12Zm0 12a3 3 0 0 1 3-3h11M9 8.5h6",
   sheets: "M7 3.5h7l4 4v13H7v-17Zm7 0v4h4M10 12h5M10 15.5h5",

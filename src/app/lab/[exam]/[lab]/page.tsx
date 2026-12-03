@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { NatLab } from "@/components/lab/NatLab";
+import { RagLab } from "@/components/lab/RagLab";
+import { BUILT_LABS, TRACKS } from "@/lib/lab/catalog";
+
+const PLAYERS = { "private-servers-updates": NatLab, "chatbot-makes-things-up": RagLab } as const;
+
+function find(exam: string, slug: string) {
+  const lab = Object.hasOwn(BUILT_LABS, slug) ? BUILT_LABS[slug] : null;
+  return lab && lab.exam === exam && Object.hasOwn(PLAYERS, slug) ? lab : null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/lab/[exam]/[lab]">): Promise<Metadata> {
+  const { exam, lab: slug } = await params;
+  const lab = find(exam, slug);
+  if (!lab) return {};
+  return {
+    title: `${lab.title} · Cloud Lab ${TRACKS[lab.exam].code}`,
+    description: `A hands-on ${TRACKS[lab.exam].code} lab in a simulated cloud console: "${lab.title}". Do it guided, or take the ticket and troubleshoot it yourself.`,
+    alternates: { canonical: `/lab/${exam}/${slug}` },
+  };
+}
+
+export default async function LabPlayerPage({ params, searchParams }: PageProps<"/lab/[exam]/[lab]">) {
+  const [{ exam, lab: slug }, sp] = await Promise.all([params, searchParams]);
+  if (!find(exam, slug)) notFound();
+  const mode = sp.mode === "trouble" ? "trouble" : "guided";
+  const run = typeof sp.run === "string" ? sp.run : "";
+  const Player = PLAYERS[slug as keyof typeof PLAYERS];
+  // Keyed so "Try it in Troubleshoot mode" or "Run it again" starts a fresh lab.
+  return <Player key={`${mode}-${run}`} mode={mode} />;
+}

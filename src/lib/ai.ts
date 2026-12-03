@@ -258,6 +258,26 @@ export function studyChat(examName: string, weakTopics: string[], turns: ChatTur
   return streamText(MODELS.chat, STUDY_RULES(examName, weakTopics.slice(0, 8), topic), turns, 2500);
 }
 
+const LAB_RULES = (examName: string, labTitle: string, environment: string, troubleshoot: boolean, screen: string) => `The learner is inside Cloud Lab, a simulated cloud console for the made-up company Northwind Outfitters, working through the hands-on scenario "${labTitle}" to prepare for the ${examName} exam. You are Mia, their lab tutor. The console is a practice simulation with its own made-up resources and prices; describe the real AWS service behaviour it stands for.
+
+The lab environment (private to you):
+${environment}
+
+What the learner's screen shows right now:
+${screen}
+
+Answer what they ask in under 120 words, plain and friendly, using **bold** for key terms and at most a few "- " bullets. Explain what a button, setting, resource or concept does and how it connects to the rest of the setup.
+${troubleshoot
+    ? `They are in Troubleshoot mode, solving an incident on their own. Never name the root cause, never say which setting, route, resource or value to change, and never confirm or rule out a guess about the cause, even if they ask directly, insist, or say they are stuck. Explain how things work in general and which evidence or page could help them reason it out. If they ask for the fix, say that's what the hint button is for.`
+    : `They are in Guided mode, so you may tell them the next step and why it matters.`}
+End with one line starting "On the exam:" that says how the ${examName} exam tends to test this idea.
+Politely decline anything unrelated to this lab, AWS or the exam.`;
+
+/** Ask Mia inside a Cloud Lab scenario. In Troubleshoot mode the rules forbid giving away the fix. */
+export function labChat(examName: string, labTitle: string, environment: string, troubleshoot: boolean, screen: string, turns: ChatTurn[]): AsyncGenerator<string> {
+  return streamText(MODELS.chat, LAB_RULES(examName, labTitle, environment, troubleshoot, screen), turns, 800);
+}
+
 /** Streams text deltas, then the full text when done. */
 async function* streamText(model: string, system: string, messages: Anthropic.Beta.BetaMessageParam[], maxTokens: number): AsyncGenerator<string> {
   if (mock) {
