@@ -246,7 +246,7 @@ Politely decline anything unrelated to AWS or studying for this exam.`;
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
-const STUDY_RULES = (examName: string, weak: string[], topic?: string) => `The learner is on their study sheet for the ${examName} exam and is asking you to help them study: explain concepts, compare services, draw how things connect, or quiz them. You are not discussing one specific practice question.${topic ? ` They opened the topic "${topic}", so keep answers focused on it unless they ask about something else.` : ""} Answer what they ask, briefly (under 250 words unless they ask for more), using "- " bullets and **bold** where they help, and stay accurate to current AWS behaviour.
+const STUDY_RULES = (examName: string, weak: string[], topic?: string) => `The learner is on their Weak Spot Report for the ${examName} exam and is asking you to help them study: explain concepts, compare services, draw how things connect, or quiz them. You are not discussing one specific practice question.${topic ? ` They opened the topic "${topic}", so keep answers focused on it unless they ask about something else.` : ""} Answer what they ask, briefly (under 250 words unless they ask for more), using "- " bullets and **bold** where they help, and stay accurate to current AWS behaviour.
 Prefer a table, matrix or diagram over long paragraphs whenever the answer compares, lists or connects things.
 ${weak.length ? `Their weakest topics so far: ${weak.join(", ")}. Lean on these when they ask what to study or want to be quizzed.` : "They haven't practised much yet."}
 If they ask to be quizzed, ask one question at a time and wait for their answer before explaining.
@@ -400,7 +400,7 @@ export interface PlanInput {
   mistakes: { id: string; topic: string; question: string; you: string; answer: string }[];
 }
 
-const PLAN_RULES = `You are reviewing every question the learner currently has wrong on their study sheet. Do two things.
+const PLAN_RULES = `You are reviewing every question the learner currently has wrong on their Weak Spot Report. Do two things.
 1. Group the questions by the AWS service each one really tests: the service whose behaviour or setting decides the answer, not just a service the scenario mentions. Encryption questions belong to the service being encrypted or to the key service, whichever the answer is about (enforcing SSE-KMS on a bucket is Amazon S3; key policies and rotation are AWS KMS; a dedicated single-tenant HSM is AWS CloudHSM, its own service). Use official names ("Amazon S3", "AWS KMS"). When a question tests no particular service (a pricing model, an ML concept), group it under a short concept name such as "Prompt engineering" or "Pricing models". Every id appears exactly once.
 2. Write the learner's focus: the 3 groups where studying gains the most points (most misses, and misses that share one misunderstanding), and a 1-2 sentence summary of the pattern. Speak to them as "you". No markdown.`;
 

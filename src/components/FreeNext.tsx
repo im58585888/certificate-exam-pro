@@ -3,8 +3,9 @@ import { startQuizAction } from "@/app/actions";
 import type { FreeAllowance } from "@/lib/freeQuota";
 import s from "./FreeNext.module.css";
 
-// The end of a free session (no pass). Signed out: this session's services, with the three to fix first behind a
-// one-click sign-up. Signed in with a free account: the three to fix, this week's free questions, and the pass.
+// Mia's Weak Spot Report for a free session (no pass). Signed out: this session's services, with the three to fix first
+// and a short study plan behind a one-click sign-up. Signed in with a free account: the three to fix, the study plan,
+// this week's free questions, and the pass.
 
 export interface WeakService { name: string; missed: number; tip: string }
 export interface SessionService { name: string; right: number; total: number }
@@ -38,6 +39,23 @@ function WeakList({ weak }: { weak: WeakService[] }) {
   );
 }
 
+/** A short study plan built from the services to fix first. */
+function StudyPlan({ weak }: { weak: WeakService[] }) {
+  if (!weak.length) return null;
+  const [first, second] = weak;
+  const steps = [
+    `Start with ${first.name}: reread its rule above, then the full explanation for each question you missed below.`,
+    second ? `Next, ${second.name}: open those questions and ask Mia why the right answer wins.` : "Ask Mia about any answer you weren't sure of, even the ones you got right.",
+    "Practise another set. Your report gets sharper with every session.",
+  ];
+  return (
+    <div className={s.plan}>
+      <p className={s.planTitle}>Your study plan</p>
+      <ol>{steps.map((t) => <li key={t}>{t}</li>)}</ol>
+    </div>
+  );
+}
+
 function GoogleIcon() {
   return (
     <svg className={s.g} viewBox="0 0 48 48" aria-hidden="true">
@@ -59,16 +77,17 @@ export function FreeNext({ sessionId, exam, examCode, signedIn, google, allowanc
   if (!signedIn) {
     return (
       <section className={`card ${s.box}`} aria-labelledby="free-next">
-        <p className="eyebrow">Your services from this session</p>
+        <p className="eyebrow">Mia&apos;s Weak Spot Report · {examCode}</p>
         <ServiceTiles services={services} />
         <div className={s.lock}>
           <div className={s.blur} aria-hidden="true">
             {weak.length ? <WeakList weak={weak} /> : <ol className={s.weak}><li><span className={s.num}>1</span><div><b>Your weakest service</b><p>And the rule to remember for it.</p></div></li></ol>}
+            <StudyPlan weak={weak.length ? weak : [{ name: "your weakest service", missed: 1, tip: "" }]} />
           </div>
           <div className={s.gate}>
             <div className={s.gateBox}>
-              <h2 id="free-next">See what to fix first, and keep your score</h2>
-              <p>{weak.length ? `Your ${weak.length === 1 ? "weakest service" : `${weak.length} weakest services`} from this session ${weak.length === 1 ? "is" : "are"} ready. ` : ""}Create a free account to see {weak.length === 1 ? "it" : "them"}, save these results and get {weeklyCount} more free {examCode} questions every week.</p>
+              <h2 id="free-next">Your Weak Spot Report is ready</h2>
+              <p>{weak.length ? `Mia found your ${weak.length === 1 ? "weakest service" : `${weak.length} weakest services`} and built your study plan. ` : "Mia built your study plan. "}Create a free account to see it, save these results and get {weeklyCount} more free {examCode} questions every week.</p>
               {google && <a className={`btn ${s.googleBtn}`} href={`/api/auth/google?next=${back}`}><GoogleIcon />Continue with Google</a>}
               <Link className={google ? s.alt : "btn-primary w-full !py-3"} href={`/register?next=${back}`}>{google ? "or sign up with email" : "Create a free account"}</Link>
             </div>
@@ -82,10 +101,11 @@ export function FreeNext({ sessionId, exam, examCode, signedIn, google, allowanc
   const left = allowance?.left ?? 0;
   return (
     <section className={`card ${s.box}`} aria-labelledby="free-next">
-      <p className="eyebrow">Your services from this session</p>
+      <p className="eyebrow">Mia&apos;s Weak Spot Report · {examCode}</p>
       <ServiceTiles services={services} />
       <h2 id="free-next" className="mt-5 text-xl font-extrabold">{heading}</h2>
       {weak.length > 0 && <WeakList weak={weak} />}
+      <StudyPlan weak={weak} />
       <div className={s.week}>
         <div className="min-w-0 flex-1">
           <p className="font-extrabold text-ink">{left > 0 ? `${left} free ${examCode} question${left === 1 ? "" : "s"} left${allowance?.phase === "weekly" ? " this week" : ""}` : `You've used this week's free ${examCode} questions`}</p>

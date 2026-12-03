@@ -15,7 +15,7 @@ export async function SiteHeader() {
   const tutor: NavItem[] = user
     ? [
       { href: "/practice", title: "Practice", note: "Practice sets and mock exams", icon: "practice" },
-      { href: "/study", title: "Study sheet", note: "Your mistakes by AWS service", icon: "study" },
+      { href: "/study", title: "Weak Spot Report", note: "What to fix first, by AWS service", icon: "study" },
       { href: "/aws", title: "Cheat sheets", note: "AWS services and comparisons", icon: "sheets" },
       { href: "/dashboard", title: "Dashboard", note: "Scores, progress and streak", icon: "dashboard" },
       { href: "/account", title: "Account", note: "Your passes, email and password", icon: "account", divider: true },

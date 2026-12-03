@@ -40,7 +40,7 @@ export default async function CheatSheetPage({ params, searchParams }: PageProps
   return (
     <div className="cheatsheet mx-auto max-w-6xl px-4 py-8 print:max-w-none print:p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link className="text-sm font-bold text-brand" href={`/study/${slug}`}>← Back to study sheet</Link>
+        <Link className="text-sm font-bold text-brand" href={`/study/${slug}`}>← Back to your Weak Spot Report</Link>
         <div className="flex gap-2">
           <Link className="btn-ghost" href={`/study/${slug}/cheatsheet${weakOnly ? "" : "?only=weak"}`}>{weakOnly ? "All topics" : "Weak topics only"}</Link>
           <PrintButton />

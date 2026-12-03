@@ -31,3 +31,7 @@
 
 .week { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); }
 .pass { margin-top: 14px; font-size: 14px; color: var(--soft); }
+
+.plan { margin-top: 14px; padding: 13px 15px; border-radius: 14px; background: var(--ok-soft); }
+.planTitle { color: var(--ok); font-size: 13px; font-weight: 800; }
+.plan ol { display: grid; gap: 5px; margin-top: 6px; padding-left: 20px; list-style: decimal; color: var(--ink); font-size: 14px; }

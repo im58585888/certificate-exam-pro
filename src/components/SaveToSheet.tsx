@@ -10,7 +10,7 @@ import { upsellHref, type SheetAccess } from "@/lib/sheetAccess";
  * "📌 Save to study sheet" for a piece of tutor content (markdown in the chat format: tables and ```flow diagrams included).
  * It's a pass feature: without one the button still shows and leads to sign-up or the pass.
  */
-export function SaveToSheet({ body, title, questionId, exam, target, destinations, access, small, label = "Save to study sheet", backHref }: {
+export function SaveToSheet({ body, title, questionId, exam, target, destinations, access, small, label = "Save to my report", backHref }: {
   body: string; title?: string; questionId?: string; exam?: string; target?: { topic?: string; sectionId?: number };
   /** Lets the learner pick the topic (study tutor answers that aren't tied to one topic). Values are "t:<topic>" or "s:<id>". */
   destinations?: { value: string; label: string }[];
@@ -27,7 +27,7 @@ export function SaveToSheet({ body, title, questionId, exam, target, destination
 
   if (access !== "ok") {
     return (
-      <Link href={upsellHref(access)} className={`btn-ghost ${size}`} title="The study sheet is part of the exam pass">
+      <Link href={upsellHref(access)} className={`btn-ghost ${size}`} title="The full Weak Spot Report is part of the exam pass">
         📌 {label} <span className="pill bg-brand-soft !px-1.5 !py-0 text-[10px] text-brand">Pass</span>
       </Link>
     );

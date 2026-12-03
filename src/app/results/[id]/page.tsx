@@ -158,16 +158,16 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
               </ul>
             </div>
           ) : (
-            <p className="mt-4 border-t border-line pt-4 text-sm text-soft">You didn&apos;t miss anything this time. Your study sheet shows your weakest topics overall.</p>
+            <p className="mt-4 border-t border-line pt-4 text-sm text-soft">You didn&apos;t miss anything this time. Your Weak Spot Report shows your weakest topics overall.</p>
           )}
 
           {sheet.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-2 px-4 py-3">
               <p className="min-w-0 flex-1 text-sm text-soft">
-                <b className="text-ink">{access.active ? "Added to your study sheet" : "🔒 Ready for your study sheet"}:</b>{" "}
+                <b className="text-ink">{access.active ? "Added to your Weak Spot Report" : "🔒 Ready for your full Weak Spot Report"}:</b>{" "}
                 {newTopics ? `${newTopics} new concept${newTopics === 1 ? "" : "s"}` : "no new concepts"}{sheet.length > newTopics ? `, ${sheet.length - newTopics} updated` : ""}. Ask Mia to explain any of them further.
               </p>
-              <Link className="btn-primary" href={`/study/${session.exam}?back=${encodeURIComponent(`/results/${id}`)}`}>{access.active ? "Open study sheet" : "See your study sheet"}</Link>
+              <Link className="btn-primary" href={`/study/${session.exam}?back=${encodeURIComponent(`/results/${id}`)}`}>{access.active ? "Open your report" : "See your full report"}</Link>
             </div>
           )}
         </section>

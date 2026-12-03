@@ -15,7 +15,7 @@ const SCENES: { title: string; caption: string; say: string; pose: Pose; art: ()
   { title: "Mia breaks it down", caption: "Stuck on a term or the question itself? She shows what it's really testing.", say: "See these words? They're the whole question.", pose: "thinking", art: ArtBreakdown },
   { title: "She draws the architecture", caption: "See how the AWS services connect, step by step, with the answer in place.", say: "Here's how it fits together.", pose: "friendly", art: ArtDiagram },
   { title: "Mia reads your results", caption: "After each session: the topics to deep dive and a few tips to raise your score.", say: "Two topics to deep dive, then you're close.", pose: "reviewing", art: ArtResults },
-  { title: "See where your points are", caption: "Your study sheet maps every miss by AWS service. Mia marks what to fix first.", say: "Start with S3. That's your biggest win.", pose: "welcoming", art: ArtSheet },
+  { title: "See where your points are", caption: "Your Weak Spot Report maps every miss by AWS service. Mia marks what to fix first.", say: "Start with S3. That's your biggest win.", pose: "welcoming", art: ArtSheet },
 ];
 
 const SCENE_MS = 5200;

@@ -72,7 +72,7 @@ export function ItemCard({ item, destinations }: { item: SheetItem; destinations
           </form>
         ) : isNote ? <p className="whitespace-pre-wrap">{item.body}</p> : <ChatMarkdown text={item.body} />}
       </div>
-      {!isNote && <p className="mt-2 text-[11px] text-muted">{item.sourceQuestion ? `From practice question ${item.sourceQuestion}` : "From the study sheet"} · {item.savedOn}</p>}
+      {!isNote && <p className="mt-2 text-[11px] text-muted">{item.sourceQuestion ? `From practice question ${item.sourceQuestion}` : "From your Weak Spot Report"} · {item.savedOn}</p>}
       {error && <p className="mt-1 text-xs font-semibold text-bad">{error}</p>}
     </div>
   );

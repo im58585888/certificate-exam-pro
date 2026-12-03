@@ -25,7 +25,7 @@ const PAID = [
   "Save any session and finish later; a mock exam's clock pauses while you're away",
   "Unseen questions first, so scores reflect understanding, not memory",
   "Analytics: estimated readiness, domain mastery, accuracy trend, pace",
-  "Interactive study sheet: a heat map of your gaps by AWS service, with Mia's focus list and your notes",
+  "Mia's Weak Spot Report: a heat map of your gaps by AWS service, with Mia's focus list and your notes",
 ];
 
 const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -161,7 +161,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
             <li>✓ Breaks down any question without giving the answer away</li>
             <li>✓ Walks you through why the right answer works</li>
             <li>✓ Answers follow-ups with tables and diagrams</li>
-            <li>✓ Helps you study any topic from your study sheet</li>
+            <li>✓ Helps you study any topic from your Weak Spot Report</li>
           </ul>
         </div>
       </div>

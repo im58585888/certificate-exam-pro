@@ -22,8 +22,8 @@ async function member(exam: string): Promise<{ userId: string } | NotebookResult
   const e = getExam(exam);
   if (!e) return { ok: false, error: "Unknown exam." };
   const user = await getUser();
-  if (!user) return { ok: false, error: "Create an account and get the pass to use the study sheet.", upsell: "signed-out" };
-  if (!(await getAccess(user.id, exam)).active) return { ok: false, error: `The study sheet is part of the ${e.code} pass.`, upsell: "no-pass" };
+  if (!user) return { ok: false, error: "Create an account and get the pass to use your Weak Spot Report.", upsell: "signed-out" };
+  if (!(await getAccess(user.id, exam)).active) return { ok: false, error: `The full Weak Spot Report is part of the ${e.code} pass.`, upsell: "no-pass" };
   return { userId: user.id };
 }
 

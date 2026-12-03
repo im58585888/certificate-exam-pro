@@ -14,7 +14,7 @@ import { studySheet } from "@/lib/studysheet";
 import { studyData } from "@/lib/gaps";
 import { planFrom } from "@/lib/studyplan";
 
-export const metadata: Metadata = { title: "Study sheet", robots: { index: false } };
+export const metadata: Metadata = { title: "Weak Spot Report", robots: { index: false } };
 
 const toItem = (i: StudyItem) => ({
   id: i.id, kind: i.kind, title: i.title, body: i.body, sourceQuestion: i.source_question,
@@ -64,8 +64,9 @@ export default async function StudySheetPage({ params, searchParams }: PageProps
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       {back && <BackBar href={back} />}
-      <p className="eyebrow">{exam.code} · Study sheet</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Your study sheet</h1>
+      <p className="eyebrow">{exam.code} · Mia&apos;s Weak Spot Report</p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Your Weak Spot Report</h1>
+      <p className="mt-1 text-soft">Mia updates this after every session: what&apos;s costing you points, what to fix first, and your study plan.</p>
       <div className="mt-5">
         <StudyByService exam={slug} examCode={exam.code} mistakes={data.mistakes} records={data.records}
           initialPlan={plan === "limit" ? { summary: "", focus: [], groups: data.fallbackGroups, byMia: false } : plan}
@@ -86,12 +87,12 @@ function Locked({ exam, practised, access, back, top }: { exam: NonNullable<Retu
     <div className="mx-auto max-w-3xl px-4 py-12">
       {back && <BackBar href={back} />}
       <MiaPose pose="welcoming" height={150} alt="Mia, your AI tutor" className="float-right ml-4 hidden sm:block" />
-      <p className="eyebrow">{exam.code} · Study sheet</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Your personal study sheet <span className="pill ml-1 bg-brand-soft align-middle text-sm text-brand">Pass</span></h1>
+      <p className="eyebrow">{exam.code} · Mia&apos;s Weak Spot Report</p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Your full Weak Spot Report <span className="pill ml-1 bg-brand-soft align-middle text-sm text-brand">Pass</span></h1>
       <p className="mt-2 text-soft">
         {practised
-          ? `You've already practised ${practised} topic${practised === 1 ? "" : "s"}. They're ready to go on your study sheet as soon as you unlock it.`
-          : "Everything you study, organised in one tidy place, built from your practice."}
+          ? `You've already practised ${practised} topic${practised === 1 ? "" : "s"}. They're ready to go on your Weak Spot Report as soon as you unlock it.`
+          : "What's costing you points, what to fix first and your study plan, built from your practice."}
       </p>
       {top.length > 0 && (
         <section className="card clear-both mt-6 p-5" aria-labelledby="top-fix">
@@ -121,7 +122,7 @@ function Locked({ exam, practised, access, back, top }: { exam: NonNullable<Retu
         </Link>
         <Link className="btn-ghost" href={`/practice/${exam.slug}`}>Keep practising</Link>
       </div>
-      <p className="mt-3 text-xs text-muted">The study sheet is part of the {exam.code} pass, along with unlimited practice and mock exams.</p>
+      <p className="mt-3 text-xs text-muted">The full Weak Spot Report is part of the {exam.code} pass, along with unlimited practice and mock exams.</p>
     </div>
   );
 }

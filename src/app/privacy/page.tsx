@@ -37,7 +37,7 @@ export default function Privacy() {
           <li><b>Practice history.</b> The questions you answer, the options you pick, whether they were correct, time spent, and your practice and exam sessions.</li>
           <li><b>Free-trial visitors.</b> A random identifier in a cookie so your trial progress is saved without an account. If you later sign up, this history moves into your account.</li>
           <li><b>Network and device information.</b> To limit abuse (for example repeated login attempts, or using the free trial more than once) we store one-way keyed hashes of your IP address, and of your IP address combined with your browser type, never the IP address itself. We keep these for about 30 days for the free-trial check.</li>
-          <li><b>Things you send us.</b> Question reports you submit, questions you type to the AI tutor, tutor content you save to your study sheet and notes you write there, messages you send through the contact form (with the name, email address and topic you give), and, if you join the waitlist, your email address.</li>
+          <li><b>Things you send us.</b> Question reports you submit, questions you type to the AI tutor, tutor content you save to your Weak Spot Report and notes you write there, messages you send through the contact form (with the name, email address and topic you give), and, if you join the waitlist, your email address.</li>
           <li><b>Payments.</b> When paid passes are available, payments are handled by Stripe. We receive a payment reference, the amount and the pass dates. We never see or store your card details.</li>
         </ul>
       </Section>
@@ -45,7 +45,7 @@ export default function Privacy() {
       <Section title="How we use it">
         <ul className="space-y-2">
           <li>To create your account and sign you in.</li>
-          <li>To run the service: grade answers, schedule review of questions you missed, build your study sheet, and show your analytics and readiness score.</li>
+          <li>To run the service: grade answers, schedule review of questions you missed, build your Weak Spot Report, and show your analytics and readiness score.</li>
           <li>To provide the pass you paid for.</li>
           <li>To keep the service secure and prevent abuse of the free trial and sign-in.</li>
           <li>To send account emails you ask for, such as password reset links, and to tell waitlist members when passes open.</li>

@@ -26,7 +26,7 @@ function useInView<T extends HTMLElement>() {
 
 const MEMORY = [
   { title: "Finish a session", caption: "Every answer counts" },
-  { title: "Weak spots first", caption: "Your study sheet sorts them" },
+  { title: "Weak spots first", caption: "Your Weak Spot Report sorts them" },
   { title: "Print a cheat sheet", caption: "One page for exam day" },
 ];
 

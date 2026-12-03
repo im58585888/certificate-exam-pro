@@ -15,9 +15,9 @@ export async function POST(req: Request) {
   const exam = typeof body.exam === "string" ? getExam(body.exam) : undefined;
   if (!exam) return fail(400, "Bad request.");
   const user = await getUser();
-  if (!user) return fail(401, "Sign in to see your study sheet.");
+  if (!user) return fail(401, "Sign in to see your Weak Spot Report.");
   const access = await getAccess(user.id, exam.slug);
-  if (!access.active) return fail(403, "The study sheet is part of the exam pass.");
+  if (!access.active) return fail(403, "The full Weak Spot Report is part of the exam pass.");
   await ensureBank();
   try {
     const plan = await studyPlanFor(user.id, exam, { write: () => spendAllowance({ userId: user.id }, true, access.admin) });

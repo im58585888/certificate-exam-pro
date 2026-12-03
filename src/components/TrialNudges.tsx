@@ -71,7 +71,7 @@ export function OfferCard({ offer, signedIn, compact }: { offer: TrialOffer; sig
       <p className="mt-2"><span className="text-3xl font-extrabold">{offer.price}</span> <span className="ml-1 text-muted line-through">{offer.fullPrice}</span></p>
       <ul className="mx-auto mt-3 max-w-xs space-y-1 text-left text-sm text-soft">
         <li>✓ 30 days of unlimited {offer.examCode} practice</li>
-        <li>✓ Mia on every question, mock exams, study sheet</li>
+        <li>✓ Mia on every question, mock exams, full Weak Spot Report</li>
         <li>✓ One payment, no auto-renewal</li>
       </ul>
       <a className="btn-primary mt-4 w-full !py-3" href={`/offer/claim?exam=${offer.exam}`}>{offer.reserve ? `Reserve ${offer.percent}% off` : `Claim ${offer.percent}% off`}</a>

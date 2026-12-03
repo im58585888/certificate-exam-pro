@@ -150,7 +150,7 @@ export function HeroMiaDemo() {
           </div>
         </div>
 
-        {at(3) && <p className={`${s.toast} ${s.pop}`} style={{ "--d": "2.9s" } as CSSProperties}>📌 Saved to your study sheet</p>}
+        {at(3) && <p className={`${s.toast} ${s.pop}`} style={{ "--d": "2.9s" } as CSSProperties}>📌 Saved to your report</p>}
         <span ref={cursor} className={s.cursor} aria-hidden="true">
           <svg viewBox="0 0 16 20" width="16" height="20"><path d="M1 1l13 9.5-6 1.2 3.4 6.6-2.4 1.2-3.4-6.6L1 17z" /></svg>
         </span>
