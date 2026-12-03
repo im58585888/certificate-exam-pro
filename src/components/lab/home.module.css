@@ -89,3 +89,5 @@
   .how, .res { grid-template-columns: 1fr; }
   .bars li { grid-template-columns: 110px 1fr 34px; }
 }
+.lock { display: inline-flex; gap: 4px; padding: 1px 8px; border-radius: 4px; background: #f0f7ff; color: var(--brand); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.lockIc { align-self: center; font-size: 13px; }

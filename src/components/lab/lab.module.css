@@ -743,3 +743,22 @@
   .editRow { grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.3fr) 100px auto; }
   .editRow > :nth-child(4), .editRow > :nth-child(5) { display: none; }
 }
+/* each edit row is its own grid, so tracks must not size to content or the columns drift between rows */
+.editRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 100px 90px 130px 90px; }
+@media (max-width: 1560px) { .editRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 100px 90px; } }
+@media (max-width: 1100px) { .editRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 90px; } .editRow > :nth-child(3) { display: none; } }
+@media (max-width: 700px) { .editRow { grid-template-columns: 1fr; } }
+
+/* Cloud Lab unlock screen */
+.lockWrap { grid-template-columns: minmax(0, 1fr) !important; }
+.lockBox { max-width: 920px; margin: 12px auto 0; }
+.lockKicker { color: var(--brand); font-weight: 700; font-size: 14px; }
+.lockBox h1 { margin: 6px 0 10px !important; font-size: 30px !important; line-height: 36px !important; }
+.lockLead { font-size: 16px; line-height: 24px; color: var(--soft); max-width: 720px; }
+.lockList { margin: 16px 0 22px; padding-left: 20px; display: grid; gap: 4px; list-style: disc; }
+.lockGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lockH { font-size: 18px; font-weight: 700; }
+.lockNote { color: var(--soft); font-size: 13px; margin: 4px 0 12px; }
+.lockGrid input[type=email] { width: 100%; min-height: 34px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+.lockGrid form button { width: 100%; padding: 7px 16px; border-radius: 6px; background: #0f141a; color: #fff; border: 0; font-weight: 700; }
+@media (max-width: 800px) { .lockGrid { grid-template-columns: 1fr; } }

@@ -253,7 +253,7 @@ function EditRoutes({ lab }: P) {
                     <option value="">Choose a resource</option>
                     {opts.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
                   </select>
-                ) : <small style={{ color: "var(--muted)" }}>No resources of this type in this VPC.</small>)}
+                ) : <small style={{ color: "var(--warn)" }}>There&apos;s no {TARGET_TYPES.find((x) => x[0] === type)?.[1].toLowerCase()} in this VPC. Pick a target type that has a resource here.</small>)}
               </div>
               <span style={{ paddingTop: 6 }}>{tg === "natold" ? <span className={cx(s.pill, s.bad)}>Blackhole</span> : saved ? <span className={cx(s.pill, s.ok)}>Active</span> : "–"}</span>
               <span style={{ paddingTop: 6 }}>No</span>

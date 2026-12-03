@@ -1,13 +1,13 @@
 import { aiAvailable, labChat, spendAllowance } from "@/lib/ai";
 import { ensureAnonId, getUser, type Owner } from "@/lib/auth";
-import { getAccess } from "@/lib/billing";
+import { getAccess, hasLabAccess } from "@/lib/billing";
 import { getExam } from "@/lib/exams";
-import { BUILT_LABS } from "@/lib/lab/catalog";
+import { BUILT_LABS, isFreeLab } from "@/lib/lab/catalog";
 import { fail, LIMIT_MESSAGE, textStream, validTurns } from "../shared";
 
 export const maxDuration = 60;
 
-/** Ask Mia inside a Cloud Lab scenario. Open to everyone; counts against the same daily AI allowance as the tutor. */
+/** Ask Mia inside a Cloud Lab scenario. Free labs are open to everyone; the rest need Cloud Lab. Counts against the same daily AI allowance as the tutor. */
 export async function POST(req: Request) {
   if (!aiAvailable) return fail(503, "Mia's AI answers aren't available right now.");
   const body = await req.json().catch(() => ({}));
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
   const screen = typeof body.context === "string" ? body.context.slice(0, 1800) : "";
 
   const user = await getUser();
+  if (!isFreeLab(body.lab) && !(await hasLabAccess(user?.id))) return fail(403, "This lab is part of Cloud Lab.");
   const owner: Owner = user ? { userId: user.id } : { anonId: await ensureAnonId() };
   const access = user ? await getAccess(user.id, exam.slug) : { active: false, admin: false };
   if (!(await spendAllowance(owner, access.active, access.admin))) return fail(429, LIMIT_MESSAGE);

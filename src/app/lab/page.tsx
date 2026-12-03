@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LabHome } from "@/components/lab/LabHome";
+import { getUser } from "@/lib/auth";
+import { hasLabAccess } from "@/lib/billing";
 import { TRACKS, type LabExam } from "@/lib/lab/catalog";
 
 export const metadata: Metadata = {
@@ -11,5 +13,7 @@ export const metadata: Metadata = {
 export default async function LabPage({ searchParams }: PageProps<"/lab">) {
   const { exam, topic } = await searchParams;
   const initial: LabExam = typeof exam === "string" && Object.hasOwn(TRACKS, exam) ? (exam as LabExam) : "saa-c03";
-  return <LabHome key={initial} initialExam={initial} initialTopic={typeof topic === "string" ? topic : undefined} />;
+  const user = await getUser();
+  const unlocked = await hasLabAccess(user?.id);
+  return <LabHome key={initial} initialExam={initial} initialTopic={typeof topic === "string" ? topic : undefined} unlocked={unlocked} />;
 }

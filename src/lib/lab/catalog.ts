@@ -182,3 +182,10 @@ export const labHref = (exam: LabExam, slug: string, mode?: LabMode) => `/lab/${
 /** localStorage key for finished labs: { [slug]: { guided?: bestScore, trouble?: bestScore } }. */
 export const PROGRESS_KEY = "cloudlab:v1";
 export type LabProgress = Record<string, Partial<Record<LabMode, number>>>;
+
+/**
+ * Labs anyone can play, one per exam track. Every other lab is part of Cloud Lab (premium): admins and anyone with an
+ * active pass get in; everyone else sees the unlock screen.
+ */
+export const FREE_LABS: ReadonlySet<string> = new Set(["private-servers-updates", "chatbot-makes-things-up"]);
+export const isFreeLab = (slug: string) => FREE_LABS.has(slug);

@@ -77,3 +77,18 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
   if (offerId) await query(`update offers set redeemed_at = now() where id = $1 and user_id = $2 and redeemed_at is null`, [offerId, userId]);
   return true;
 }
+
+/**
+ * Cloud Lab (premium labs). Until a lab subscription is on sale, any active pass unlocks every lab, so people who
+ * already paid keep everything. Admins always get in.
+ */
+export async function hasLabAccess(userId: string | undefined): Promise<boolean> {
+  if (!userId) return false;
+  const row = await one<{ email: string; email_verified: boolean; active: boolean }>(
+    `select u.email, u.email_verified,
+       exists (select 1 from entitlements where user_id = u.id and starts_at <= now() and ends_at > now()) as active
+     from users u where u.id = $1`,
+    [userId],
+  );
+  return !!row && (row.active || isAdminEmail(row.email, row.email_verified));
+}

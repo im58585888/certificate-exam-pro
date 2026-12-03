@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { labHref, PROGRESS_KEY, TRACKS, type LabExam, type LabProgress, type Topic } from "@/lib/lab/catalog";
+import { isFreeLab, labHref, PROGRESS_KEY, TRACKS, type LabExam, type LabProgress, type Topic } from "@/lib/lab/catalog";
 import { cx } from "./core";
 import { ConsoleTop, Crumb, CrumbBar } from "./LabShell";
 import s from "./lab.module.css";
@@ -20,7 +20,7 @@ export const topicSlug = (t: Topic) => t.name.toLowerCase().replace(/&/g, "and")
 const subscribe = (cb: () => void) => { window.addEventListener("storage", cb); return () => window.removeEventListener("storage", cb); };
 const readProgress = () => { try { return localStorage.getItem(PROGRESS_KEY) ?? "{}"; } catch { return "{}"; } };
 
-export function LabHome({ initialExam, initialTopic }: { initialExam: LabExam; initialTopic?: string }) {
+export function LabHome({ initialExam, initialTopic, unlocked }: { initialExam: LabExam; initialTopic?: string; unlocked: boolean }) {
   const [exam, setExam] = useState<LabExam>(initialExam);
   const [topic, setTopic] = useState<string | null>(TRACKS[initialExam].topics.some((t) => topicSlug(t) === initialTopic) ? initialTopic! : null);
   const [menu, setMenu] = useState<"svc" | "acct" | "help" | null>(null);
@@ -91,8 +91,8 @@ export function LabHome({ initialExam, initialTopic }: { initialExam: LabExam; i
             </div>
           </nav>
           <main className={s.main}>
-            {tp ? <TopicPage exam={exam} topic={tp} color={TOPIC_COLORS[tr.topics.indexOf(tp) % TOPIC_COLORS.length]} progress={progress} />
-              : <Home exam={exam} progress={progress} done={done} open={(t) => go(exam, topicSlug(t))} />}
+            {tp ? <TopicPage exam={exam} topic={tp} color={TOPIC_COLORS[tr.topics.indexOf(tp) % TOPIC_COLORS.length]} progress={progress} unlocked={unlocked} />
+              : <Home exam={exam} progress={progress} done={done} open={(t) => go(exam, topicSlug(t))} unlocked={unlocked} />}
           </main>
         </div>
       </CrumbBar>
@@ -114,7 +114,7 @@ function Widget({ title, info, count, children, action }: { title: string; info?
   );
 }
 
-function Home({ exam, progress, done, open }: { exam: LabExam; progress: LabProgress; done: (slug?: string) => boolean; open: (t: Topic) => void }) {
+function Home({ exam, progress, done, open, unlocked }: { exam: LabExam; progress: LabProgress; done: (slug?: string) => boolean; open: (t: Topic) => void; unlocked: boolean }) {
   const tr = TRACKS[exam];
   const all = tr.topics.flatMap((t) => t.scenarios);
   const built = all.filter((x) => x.built);
@@ -137,6 +137,7 @@ function Home({ exam, progress, done, open }: { exam: LabExam; progress: LabProg
         <div>
           <b>Welcome to Northwind Outfitters, CloudAdmin.</b>
           <p>You run the cloud for a made-up outdoor-gear shop. Pick a topic, then start a scenario. <b>Guided</b> walks you through the setup step by step. <b>Troubleshoot</b> gives you a broken system and a ticket, with no instructions. Everything is simulated, so you can break things safely.</p>
+          {!unlocked && <p style={{ marginTop: 6 }}><b>Free lab:</b> {(() => { const f = tr.topics.flatMap((t) => t.scenarios).find((x) => x.built && isFreeLab(x.built)); return f ? <a href={labHref(exam, f.built!, "guided")}>{f.title}</a> : null; })()} · Every other lab is part of <b>Cloud Lab</b> 🔒</p>}
         </div>
       </div>
 
@@ -169,7 +170,7 @@ function Home({ exam, progress, done, open }: { exam: LabExam; progress: LabProg
                 <tr key={id}>
                   <td><span className={cx(s.pill, sv === "Sev 3" ? s.warn : s.bad)}>{sv}</span></td>
                   <td className={h.wrapCell}><span className={s.mono}>{id}</span> {title}</td>
-                  <td style={{ textAlign: "right" }}>{slug ? <Link className={cx(s.btn, s.sec, s.small)} href={labHref(exam, slug, "trouble")}>Investigate</Link> : <span className={cx(s.pill, s.gray)}>Coming soon</span>}</td>
+                  <td style={{ textAlign: "right" }}>{slug ? <Link className={cx(s.btn, s.sec, s.small)} href={labHref(exam, slug, "trouble")}>{!unlocked && !isFreeLab(slug) ? "🔒 " : ""}Investigate</Link> : <span className={cx(s.pill, s.gray)}>Coming soon</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -225,7 +226,7 @@ function Home({ exam, progress, done, open }: { exam: LabExam; progress: LabProg
   );
 }
 
-function TopicPage({ exam, topic, color, progress }: { exam: LabExam; topic: Topic; color: string; progress: LabProgress }) {
+function TopicPage({ exam, topic, color, progress, unlocked }: { exam: LabExam; topic: Topic; color: string; progress: LabProgress; unlocked: boolean }) {
   const tr = TRACKS[exam];
   const slugs = topic.scenarios.map((x) => x.built).filter(Boolean);
   const tickets = tr.tickets.filter((t) => t[3] && slugs.includes(t[3]));
@@ -266,13 +267,14 @@ function TopicPage({ exam, topic, color, progress }: { exam: LabExam; topic: Top
                     <td className={h.wrapCell}><b>{x.title}</b><small>{x.desc}</small></td>
                     <td className={h.wrapCell}>{x.services}</td>
                     <td>~{x.minutes} min</td>
-                    <td>{x.built ? <span className={cx(s.pill, s.ok)}>Available</span> : <span className={cx(s.pill, s.gray)}>Coming soon</span>}</td>
+                    <td>{!x.built ? <span className={cx(s.pill, s.gray)}>Coming soon</span> : isFreeLab(x.built) ? <span className={cx(s.pill, s.ok)}>Free</span> : unlocked ? <span className={cx(s.pill, s.ok)}>Available</span> : <span className={h.lock}>🔒 Cloud Lab</span>}</td>
                     <td>{p ? <span className={h.best}>{p.guided != null && <span>Guided {p.guided}</span>}{p.trouble != null && <span>Troubleshoot {p.trouble}</span>}</span> : "–"}</td>
                     <td>
                       {x.built ? (
                         <span className={h.start}>
                           <Link className={cx(s.btn, s.sec, s.small)} href={labHref(exam, x.built, "guided")}>Guided</Link>
                           <Link className={cx(s.btn, s.small)} href={labHref(exam, x.built, "trouble")}>Troubleshoot</Link>
+                          {!unlocked && !isFreeLab(x.built) && <span className={h.lockIc} title="Part of Cloud Lab" aria-label="Part of Cloud Lab">🔒</span>}
                         </span>
                       ) : <span className={h.muted}>–</span>}
                     </td>

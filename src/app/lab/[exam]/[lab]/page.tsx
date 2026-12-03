@@ -6,7 +6,10 @@ import { NaclLab } from "@/components/lab/NaclLab";
 import { NatLab } from "@/components/lab/NatLab";
 import { RagLab } from "@/components/lab/RagLab";
 import { ServicesLab } from "@/components/lab/ServicesLab";
-import { BUILT_LABS, TRACKS } from "@/lib/lab/catalog";
+import { LabLocked } from "@/components/lab/LabLocked";
+import { getUser } from "@/lib/auth";
+import { hasLabAccess } from "@/lib/billing";
+import { BUILT_LABS, isFreeLab, TRACKS } from "@/lib/lab/catalog";
 
 const PLAYERS = { "private-servers-updates": NatLab, "website-times-out": NaclLab, "s3-gateway-endpoint": EndpointLab,
   "fraud-model-misses-fraud": FraudLab, "which-ai-service": ServicesLab, "chatbot-makes-things-up": RagLab } as const;
@@ -29,7 +32,12 @@ export async function generateMetadata({ params }: PageProps<"/lab/[exam]/[lab]"
 
 export default async function LabPlayerPage({ params, searchParams }: PageProps<"/lab/[exam]/[lab]">) {
   const [{ exam, lab: slug }, sp] = await Promise.all([params, searchParams]);
-  if (!find(exam, slug)) notFound();
+  const lab = find(exam, slug);
+  if (!lab) notFound();
+  if (!isFreeLab(slug)) {
+    const user = await getUser();
+    if (!(await hasLabAccess(user?.id))) return <LabLocked exam={lab.exam} title={lab.title} signedInEmail={user?.email} />;
+  }
   const mode = sp.mode === "trouble" ? "trouble" : "guided";
   const run = typeof sp.run === "string" ? sp.run : "";
   const Player = PLAYERS[slug as keyof typeof PLAYERS];
