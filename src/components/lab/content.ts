@@ -4,6 +4,7 @@ import type { LabMeta } from "./core";
 
 export const NAT_META: LabMeta = {
   slug: "private-servers-updates",
+  misses: /igw|pcx/,
   exam: "saa-c03",
   code: "SAA-C03",
   title: "Private servers can't download updates",
@@ -112,6 +113,8 @@ export const NAT_META: LabMeta = {
 
 export const RAG_META: LabMeta = {
   slug: "chatbot-makes-things-up",
+  misses: /model:pro/,
+  penaltyNote: "for using the 8× pricier model",
   exam: "aif-c01",
   code: "AIF-C01",
   title: "The support chatbot makes things up",

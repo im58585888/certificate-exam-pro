@@ -66,7 +66,7 @@ export function LabHome({ initialExam }: { initialExam: LabExam }) {
               <h3>Open tickets <span className={s.badge}>{tr.tickets.length}</span></h3>
               {tr.tickets.map(([id, sev, title, slug]) => (
                 <div key={id} className={s.tk}>
-                  <span className={cx(s.pill, sev === "Sev 2" ? s.bad : s.warn)}>{sev}</span>
+                  <span className={cx(s.pill, sev === "Sev 3" ? s.warn : s.bad)}>{sev}</span>
                   <span><b className={s.mono}>{id}</b> {title}</span>
                   {slug ? <Link className={cx(s.btn, s.sec, s.small)} href={labHref(exam, slug, "trouble")}>Investigate</Link>
                     : <span className={cx(s.pill, s.gray)}>Coming soon</span>}

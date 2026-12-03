@@ -328,3 +328,22 @@
 @media (prefers-reduced-motion: reduce) {
   .aDot, .fail, .pulse, .typing i { animation: none; }
 }
+
+/* ---------- network ACL rule editor ---------- */
+.aclRow { display: grid; grid-template-columns: 90px 150px 120px 140px 100px auto; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line2); }
+.aclRow input, .aclRow select { width: 100%; min-width: 0; }
+@media (max-width: 700px) { .aclRow { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- ML evaluation ---------- */
+.cm { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px; padding: 8px 14px 14px; max-width: 520px; font-size: 13px; }
+.cm > span { font-weight: 800; color: var(--soft); font-size: 12px; align-self: center; }
+.cmCell { border-radius: 8px; padding: 10px; text-align: center; border: 1.5px solid var(--line); }
+.cmCell b { display: block; font-size: 22px; }
+.cmCell small { color: var(--soft); font-size: 11.5px; font-weight: 700; }
+.cmGood { background: var(--ok-soft); border-color: #b5dcc6; }
+.cmBad { background: var(--bad-soft); border-color: #f0c2c6; }
+.slider { display: grid; grid-template-columns: auto 1fr 60px; gap: 12px; align-items: center; padding: 6px 14px 12px; font-weight: 700; font-size: 13.5px; }
+.slider input { accent-color: var(--brand); }
+.target { display: block; font-size: 11.5px; font-weight: 700; margin-top: 2px; }
+.balance { display: flex; height: 18px; border-radius: 6px; overflow: hidden; margin: 6px 14px 14px; border: 1px solid var(--line); }
+.balance i { display: block; }

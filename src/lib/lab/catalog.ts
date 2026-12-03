@@ -35,14 +35,14 @@ export interface Track {
 export const TRACKS: Record<LabExam, Track> = {
   "saa-c03": {
     exam: "saa-c03", code: "SAA-C03", name: "Solutions Architect Associate",
-    tickets: [["INC-2041", "Sev 2", "Patch job failing on all app servers", "private-servers-updates"], ["INC-2044", "Sev 3", "Lambda can't read new uploads"], ["INC-2050", "Sev 3", "NAT gateway bill tripled this month"]],
+    tickets: [["INC-2047", "Sev 1", "Storefront times out for every customer", "website-times-out"], ["INC-2041", "Sev 2", "Patch job failing on all app servers", "private-servers-updates"], ["INC-2044", "Sev 3", "Lambda can't read new uploads"], ["INC-2050", "Sev 3", "NAT gateway bill tripled this month", "s3-gateway-endpoint"]],
     topics: [
       { name: "Networking", icon: "🌐", desc: "VPCs, subnets, routing and private connectivity",
         services: ["Amazon VPC", "NAT gateway", "Route tables", "VPC endpoints", "Transit Gateway"],
         scenarios: [
           { title: "Private servers can't download updates", desc: "App servers in private subnets can't reach the internet for patches.", services: "VPC · NAT gateway · Route tables", minutes: 10, built: "private-servers-updates" },
-          { title: "The website times out for some users", desc: "Requests arrive, but the replies never get back.", services: "Network ACLs · Security groups", minutes: 12 },
-          { title: "Reach S3 without going over the internet", desc: "Keep S3 traffic private and off the NAT gateway.", services: "Gateway endpoints · Route tables", minutes: 8 },
+          { title: "The website times out after a security change", desc: "Requests arrive, but the replies never get back.", services: "Network ACLs · Security groups · Flow logs", minutes: 12, built: "website-times-out" },
+          { title: "Reach S3 without going over the internet", desc: "Keep S3 traffic private and off the NAT gateway bill.", services: "Gateway endpoints · Route tables · Cost Explorer", minutes: 10, built: "s3-gateway-endpoint" },
           { title: "Connect three VPCs", desc: "Peering works for two VPCs. The third one can't reach anything.", services: "VPC peering · Transit Gateway", minutes: 15 },
         ] },
       { name: "Security", icon: "🔐", desc: "Identity, encryption and data protection",
@@ -79,7 +79,7 @@ export const TRACKS: Record<LabExam, Track> = {
   },
   "aif-c01": {
     exam: "aif-c01", code: "AIF-C01", name: "AI Practitioner",
-    tickets: [["INC-3307", "Sev 2", "Chatbot gives the wrong return policy", "chatbot-makes-things-up"], ["INC-3311", "Sev 3", "Fraud model missing real fraud"], ["INC-3315", "Sev 2", "Assistant showed a customer's phone number"]],
+    tickets: [["INC-3307", "Sev 2", "Chatbot gives the wrong return policy", "chatbot-makes-things-up"], ["INC-3318", "Sev 2", "Intake pipeline returns garbage", "which-ai-service"], ["INC-3311", "Sev 3", "Fraud model missing real fraud", "fraud-model-misses-fraud"], ["INC-3315", "Sev 2", "Assistant showed a customer's phone number"]],
     topics: [
       { name: "Generative AI", icon: "✨", desc: "Foundation models, prompts and inference settings",
         services: ["Amazon Bedrock", "Bedrock Knowledge Bases", "Bedrock Guardrails"],
@@ -99,14 +99,14 @@ export const TRACKS: Record<LabExam, Track> = {
       { name: "ML fundamentals", icon: "📈", desc: "Training, metrics and the ML lifecycle",
         services: ["Amazon SageMaker", "SageMaker Model Monitor"],
         scenarios: [
-          { title: "The fraud model misses real fraud", desc: "99% accurate, yet losses keep rising.", services: "Precision · Recall · Confusion matrix", minutes: 10 },
+          { title: "The fraud model misses real fraud", desc: "99% accurate, yet losses keep rising.", services: "Precision · Recall · Confusion matrix", minutes: 10, built: "fraud-model-misses-fraud" },
           { title: "Great in training, poor in production", desc: "Find the gap from the training curves.", services: "Overfitting · Validation data", minutes: 10 },
           { title: "The model got worse after launch", desc: "Customer behavior changed. Detect it.", services: "Model Monitor · Drift", minutes: 10 },
         ] },
       { name: "AI services", icon: "🧠", desc: "Ready-made AI for common jobs",
         services: ["Textract", "Transcribe", "Rekognition", "Comprehend", "Translate"],
         scenarios: [
-          { title: "Which service fits the job?", desc: "Invoices, calls, photos and reviews: route each one.", services: "Textract · Transcribe · Rekognition · Comprehend", minutes: 8 },
+          { title: "Which service fits the job?", desc: "Invoices, calls, photos and reviews: route each one.", services: "Textract · Transcribe · Rekognition · Comprehend", minutes: 8, built: "which-ai-service" },
           { title: "Pull totals out of invoices", desc: "Finance retypes 2,000 invoices a month.", services: "Textract · Human review", minutes: 10 },
           { title: "Find the angry reviews first", desc: "Send negative reviews to the support team.", services: "Comprehend · Sentiment", minutes: 8 },
         ] },
@@ -123,6 +123,40 @@ export const TRACKS: Record<LabExam, Track> = {
 
 /** Playable labs: which exam they belong to, plus a description of the simulated environment for the AI tutor. */
 export const BUILT_LABS: Record<string, { exam: LabExam; title: string; environment: string }> = {
+  "s3-gateway-endpoint": {
+    exam: "saa-c03",
+    title: "Reach S3 without going over the internet",
+    environment: `Simulated AWS account for Northwind Outfitters, us-east-1 (lab). VPC northwind-prod 10.0.0.0/16. App servers app-1/2/3 in private subnets (route table private-app-rt: local + 0.0.0.0/0 → NAT gateway nat-03f9a1c2 in public-a). No VPC endpoints exist at the start. Bucket northwind-exports in us-east-1. A nightly export uploads about 4 TB from the app servers to the bucket. NAT gateway pricing in the lab: $0.045/hour + $0.045/GB processed. Gateway endpoints: no charge. Interface endpoints: $0.01/hour/AZ + $0.01/GB.
+Guided mode: the export is about to start; the learner makes S3 traffic skip the NAT gateway.
+Troubleshoot mode (ticket INC-2050): since the export started on the 3rd, NAT data processing costs exploded (~$3,870 month to date, forecast $6,240 vs a $2,000 budget). Root cause: the export's S3 traffic goes through the NAT gateway. Fix: create a Gateway endpoint for com.amazonaws.us-east-1.s3 associated with private-app-rt (adds a pl-63a5400a prefix-list route, more specific than 0.0.0.0/0). An interface endpoint also works but costs money (−10 points). Associating only public-rt or main-rt has no effect. The NAT gateway must stay for internet access (patches). Bonus: a bucket policy denying requests whose aws:SourceVpce isn't the endpoint.
+Tools in the lab: Cost Explorer, Route tables (view), NAT gateways with monitoring, Endpoints with a create wizard and Manage route tables, EC2 instances with a terminal (aws s3 cp, aws s3 ls, curl, dnf), S3 bucket permissions.`,
+  },
+  "fraud-model-misses-fraud": {
+    exam: "aif-c01",
+    title: "The fraud model misses real fraud",
+    environment: `Simulated SageMaker AI console for Northwind Outfitters. Card-fraud classifier fraud-xgb-v3 outputs a score 0-1; transactions with score ≥ threshold are flagged. Validation set: 10,000 transactions, 100 fraud (1%). Results per threshold (true positives, false positives): 0.30: 90, 150; 0.35: 87, 105; 0.40: 84, 70; 0.45: 80, 52; 0.50: 76, 38; 0.60: 69, 20; 0.80: 52, 6; 0.95: 38, 1 (other values in between). Targets: recall ≥ 80% and precision ≥ 50%; only 0.40 and 0.45 meet both. Endpoint fraud-scorer serves the model; its threshold can be changed without retraining. Model monitor tracks one metric (starts on accuracy).
+Guided mode: threshold starts at 0.50 (recall 76%), not yet launched.
+Troubleshoot mode (ticket INC-3311): someone raised the threshold to 0.95 to cut false alarms; the model misses 62 of 100 fraud cases (≈ $41k chargebacks) while accuracy reads 99.4%, so nobody noticed. Root causes: the high threshold, and tracking accuracy on imbalanced data. The fix: deploy 0.40 or 0.45 and track recall or F1.
+Pages: Model monitor, Datasets (class balance), Model evaluation (threshold slider, confusion matrix, metric tiles), Endpoints (update threshold, replay last week).`,
+  },
+  "which-ai-service": {
+    exam: "aif-c01",
+    title: "Which service fits the job?",
+    environment: `Simulated AWS AI services console for Northwind Outfitters. An intake pipeline routes five job types to a service: scanned invoices (PDF scans; need totals, dates, line items), recorded support calls (audio; need text transcripts), seller product photos (images; need unsafe content caught), customer reviews (English text; need sentiment), bonus: Spanish reviews (need English text). Services offered: Textract, Transcribe, Rekognition, Comprehend, Translate, Polly, and a Bedrock foundation model (works loosely but is unstructured and ~4× the cost).
+Correct routing: invoices → Textract, calls → Transcribe, photos → Rekognition (content moderation), reviews → Comprehend, Spanish reviews → Translate.
+Guided mode: nothing routed yet.
+Troubleshoot mode (ticket INC-3318): it was wired invoices → Comprehend (needs plain text), calls → Polly (text to speech, the opposite), photos → Textract (reads text, doesn't moderate), reviews → Comprehend (correct).
+Pages: Pipeline (routing selects + Run sample batch), Results (output per job), Service catalog (input and output of each service).`,
+  },
+  "website-times-out": {
+    exam: "saa-c03",
+    title: "The website times out after a security change",
+    environment: `Simulated AWS account for Northwind Outfitters, us-east-1 (lab). VPC northwind-prod 10.0.0.0/16. Web servers web-1 (10.0.1.20, public-a) and web-2 (10.0.2.31, public-b) have public IPs, are healthy, and use security group sg-web (inbound TCP 443 and 80 from 0.0.0.0/0, outbound all). The public subnets use a custom network ACL acl-web; the private subnets use the default network ACL (allow all). A CloudWatch Synthetics canary, homepage-check, loads the homepage from outside. VPC Flow Logs are on for the public subnets.
+acl-web inbound: rule 100 TCP 443 from 0.0.0.0/0 ALLOW, rule 110 TCP 80 from 0.0.0.0/0 ALLOW, then * DENY.
+Guided mode: acl-web's outbound rules are empty (only * DENY); the learner adds outbound rules so the site works.
+Troubleshoot mode (ticket INC-2047): at 22:40 a hardening change by sec-hardening replaced outbound rule 100 "All traffic" with "TCP 443 only". Requests arrive (flow logs ACCEPT inbound 443) but replies to the customer's ephemeral port are REJECTed outbound, so the site times out. The fix is an outbound ALLOW for TCP 1024-65535 to 0.0.0.0/0 (allowing all outbound also works). Inbound must stay limited to 80/443. The security group is stateful and isn't the cause.
+Tools in the lab: website check (Run now), Subnets, Network ACLs with rule editors, Security groups, Flow logs, EC2 Instances, CloudTrail event history.`,
+  },
   "private-servers-updates": {
     exam: "saa-c03",
     title: "Private servers can't download updates",

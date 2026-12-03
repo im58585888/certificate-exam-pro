@@ -413,7 +413,7 @@ function Debrief<D>({ lab, penalty, onAgain }: { lab: Lab<D>; penalty?: number; 
         <div>
           <p className={s.kicker}>{st.mode === "guided" ? "Guided lab complete" : `${meta.ticket.id} resolved`} · {meta.code}</p>
           <h1>{meta.title}</h1>
-          <p>{st.time} · {st.hints} hint{st.hints === 1 ? "" : "s"}{st.rcNote ? ` · ${st.rcNote}` : ""}{penalty ? " · −10 for using the 8× pricier model" : ""}</p>
+          <p>{st.time} · {st.hints} hint{st.hints === 1 ? "" : "s"}{st.rcNote ? ` · ${st.rcNote}` : ""}{penalty ? ` · −${penalty} ${meta.penaltyNote ?? "for an unnecessary cost"}` : ""}</p>
         </div>
       </div>
       <div className={s.debGrid}>

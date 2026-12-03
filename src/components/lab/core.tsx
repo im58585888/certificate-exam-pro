@@ -41,6 +41,10 @@ export interface LabMeta {
   nav: { title: string; big?: boolean; items: [page: string, label: string][] }[];
   firstPage: string;
   greeting: Record<LabMode, string>;
+  /** Events that are detours (shown in red on the debrief timeline). */
+  misses?: RegExp;
+  /** Debrief note when the scenario's cost penalty applies. */
+  penaltyNote?: string;
 }
 
 export type MiaMsg = { who: "me"; text: string } | { who: "mia"; text: string; exam?: string; hint?: boolean; ai?: boolean };
@@ -114,7 +118,7 @@ export function useLab<D>(meta: LabMeta, mode: LabMode, initial: () => D): Lab<D
     if (st.events.has(e)) return;
     st.events.add(e);
     const label = meta.labels[e];
-    if (label && !st.briefing) st.log.push([elapsedSince(st.t0), label, /igw|pcx/.test(e)]);
+    if (label && !st.briefing) st.log.push([elapsedSince(st.t0), label, !!meta.misses?.test(e)]);
   };
   const toast = (msg: string) => {
     store.update((st) => { st.toast = msg; });

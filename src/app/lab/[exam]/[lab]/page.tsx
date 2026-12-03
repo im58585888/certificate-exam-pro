@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EndpointLab } from "@/components/lab/EndpointLab";
+import { FraudLab } from "@/components/lab/FraudLab";
+import { NaclLab } from "@/components/lab/NaclLab";
 import { NatLab } from "@/components/lab/NatLab";
 import { RagLab } from "@/components/lab/RagLab";
+import { ServicesLab } from "@/components/lab/ServicesLab";
 import { BUILT_LABS, TRACKS } from "@/lib/lab/catalog";
 
-const PLAYERS = { "private-servers-updates": NatLab, "chatbot-makes-things-up": RagLab } as const;
+const PLAYERS = { "private-servers-updates": NatLab, "website-times-out": NaclLab, "s3-gateway-endpoint": EndpointLab,
+  "fraud-model-misses-fraud": FraudLab, "which-ai-service": ServicesLab, "chatbot-makes-things-up": RagLab } as const;
 
 function find(exam: string, slug: string) {
   const lab = Object.hasOwn(BUILT_LABS, slug) ? BUILT_LABS[slug] : null;
