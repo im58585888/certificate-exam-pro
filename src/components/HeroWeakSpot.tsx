@@ -5,8 +5,8 @@ import Image from "next/image";
 import s from "./HeroWeakSpot.module.css";
 
 // The landing hero's demo of Mia's Weak Spot Report, with sample data: ten answers fill in, Mia reads them, then her
-// report builds itself (her take, the three services to fix first, the study plan). Plays once when it scrolls into
-// view and can be replayed. People who prefer reduced motion see the finished report. Nothing here calls the AI.
+// report builds itself (her take, the three services to fix first, the study plan). Starts when it scrolls into view
+// and loops. People who prefer reduced motion see the finished report, with no loop. Nothing here calls the AI.
 
 const ANSWERS = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0];
 const FIX = [
@@ -23,7 +23,7 @@ export function HeroWeakSpot() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const box = useRef<HTMLDivElement>(null);
 
-  const play = useCallback(() => {
+  const play = useCallback(function run() {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     const at = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
@@ -36,6 +36,7 @@ export function HeroWeakSpot() {
     at(3000, () => setPhase("reading"));
     at(4600, () => setPhase("report"));
     at(5600, () => setBars(true));
+    at(10600, run); // hold the finished report for 5 seconds, then start over
   }, []);
 
   useEffect(() => {
@@ -91,7 +92,6 @@ export function HeroWeakSpot() {
           </div>
         </div>
       </div>
-      <button type="button" className={s.replay} onClick={play}>↻ Replay</button>
     </div>
   );
 }

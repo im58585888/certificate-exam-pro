@@ -30,7 +30,6 @@
 .bar i { display: block; height: 100%; border-radius: 9px; transition: width .9s ease-out; }
 .plan { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); color: var(--ok); font-size: 14px; font-weight: 800; }
 .plan em { font-size: 12.5px; font-style: normal; font-weight: 700; }
-.replay { display: block; margin: 10px auto 0; border: 0; background: none; color: var(--brand); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .r, .bar i, .dot { transition: none; }
