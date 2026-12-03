@@ -9,32 +9,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A platform team wants to let application developers create their own IAM roles for Lambda functions without waiting on the security team. The security team is worried that a developer could create a role that has more permissions than the developer has, including administrator access.",
-    "prompt": "Which solution allows self-service role creation while preventing privilege escalation?",
+    "stem": "A platform team wants application developers to create their own IAM roles for Lambda functions without waiting for the security team. The security team is worried that a developer could create a role with more permissions than the developer has, including administrator access.",
+    "prompt": "Which solution will allow self-service role creation while preventing privilege escalation?",
     "options": [
       {
         "key": "A",
-        "text": "Allow role creation only with a required permissions boundary",
+        "text": "Allow developers to create roles only when a specific permissions boundary is attached to them.",
         "correct": true,
-        "why": "A permissions boundary caps the maximum permissions any role can have. Requiring it as a condition means every role developers create is capped, no matter what policies they attach."
+        "why": "A permissions boundary caps what any role can do, so every role developers create stays within it, whatever policies they attach."
       },
       {
         "key": "B",
-        "text": "An SCP that denies iam:CreateRole in the developer accounts",
+        "text": "Attach an SCP to the developer accounts that denies iam:CreateRole for everyone.",
         "correct": false,
-        "why": "This blocks self-service entirely, which defeats the goal of letting developers create roles."
+        "why": "This blocks self-service entirely, which defeats the goal."
       },
       {
         "key": "C",
-        "text": "IAMFullAccess for developers, with weekly CloudTrail reviews",
+        "text": "Give developers the IAMFullAccess policy, and review CloudTrail logs for new roles every week.",
         "correct": false,
-        "why": "IAMFullAccess lets developers create an admin role and assume it. Weekly log review only detects the escalation after it has happened."
+        "why": "Developers could create and use an administrator role, and a weekly review finds it only afterward."
       },
       {
         "key": "D",
-        "text": "Allow role creation only for roles with a \"lambda-\" name prefix",
+        "text": "Allow developers to create roles only when the role name starts with lambda-.",
         "correct": false,
-        "why": "A name prefix limits which roles can be created, not what permissions they hold, so developers could still attach administrator access."
+        "why": "A name prefix limits which roles can be created, not what permissions they have."
       }
     ],
     "explanation": {
@@ -65,27 +65,27 @@
     "options": [
       {
         "key": "A",
-        "text": "The account's EC2 vCPU quota in ap-southeast-2 is zero",
+        "text": "The account's vCPU quota for EC2 in ap-southeast-2 is set to zero.",
         "correct": false,
         "why": "Quota limits produce a limit-exceeded error, not an explicit deny."
       },
       {
         "key": "B",
-        "text": "An SCP on the account or its OU denies ap-southeast-2",
+        "text": "An SCP attached to the account or its OU denies actions in ap-southeast-2.",
         "correct": true,
-        "why": "SCPs limit every principal in a member account, administrators included. A Region-restriction SCP produces an explicit deny for unapproved Regions even when IAM allows the action."
+        "why": "SCPs limit everyone in a member account, including administrators, so a Region restriction causes an explicit deny even when IAM allows it."
       },
       {
         "key": "C",
-        "text": "A permissions boundary on the user limits EC2 actions",
+        "text": "A permissions boundary on the developer's role limits EC2 actions.",
         "correct": false,
-        "why": "A boundary would block EC2 in every Region, not only ap-southeast-2."
+        "why": "A boundary that limited EC2 would block launches in every Region, not only ap-southeast-2."
       },
       {
         "key": "D",
-        "text": "The AMI isn't available in ap-southeast-2",
+        "text": "The AMI that the developer selected isn't available in ap-southeast-2.",
         "correct": false,
-        "why": "A missing AMI gives an invalid AMI error, not an explicit deny."
+        "why": "A missing AMI produces an invalid AMI error, not an explicit deny."
       }
     ],
     "explanation": {
@@ -111,31 +111,31 @@
     "difficulty": "easy",
     "type": "single",
     "stem": "After a data leak caused by a misconfigured bucket policy, a company's CISO requires that no Amazon S3 bucket in the account can ever be made public, including buckets created in the future, regardless of any bucket policy or ACL.",
-    "prompt": "What is the SIMPLEST way to enforce this?",
+    "prompt": "Which solution will meet this requirement with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Enable S3 Object Ownership (bucket owner enforced) on every bucket",
+        "text": "Set S3 Object Ownership to bucket owner enforced on every bucket.",
         "correct": false,
-        "why": "Disabling ACLs removes one route to public access, but bucket policies can still make buckets public, and future buckets need configuring too."
+        "why": "Turning off ACLs removes one way to make objects public, but bucket policies can still do it."
       },
       {
         "key": "B",
-        "text": "Add an SCP denying s3:PutBucketPolicy for all users",
+        "text": "Attach an SCP that denies s3:PutBucketPolicy for all users in the account.",
         "correct": false,
-        "why": "This blocks legitimate policy changes too, and doesn't cover ACLs or existing public policies."
+        "why": "This blocks legitimate policy changes too and doesn't address existing public policies or ACLs."
       },
       {
         "key": "C",
-        "text": "Enable S3 Block Public Access at the account level",
+        "text": "Turn on S3 Block Public Access at the account level.",
         "correct": true,
-        "why": "Account-level Block Public Access overrides bucket policies and ACLs that grant public access, for all current and future buckets in the account."
+        "why": "Account-level Block Public Access overrides any policy or ACL that grants public access, for all current and future buckets."
       },
       {
         "key": "D",
-        "text": "Run a nightly Lambda function that removes public bucket policies",
+        "text": "Run a Lambda function every night that removes public bucket policies.",
         "correct": false,
-        "why": "This is reactive and leaves a window of exposure. It is also custom code to maintain."
+        "why": "This reacts after the fact, leaves a window of exposure, and is custom code to maintain."
       }
     ],
     "explanation": {
@@ -161,32 +161,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A marketing agency receives files from partner AWS accounts, which upload directly into the agency's Amazon S3 bucket. The agency cannot read some uploaded objects, because the objects are owned by the uploading accounts. The agency wants to own every object in its bucket automatically and control access using only bucket policies.",
-    "prompt": "What should a solutions architect configure?",
+    "stem": "A marketing agency receives files from partner AWS accounts, which upload directly to the agency's Amazon S3 bucket. The agency can't read some uploaded objects because they're owned by the uploading accounts. The agency wants to own every object in the bucket automatically and control access only with bucket policies.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Require partners to add the bucket-owner-full-control canned ACL on every upload.",
+        "text": "Require partners to add the bucket-owner-full-control canned ACL to every upload.",
         "correct": false,
-        "why": "This grants the agency access but still depends on partners remembering the ACL, and ACLs remain in use. That is fragile compared with disabling ACLs."
+        "why": "This depends on partners remembering the ACL on every upload, and ACLs stay in use."
       },
       {
         "key": "B",
-        "text": "Create IAM users in the agency account for each partner.",
+        "text": "Create an IAM user in the agency's account for each partner to upload with.",
         "correct": false,
-        "why": "This creates long-term credentials to manage for external parties. It works, but it's a worse pattern than fixing ownership on the bucket."
+        "why": "This creates long-term credentials to manage for outside parties."
       },
       {
         "key": "C",
-        "text": "Enable S3 Versioning and replicate objects to a second bucket.",
+        "text": "Turn on S3 Versioning, and replicate the objects to a second bucket.",
         "correct": false,
-        "why": "Replication doesn't change ownership of the original objects and adds cost and complexity."
+        "why": "Replication doesn't change who owns the original objects, and it adds cost."
       },
       {
         "key": "D",
-        "text": "Set S3 Object Ownership to 'Bucket owner enforced'.",
+        "text": "Set S3 Object Ownership on the bucket to bucket owner enforced.",
         "correct": true,
-        "why": "'Bucket owner enforced' disables ACLs, and the bucket owner automatically owns every object regardless of who uploads it. Access is then controlled purely by policies."
+        "why": "This turns off ACLs, and the bucket owner automatically owns every object, so access is controlled only by policies."
       }
     ],
     "explanation": {
@@ -211,32 +211,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An online course platform stores paid course videos in a private Amazon S3 bucket. When a logged-in student clicks a video, the student's browser must be able to download that single video for the next 2 hours without the bucket becoming public and without the student needing AWS credentials.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "An online course platform stores paid course videos in a private Amazon S3 bucket. When a signed-in student clicks a video, the student's browser must be able to download that video for the next 2 hours, without making the bucket public and without the student needing AWS credentials.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Have the backend create a presigned URL that expires in 2 hours",
+        "text": "Have the backend generate an S3 presigned URL for the video that expires in 2 hours.",
         "correct": true,
-        "why": "A presigned URL carries a signature from the backend's credentials and grants time-limited access to one object. The bucket stays private and the student needs no AWS credentials."
+        "why": "A presigned URL grants time-limited access to one object, so the bucket stays private and the student needs no credentials."
       },
       {
         "key": "B",
-        "text": "Serve the videos through CloudFront with a public cache",
+        "text": "Serve the videos through an Amazon CloudFront distribution that allows public access.",
         "correct": false,
-        "why": "A public distribution would let anyone download the videos, not only the logged-in student."
+        "why": "A public distribution lets anyone download the videos, not only signed-in students."
       },
       {
         "key": "C",
-        "text": "Give students temporary credentials from STS for the bucket",
+        "text": "Give each student temporary AWS credentials from AWS STS for the bucket.",
         "correct": false,
-        "why": "Students shouldn't need AWS credentials, and the browser would need to sign requests."
+        "why": "Students shouldn't need AWS credentials, and the browser would have to sign requests."
       },
       {
         "key": "D",
-        "text": "Create an IAM user with S3 read access for each student",
+        "text": "Create an IAM user with read access to the bucket for each student.",
         "correct": false,
-        "why": "IAM isn't designed for millions of end users and would create a huge credential-management burden."
+        "why": "IAM isn't designed for large numbers of end users and would create a huge credential burden."
       }
     ],
     "explanation": {
@@ -262,32 +262,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A brokerage must store trade confirmations in Amazon S3 in a write-once-read-many (WORM) format for 7 years to comply with SEC Rule 17a-4. No user, including the AWS account root user, may delete or overwrite an object during the retention period.",
-    "prompt": "Which configuration meets this requirement?",
+    "stem": "A brokerage must store trade confirmations in Amazon S3 in write once, read many (WORM) format for 7 years to comply with SEC Rule 17a-4. No user, including the AWS account root user, can delete or overwrite an object during the retention period.",
+    "prompt": "Which configuration will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "A bucket policy that denies s3:DeleteObject for all principals",
+        "text": "Add a bucket policy that denies s3:DeleteObject to all principals.",
         "correct": false,
-        "why": "An administrator can edit or remove the bucket policy at any time, so this isn't tamper-proof."
+        "why": "An administrator can change or remove the bucket policy at any time."
       },
       {
         "key": "B",
-        "text": "S3 Object Lock in compliance mode with a 7-year retention period",
+        "text": "Turn on S3 Object Lock in compliance mode with a 7-year retention period.",
         "correct": true,
-        "why": "In compliance mode, no one (including the root user) can overwrite or delete a protected object version or shorten its retention until it expires."
+        "why": "In compliance mode, no one, including the root user, can delete or overwrite a protected version or shorten its retention."
       },
       {
         "key": "C",
-        "text": "S3 Object Lock in governance mode with a 7-year retention period",
+        "text": "Turn on S3 Object Lock in governance mode with a 7-year retention period.",
         "correct": false,
-        "why": "In governance mode, users with the s3:BypassGovernanceRetention permission can delete objects or shorten retention, so it isn't immutable to everyone."
+        "why": "In governance mode, users with a special permission can delete objects or shorten retention."
       },
       {
         "key": "D",
-        "text": "S3 Versioning with MFA Delete",
+        "text": "Turn on S3 Versioning with MFA Delete for the bucket.",
         "correct": false,
-        "why": "MFA Delete adds a hurdle, but the root user with MFA can still permanently delete versions. It isn't a WORM guarantee."
+        "why": "MFA Delete adds a hurdle, but the root user with MFA can still delete versions."
       }
     ],
     "explanation": {
@@ -313,32 +313,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A payment processor's security standard requires that all requests to a specific Amazon S3 bucket use HTTPS. Auditors want the control enforced by S3 itself, not by relying on each client to be configured correctly.",
-    "prompt": "How should a solutions architect enforce this requirement?",
+    "stem": "A payment processor's security standard requires all requests to a specific Amazon S3 bucket to use HTTPS. Auditors want S3 itself to enforce this, instead of relying on every client to be configured correctly.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Enable default encryption with SSE-KMS on the bucket",
+        "text": "Turn on default encryption with SSE-KMS for the bucket.",
         "correct": false,
-        "why": "SSE-KMS encrypts data at rest. It doesn't reject unencrypted HTTP connections."
+        "why": "SSE-KMS encrypts data at rest. It doesn't reject plain HTTP connections."
       },
       {
         "key": "B",
-        "text": "Require TLS 1.2 in a Block Public Access setting",
+        "text": "Add a bucket policy that denies PutObject requests without the x-amz-server-side-encryption header.",
         "correct": false,
-        "why": "Block Public Access controls public access, not transport encryption."
+        "why": "That header enforces encryption at rest on uploads. It doesn't require TLS, and it ignores reads."
       },
       {
         "key": "C",
-        "text": "Deny requests where aws:SecureTransport is false",
+        "text": "Add a bucket policy that denies requests when the aws:SecureTransport condition key is false.",
         "correct": true,
-        "why": "aws:SecureTransport is false for plain HTTP requests. Denying those requests makes S3 reject any non-TLS access, whatever the client does."
+        "why": "aws:SecureTransport is false for plain HTTP requests, so S3 rejects any request that doesn't use TLS."
       },
       {
         "key": "D",
-        "text": "Enable S3 Transfer Acceleration, which uses HTTPS",
+        "text": "Turn on S3 Transfer Acceleration, which accepts only HTTPS requests.",
         "correct": false,
-        "why": "Clients can still call the standard endpoint over HTTP. Acceleration doesn't enforce anything on the bucket."
+        "why": "Clients could still use the standard endpoint, so this doesn't enforce anything."
       }
     ],
     "explanation": {
@@ -365,31 +365,31 @@
     "difficulty": "medium",
     "type": "single",
     "stem": "A company discovers that a production Amazon RDS for MySQL DB instance was created without encryption at rest. Compliance now requires the database to be encrypted with an AWS KMS key.",
-    "prompt": "What is the correct way to encrypt the database?",
+    "prompt": "Which approach will encrypt the database?",
     "options": [
       {
         "key": "A",
-        "text": "Enable EBS encryption by default in the Region",
+        "text": "Turn on EBS encryption by default for the Region, and reboot the DB instance.",
         "correct": false,
-        "why": "The account-level EBS setting affects new EBS volumes, not managed RDS storage on an existing instance."
+        "why": "This setting affects new EBS volumes, not the storage of an existing RDS instance, and a reboot doesn't change that."
       },
       {
         "key": "B",
-        "text": "Modify the DB instance to turn on encryption",
+        "text": "Modify the DB instance to turn on encryption at rest in the next maintenance window.",
         "correct": false,
-        "why": "RDS doesn't allow turning on encryption for an existing unencrypted DB instance."
+        "why": "RDS doesn't allow encryption to be turned on for an existing unencrypted instance."
       },
       {
         "key": "C",
-        "text": "Create an encrypted read replica, then promote it",
+        "text": "Create an encrypted read replica of the instance, and promote the replica to primary.",
         "correct": false,
-        "why": "You can't create an encrypted read replica from an unencrypted RDS instance."
+        "why": "You can't create an encrypted read replica of an unencrypted RDS instance."
       },
       {
         "key": "D",
-        "text": "Copy a snapshot with encryption, then restore from it",
+        "text": "Take a snapshot, copy it with encryption turned on, and restore a new instance from it.",
         "correct": true,
-        "why": "Copying a snapshot is the step where encryption can be added. Restoring from the encrypted copy produces an encrypted instance, then you cut the application over to it."
+        "why": "Copying a snapshot is where encryption can be added, and restoring from the encrypted copy gives an encrypted instance to cut over to."
       }
     ],
     "explanation": {
@@ -414,32 +414,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A security team wants every new Amazon EBS volume and snapshot created in the account's us-east-1 Region to be encrypted automatically, even if engineers forget to select encryption when launching instances.",
-    "prompt": "What should the team do?",
+    "stem": "A security team wants every new Amazon EBS volume and snapshot copy created in the account's us-east-1 Region to be encrypted automatically, even if engineers forget to choose encryption when they launch instances.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Enable EBS encryption by default for the Region.",
+        "text": "Turn on EBS encryption by default for the us-east-1 Region.",
         "correct": true,
-        "why": "This account- and Region-level setting forces every new EBS volume and snapshot copy to be encrypted with the default (or a chosen) KMS key."
+        "why": "This account and Region setting makes every new EBS volume and snapshot copy encrypted with the default or a chosen KMS key."
       },
       {
         "key": "B",
-        "text": "Enable S3 default encryption.",
+        "text": "Turn on default encryption for the account's S3 buckets.",
         "correct": false,
-        "why": "S3 default encryption applies only to S3 objects. It has no effect on EBS volumes or their snapshots."
+        "why": "S3 default encryption applies to S3 objects, not EBS volumes or snapshots."
       },
       {
         "key": "C",
-        "text": "Use only instance types that support instance store.",
+        "text": "Allow engineers to launch only instance types that use instance store volumes.",
         "correct": false,
-        "why": "This doesn't encrypt EBS volumes at all, and it limits instance choices unnecessarily."
+        "why": "This doesn't encrypt EBS volumes and limits instance choices unnecessarily."
       },
       {
         "key": "D",
-        "text": "Add a tag policy requiring an Encrypted=true tag.",
+        "text": "Add a tag policy that requires an Encrypted=true tag on every volume.",
         "correct": false,
-        "why": "Tags don't cause encryption. A tag can say 'true' on an unencrypted volume."
+        "why": "Tags don't cause encryption, and a tag can say true on an unencrypted volume."
       }
     ],
     "explanation": {
@@ -466,31 +466,31 @@
     "difficulty": "hard",
     "type": "single",
     "stem": "A healthcare company encrypts patient records on the client side with AWS KMS in us-east-1 before storing them in Amazon DynamoDB global tables that replicate to us-west-2. During a Regional outage, applications in us-west-2 must be able to decrypt the records without calling KMS in us-east-1.",
-    "prompt": "Which solution meets this requirement?",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Export the KMS key material and store it in AWS Secrets Manager in us-west-2.",
+        "text": "Export the KMS key material, and store it in AWS Secrets Manager in us-west-2.",
         "correct": false,
-        "why": "KMS key material generated by AWS KMS can't be exported. Keys never leave the KMS HSMs in plaintext."
+        "why": "Key material generated by KMS can't be exported. It never leaves KMS in plaintext."
       },
       {
         "key": "B",
-        "text": "Use an AWS KMS multi-Region key with a primary in us-east-1 and a replica key in us-west-2.",
+        "text": "Use a KMS multi-Region key with the primary key in us-east-1 and a replica key in us-west-2.",
         "correct": true,
-        "why": "Multi-Region keys share the same key ID and key material. Data encrypted in us-east-1 can be decrypted in us-west-2 with the replica key, with no cross-Region KMS call."
+        "why": "Multi-Region keys share the same key ID and material, so data encrypted in us-east-1 can be decrypted in us-west-2 without a cross-Region call."
       },
       {
         "key": "C",
-        "text": "Create separate KMS keys in each Region and re-encrypt every record in both Regions.",
+        "text": "Create a separate KMS key in each Region, and decrypt records in us-west-2 with the local key.",
         "correct": false,
-        "why": "Independent keys have different key material, so ciphertext from one Region can't be decrypted with the other key without costly re-encryption workflows."
+        "why": "Separate keys have different key material, so ciphertext from one Region can't be decrypted with the other key."
       },
       {
         "key": "D",
-        "text": "Use SSE-S3 instead of client-side encryption.",
+        "text": "Rely on DynamoDB encryption at rest with an AWS owned key in each Region.",
         "correct": false,
-        "why": "SSE-S3 applies to S3, not to DynamoDB items, and it doesn't meet a client-side encryption requirement."
+        "why": "Encryption at rest doesn't meet the client-side encryption requirement for the records."
       }
     ],
     "explanation": {
@@ -516,32 +516,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A central bank's regulations require that cryptographic keys be stored in dedicated, single-tenant hardware security modules that the bank controls exclusively. AWS must have no ability to access or use the keys, and the bank's own security officers must manage HSM users.",
-    "prompt": "Which AWS service meets these requirements?",
+    "stem": "A central bank is moving its payment-signing workloads to AWS. Its regulator requires cryptographic keys to be stored in dedicated, single-tenant hardware security modules (HSMs) that the bank controls exclusively. AWS must have no access to the keys, and the bank's own security officers must manage the HSM users.",
+    "prompt": "Which AWS service will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Certificate Manager",
+        "text": "AWS Certificate Manager (ACM) with private certificates.",
         "correct": false,
-        "why": "ACM issues and manages TLS certificates. It isn't a general-purpose, customer-controlled HSM."
+        "why": "ACM issues and manages TLS certificates. It isn't a customer-controlled, single-tenant HSM."
       },
       {
         "key": "B",
-        "text": "AWS KMS with customer managed keys",
+        "text": "AWS KMS with customer managed keys.",
         "correct": false,
-        "why": "KMS uses multi-tenant, AWS-operated HSMs. Customers control key policies but don't get dedicated hardware or HSM user management."
+        "why": "KMS runs on HSMs that AWS operates for many customers. You control key policies, but you don't get dedicated hardware or manage HSM users."
       },
       {
         "key": "C",
-        "text": "AWS CloudHSM",
+        "text": "AWS CloudHSM.",
         "correct": true,
-        "why": "CloudHSM provides dedicated, single-tenant HSMs in your VPC. You create and manage HSM users and keys, and AWS can't access your key material."
+        "why": "CloudHSM gives you dedicated, single-tenant HSMs in your VPC. You manage the HSM users and keys, and AWS can't access the key material."
       },
       {
         "key": "D",
-        "text": "AWS Secrets Manager",
+        "text": "AWS Secrets Manager.",
         "correct": false,
-        "why": "Secrets Manager stores secrets encrypted with KMS. It doesn't provide dedicated HSMs."
+        "why": "Secrets Manager stores secrets encrypted with KMS keys. It doesn't provide dedicated HSMs."
       }
     ],
     "explanation": {
@@ -567,32 +567,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company deploys its website in eu-west-1 and puts an Amazon CloudFront distribution in front of it using the custom domain www.example.com. The team requested a public certificate from AWS Certificate Manager (ACM) in eu-west-1, but the certificate doesn't appear when they configure the distribution.",
-    "prompt": "What should the team do?",
+    "stem": "A company runs its website in eu-west-1 and is adding an Amazon CloudFront distribution in front of it with the custom domain www.example.com. The team requested a public certificate from AWS Certificate Manager (ACM) in eu-west-1, but the certificate doesn't appear in the list when they configure the distribution.",
+    "prompt": "What should the team do to use an ACM certificate with the distribution?",
     "options": [
       {
         "key": "A",
-        "text": "Export the certificate from ACM and upload it to CloudFront directly.",
+        "text": "Export the certificate from ACM in eu-west-1, and upload it to CloudFront.",
         "correct": false,
-        "why": "Public ACM certificates can't be exported, and the fix is simply to create the certificate in us-east-1."
+        "why": "Public ACM certificates can't be exported, and there's no need, since ACM can issue the certificate in the right Region."
       },
       {
         "key": "B",
         "text": "Attach the eu-west-1 certificate to the origin load balancer instead.",
         "correct": false,
-        "why": "That secures CloudFront-to-origin traffic but not the viewer connection on www.example.com."
+        "why": "This secures traffic from CloudFront to the origin, not the viewer connection to www.example.com."
       },
       {
         "key": "C",
-        "text": "Use a self-signed certificate on CloudFront.",
+        "text": "Use a self-signed certificate on the distribution for www.example.com.",
         "correct": false,
-        "why": "Browsers won't trust a self-signed certificate for a public website."
+        "why": "Browsers don't trust self-signed certificates on a public website."
       },
       {
         "key": "D",
-        "text": "Request (or import) the certificate in ACM in the us-east-1 Region.",
+        "text": "Request or import the certificate in ACM in the us-east-1 Region.",
         "correct": true,
-        "why": "CloudFront is a global service that only uses ACM certificates stored in us-east-1 (N. Virginia)."
+        "why": "CloudFront is a global service that uses only ACM certificates stored in us-east-1."
       }
     ],
     "explanation": {
@@ -618,32 +618,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A photo-sharing mobile app lets signed-in users upload images directly to Amazon S3 without going through the company's servers. Each user must only be able to read and write objects under their own prefix, such as photos/<user-id>/, and the app must not embed long-term AWS credentials.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A photo-sharing mobile app lets signed-in users upload images directly to Amazon S3 without going through the company's servers. Each user must be able to read and write objects only under their own prefix, such as photos/<user-id>/, and the app must not contain long-term AWS credentials.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Cognito identity pool credentials for the user's prefix",
+        "text": "Use an Amazon Cognito identity pool, with a role policy that limits access to each user's identity ID prefix.",
         "correct": true,
-        "why": "Identity pools exchange a user's sign-in token for temporary AWS credentials. The policy variable resolves to each user's unique identity ID, which confines each user to their own prefix."
+        "why": "The identity pool exchanges the sign-in token for temporary credentials, and the policy variable confines each user to their own prefix."
       },
       {
         "key": "B",
-        "text": "Presigned upload URLs from the backend for any key",
+        "text": "Have the backend generate presigned upload URLs for any object key that the app requests.",
         "correct": false,
-        "why": "Presigned URLs go through the company's backend and, as described, don't restrict users to their own prefix for reads."
+        "why": "This sends every request through the backend, and it doesn't limit which keys a user can read or write."
       },
       {
         "key": "C",
-        "text": "An IAM user's access keys embedded in the app",
+        "text": "Embed one IAM user's access keys in the app, scoped to the photos/ prefix.",
         "correct": false,
-        "why": "Keys in a mobile app can be extracted, and every user would share one identity, so per-user isolation is impossible."
+        "why": "Keys in a mobile app can be extracted, and every user shares one identity, so there's no per-user isolation."
       },
       {
         "key": "D",
-        "text": "An IAM user for each app user, created at sign-up",
+        "text": "Create an IAM user for each app user at sign-up, with a policy for that user's prefix.",
         "correct": false,
-        "why": "IAM isn't meant for millions of consumer identities and has account-level quotas on users."
+        "why": "IAM isn't meant for large numbers of consumer identities, and accounts have quotas on IAM users."
       }
     ],
     "explanation": {
@@ -669,32 +669,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A startup's REST API on Amazon API Gateway is consumed by its single-page web app. Users already sign up and sign in through an Amazon Cognito user pool. The API must only accept requests from signed-in users, with the least custom code.",
-    "prompt": "How should the API be secured?",
+    "stem": "A startup's REST API on Amazon API Gateway serves its single-page web app. Users already sign up and sign in through an Amazon Cognito user pool. The API must accept requests only from signed-in users, and the team wants to write as little custom code as possible.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Write a Lambda authorizer that calls Cognito to validate each token.",
+        "text": "Write a Lambda authorizer that validates each request's Cognito token.",
         "correct": false,
-        "why": "This works but is custom code to build and maintain, when a native Cognito authorizer already exists."
+        "why": "This works, but it's custom code to build and maintain when a native Cognito authorizer exists."
       },
       {
         "key": "B",
         "text": "Configure an Amazon Cognito user pool authorizer on the API methods.",
         "correct": true,
-        "why": "API Gateway validates the Cognito-issued JWT natively (signature, expiry, audience) before the request reaches the backend. No code is required."
+        "why": "API Gateway validates the Cognito token's signature and expiry itself before the request reaches the backend, with no code."
       },
       {
         "key": "C",
-        "text": "Restrict the API with a resource policy that allows only the company's office IP range.",
+        "text": "Add a resource policy that allows requests only from the company's office IP range.",
         "correct": false,
-        "why": "Users sign in from anywhere. IP allow-lists would block legitimate users and don't verify identity."
+        "why": "Users sign in from anywhere, so this blocks real users and still doesn't check identity."
       },
       {
         "key": "D",
-        "text": "Require an API key in every request.",
+        "text": "Require an API key in every request, and give the key to the web app.",
         "correct": false,
-        "why": "API keys identify client apps for usage plans and throttling. They aren't a user authentication mechanism and are easily shared."
+        "why": "API keys identify client apps for usage plans. They don't authenticate users, and a key in a web app is visible to anyone."
       }
     ],
     "explanation": {
@@ -720,32 +720,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A bank exposes partner APIs through Amazon API Gateway. Partners authenticate with a proprietary HMAC signature in a custom header, which must be validated against keys stored in the bank's existing on-premises key service. The result should be cached briefly to reduce latency.",
-    "prompt": "Which authorization approach should be used?",
+    "stem": "A bank exposes partner APIs through Amazon API Gateway. Partners sign each request with a proprietary HMAC signature in a custom header, which must be checked against keys held in the bank's existing on-premises key service. The authorization result should be cached briefly to reduce latency.",
+    "prompt": "Which authorization approach will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Cognito user pool authorizer",
+        "text": "Configure an Amazon Cognito user pool authorizer, and create a user for each partner.",
         "correct": false,
-        "why": "Cognito authorizers only validate Cognito-issued JWTs, not a custom HMAC header."
+        "why": "Cognito authorizers validate Cognito-issued tokens. They can't check a custom HMAC header against an outside key service."
       },
       {
         "key": "B",
-        "text": "API keys with a usage plan per partner",
+        "text": "Issue each partner an API key, and attach the keys to a usage plan.",
         "correct": false,
-        "why": "API keys are for throttling and quotas. They don't validate HMAC signatures."
+        "why": "API keys support throttling and quotas. They don't validate HMAC signatures."
       },
       {
         "key": "C",
-        "text": "A request Lambda authorizer with caching",
+        "text": "Use a request-based Lambda authorizer that calls the key service, with authorization caching turned on.",
         "correct": true,
-        "why": "A Lambda authorizer can run any custom validation logic, including calling on-premises systems, and returns an IAM policy. API Gateway caches the result for a configurable TTL."
+        "why": "A Lambda authorizer can run any validation logic, including calls to on-premises systems, and API Gateway caches the result for a set TTL."
       },
       {
         "key": "D",
-        "text": "IAM authorization with SigV4 signing",
+        "text": "Turn on IAM authorization, and require partners to sign requests with SigV4.",
         "correct": false,
-        "why": "SigV4 requires AWS credentials. Partners use a proprietary scheme that must be validated by the bank's own key service."
+        "why": "SigV4 needs AWS credentials, and partners use their own scheme that the bank's key service must check."
       }
     ],
     "explanation": {
@@ -771,32 +771,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A video-on-demand service delivers HLS streams through Amazon CloudFront. Each stream consists of hundreds of small segment files under one path. Only paying subscribers should be able to access the premium path, and the company doesn't want to change the player's URLs for every segment.",
-    "prompt": "Which CloudFront feature is the BEST fit?",
+    "stem": "A video-on-demand service delivers HLS streams through Amazon CloudFront. Each stream is made of hundreds of small segment files under one path. Only paying subscribers may access the /premium/ path, and the company doesn't want to change the player's URL for every segment.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "CloudFront geo-restriction on the premium path",
+        "text": "Turn on CloudFront geographic restrictions for the /premium/ path.",
         "correct": false,
-        "why": "Geo-restriction blocks by country. It can't tell subscribers from non-subscribers."
+        "why": "Geographic restrictions block by country. They can't tell subscribers from other viewers."
       },
       {
         "key": "B",
-        "text": "AWS WAF rate-based rules on the distribution",
+        "text": "Add AWS WAF rate-based rules to the distribution for the /premium/ path.",
         "correct": false,
-        "why": "Rate limiting slows abuse but doesn't restrict content to paying users."
+        "why": "Rate limiting slows abuse, but it doesn't limit content to paying users."
       },
       {
         "key": "C",
-        "text": "CloudFront signed URLs for every segment",
+        "text": "Generate a CloudFront signed URL for each segment file in the stream.",
         "correct": false,
-        "why": "Signed URLs work per file. Generating and rewriting hundreds of segment URLs per stream is cumbersome for HLS players."
+        "why": "Signed URLs work for one file each, so the player would need hundreds of rewritten segment URLs per stream."
       },
       {
         "key": "D",
-        "text": "CloudFront signed cookies scoped to the premium path",
+        "text": "Issue CloudFront signed cookies to subscribers that cover the /premium/ path.",
         "correct": true,
-        "why": "Signed cookies grant access to multiple restricted files, such as everything under /premium/*, without changing the URLs. That suits segmented streaming."
+        "why": "Signed cookies grant access to many files, such as everything under /premium/, without changing the URLs."
       }
     ],
     "explanation": {
@@ -822,32 +822,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "During an investigation, auditors must be able to prove that AWS CloudTrail log files delivered to Amazon S3 have not been modified or deleted since AWS delivered them.",
-    "prompt": "Which feature provides this assurance?",
+    "stem": "During a security investigation, auditors must be able to prove that the AWS CloudTrail log files delivered to an Amazon S3 bucket haven't been modified or deleted since CloudTrail delivered them.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "CloudTrail log file integrity validation",
+        "text": "Turn on CloudTrail log file integrity validation for the trail.",
         "correct": true,
-        "why": "CloudTrail delivers signed digest files containing SHA-256 hashes of each log file. You can validate them later to detect modification, deletion or forgery."
+        "why": "CloudTrail delivers signed digest files with a hash of each log file, so you can later detect any change, deletion or forgery."
       },
       {
         "key": "B",
-        "text": "S3 Object Lock on the bucket in governance mode",
+        "text": "Turn on S3 Object Lock in governance mode for the log bucket.",
         "correct": false,
-        "why": "Governance-mode Object Lock can be bypassed by privileged users and doesn't prove files weren't changed before being locked."
+        "why": "Users with special permissions can bypass governance mode, and a lock doesn't prove a file wasn't changed before it was locked."
       },
       {
         "key": "C",
-        "text": "Amazon GuardDuty S3 protection for the bucket",
+        "text": "Turn on Amazon GuardDuty S3 Protection for the log bucket.",
         "correct": false,
-        "why": "GuardDuty analyses logs for threats. It doesn't provide cryptographic proof of log integrity."
+        "why": "GuardDuty looks for threats in S3 activity. It doesn't provide cryptographic proof of log integrity."
       },
       {
         "key": "D",
-        "text": "S3 default encryption with SSE-KMS",
+        "text": "Turn on default encryption with SSE-KMS for the log bucket.",
         "correct": false,
-        "why": "Encryption protects confidentiality. It doesn't prove a file wasn't modified by someone with access."
+        "why": "Encryption protects confidentiality. It doesn't prove that someone with access didn't change a file."
       }
     ],
     "explanation": {
@@ -872,32 +872,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A pharmaceutical company must record which IAM principal downloaded each object from a bucket holding clinical-trial data, including the object key and timestamp. The existing CloudTrail trail shows bucket-level operations like CreateBucket but no GetObject calls.",
-    "prompt": "What should a solutions architect do?",
+    "stem": "A pharmaceutical company must record which IAM principal downloaded each object from an Amazon S3 bucket of clinical trial data, with the object key and the time. The existing AWS CloudTrail trail shows bucket operations such as CreateBucket but no GetObject calls.",
+    "prompt": "What should a solutions architect do to meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Enable VPC Flow Logs for the VPC",
+        "text": "Turn on VPC Flow Logs for the VPC that the analysts connect from.",
         "correct": false,
-        "why": "Flow logs capture IP-level metadata, not S3 API calls, principals or object keys."
+        "why": "Flow logs capture IP traffic details, not S3 API calls, principals or object keys."
       },
       {
         "key": "B",
-        "text": "Enable S3 data events for the bucket in the trail",
+        "text": "Turn on S3 data events for the bucket in the CloudTrail trail.",
         "correct": true,
-        "why": "Data events record object-level API activity (GetObject, PutObject, DeleteObject) with the principal, key and time. They aren't logged by default."
+        "why": "Data events record object-level calls such as GetObject with the principal, key and time. They aren't logged by default."
       },
       {
         "key": "C",
-        "text": "Enable CloudTrail Insights on the trail",
+        "text": "Turn on CloudTrail Insights for the trail.",
         "correct": false,
         "why": "Insights detects unusual rates of management API calls. It doesn't record individual object reads."
       },
       {
         "key": "D",
-        "text": "Enable S3 server access logs and match IP addresses",
+        "text": "Turn on S3 server access logging, and match requests to analysts by IP address.",
         "correct": false,
-        "why": "Server access logs record requests, but they identify requesters less reliably and aren't integrated with CloudTrail for auditing IAM principals."
+        "why": "Access logs record requests, but matching by IP is unreliable and doesn't give the CloudTrail record of IAM principals."
       }
     ],
     "explanation": {
@@ -923,32 +923,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Engineers occasionally add security group rules that allow SSH (port 22) from 0.0.0.0/0. The security team wants these rules to be detected and removed automatically within minutes, with a compliance history for auditors.",
-    "prompt": "Which solution meets these requirements with the LEAST custom code?",
+    "stem": "Engineers sometimes add security group rules that allow SSH on port 22 from 0.0.0.0/0. The security team wants these rules to be detected and removed automatically within minutes, and auditors want a history of each security group's compliance.",
+    "prompt": "Which solution will meet these requirements with the LEAST custom code?",
     "options": [
       {
         "key": "A",
-        "text": "An EventBridge rule plus a custom Lambda function",
+        "text": "Create an EventBridge rule for security group changes that invokes a Lambda function to remove the rule.",
         "correct": false,
-        "why": "This works but is custom code, and it has no built-in compliance history."
+        "why": "This works, but it's custom code, and it doesn't keep a compliance history."
       },
       {
         "key": "B",
-        "text": "Trusted Advisor emails when SSH is open",
+        "text": "Turn on the AWS Trusted Advisor check for open ports, and email the team when it fails.",
         "correct": false,
-        "why": "Trusted Advisor can flag open ports, but it doesn't remediate automatically or provide per-resource compliance timelines."
+        "why": "Trusted Advisor can flag open ports, but it doesn't fix them or keep a per-resource compliance history."
       },
       {
         "key": "C",
-        "text": "AWS Config restricted-ssh rule with SSM auto-remediation",
+        "text": "Use the AWS Config restricted-ssh rule with automatic remediation through Systems Manager.",
         "correct": true,
-        "why": "Config continuously evaluates security groups against the managed rule, records compliance history, and triggers the managed remediation automatically. No custom code is needed."
+        "why": "Config evaluates security groups continuously, records compliance history and runs the remediation automatically, with no custom code."
       },
       {
         "key": "D",
-        "text": "Amazon GuardDuty to block the SSH traffic",
+        "text": "Turn on Amazon GuardDuty, and let it block SSH traffic from the internet.",
         "correct": false,
-        "why": "GuardDuty detects threats but doesn't modify security groups or track configuration compliance."
+        "why": "GuardDuty detects threats, but it doesn't change security groups or track configuration compliance."
       }
     ],
     "explanation": {
@@ -974,32 +974,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company uses GuardDuty, Inspector and Macie across 30 accounts. The security operations team wants a single dashboard that aggregates findings from all these services and accounts, and continuously checks the accounts against the CIS AWS Foundations Benchmark.",
-    "prompt": "Which service meets these requirements?",
+    "stem": "A company uses Amazon GuardDuty, Amazon Inspector and Amazon Macie in 30 AWS accounts. The security operations team wants one place that collects findings from these services across all accounts and continuously checks the accounts against the CIS AWS Foundations Benchmark.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "CloudWatch dashboards with cross-account metrics",
+        "text": "Build Amazon CloudWatch dashboards that use cross-account metrics.",
         "correct": false,
         "why": "CloudWatch shows metrics and logs. It doesn't normalize security findings or run compliance standards."
       },
       {
         "key": "B",
-        "text": "Amazon Detective with a behavior graph",
+        "text": "Use Amazon Detective to build a behavior graph across the accounts.",
         "correct": false,
-        "why": "Detective helps investigate findings. It isn't the central aggregation and compliance-scoring hub."
+        "why": "Detective helps investigate findings, but it isn't the central place to collect them or score compliance."
       },
       {
         "key": "C",
-        "text": "AWS Trusted Advisor with organizational view",
+        "text": "Use AWS Trusted Advisor with the organizational view turned on.",
         "correct": false,
-        "why": "Trusted Advisor gives best-practice checks but doesn't aggregate GuardDuty, Inspector and Macie findings across an organization."
+        "why": "Trusted Advisor runs best-practice checks, but it doesn't collect GuardDuty, Inspector and Macie findings."
       },
       {
         "key": "D",
-        "text": "AWS Security Hub with a delegated administrator",
+        "text": "Turn on AWS Security Hub with a delegated administrator account.",
         "correct": true,
-        "why": "Security Hub aggregates findings from AWS security services and partners across accounts and Regions, and runs automated checks against standards such as CIS and AWS Foundational Security Best Practices."
+        "why": "Security Hub collects findings from AWS security services across accounts and runs checks against standards such as CIS."
       }
     ],
     "explanation": {
@@ -1025,32 +1025,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A fintech company wants to be alerted automatically when newly disclosed CVEs affect software packages on its EC2 instances or in container images pushed to Amazon ECR, without deploying and managing a third-party scanner.",
-    "prompt": "Which AWS service should be enabled?",
+    "stem": "A fintech company wants to be alerted automatically when newly published CVEs affect software packages on its EC2 instances or in container images pushed to Amazon ECR. The company doesn't want to deploy or manage a third-party scanner.",
+    "prompt": "Which AWS service should the company turn on?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Inspector",
+        "text": "Amazon Inspector.",
         "correct": true,
-        "why": "Inspector continuously scans EC2 instances, ECR images and Lambda functions for known software vulnerabilities and unintended network exposure, and rescans when new CVEs are published."
+        "why": "Inspector continuously scans EC2 instances, ECR images and Lambda functions for known vulnerabilities, and rescans when new CVEs are published."
       },
       {
         "key": "B",
-        "text": "AWS Shield",
+        "text": "AWS Shield Advanced.",
         "correct": false,
-        "why": "Shield protects against DDoS attacks, not software vulnerabilities."
+        "why": "Shield Advanced protects against DDoS attacks, not software vulnerabilities."
       },
       {
         "key": "C",
-        "text": "Amazon GuardDuty",
+        "text": "Amazon GuardDuty.",
         "correct": false,
-        "why": "GuardDuty detects malicious activity from logs. It doesn't inventory package versions against CVE databases."
+        "why": "GuardDuty detects malicious activity from logs. It doesn't compare package versions with CVE data."
       },
       {
         "key": "D",
-        "text": "Amazon Macie",
+        "text": "Amazon Macie.",
         "correct": false,
-        "why": "Macie finds sensitive data in S3. It doesn't find vulnerable packages."
+        "why": "Macie finds sensitive data in Amazon S3. It doesn't find vulnerable packages."
       }
     ],
     "explanation": {
@@ -1077,38 +1077,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A company wants to remove its internet-facing bastion host and stop distributing SSH keys. Administrators must still get interactive shell access to Linux instances in private subnets, with every session logged, and no inbound ports open on the instances. The private subnets have a route to a NAT gateway.",
-    "prompt": "Which TWO steps are required to use AWS Systems Manager Session Manager for this? (Select TWO.)",
+    "stem": "A company wants to remove its internet-facing bastion host and stop distributing SSH keys. Administrators still need interactive shell access to Linux instances in private subnets, every session must be logged, and the instances must have no inbound ports open. The private subnets route outbound traffic through a NAT gateway.",
+    "prompt": "Which combination of steps is required to use AWS Systems Manager Session Manager? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Open inbound TCP 22 from the Systems Manager service IP range.",
+        "text": "Allow inbound TCP 22 on the instances from the Systems Manager service IP range.",
         "correct": false,
-        "why": "Session Manager needs no inbound ports at all. The agent makes outbound HTTPS connections."
+        "why": "Session Manager needs no inbound ports. The agent makes outbound HTTPS connections."
       },
       {
         "key": "B",
         "text": "Attach an instance profile with the AmazonSSMManagedInstanceCore policy to the instances.",
         "correct": true,
-        "why": "This role lets the agent register the instance with Systems Manager and handle sessions. Without it, the instance won't appear as a managed node."
+        "why": "This role lets the agent register the instance with Systems Manager. Without it, the instance isn't a managed node."
       },
       {
         "key": "C",
-        "text": "Assign Elastic IP addresses to the instances.",
+        "text": "Assign Elastic IP addresses to the instances so that Systems Manager can reach them.",
         "correct": false,
-        "why": "Instances stay private. Outbound access through the NAT gateway (or VPC interface endpoints) is enough."
+        "why": "The instances can stay private. Outbound access through the NAT gateway or VPC endpoints is enough."
       },
       {
         "key": "D",
-        "text": "Ensure the SSM Agent is installed and running on the instances.",
+        "text": "Make sure that the SSM Agent is installed and running on the instances.",
         "correct": true,
-        "why": "The agent opens an outbound connection to Systems Manager and brokers the shell session. It is preinstalled on many AWS-provided AMIs."
+        "why": "The agent opens the outbound connection that carries the session. It's preinstalled on many AWS-provided AMIs."
       },
       {
         "key": "E",
-        "text": "Upload administrators' public SSH keys to each instance.",
+        "text": "Copy the administrators' public SSH keys to each instance.",
         "correct": false,
-        "why": "Session Manager authenticates with IAM, so managing SSH keys is exactly what it removes."
+        "why": "Session Manager authenticates with IAM, so it removes the need to manage SSH keys."
       }
     ],
     "explanation": {
@@ -1134,32 +1134,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A penetration test shows that a web application on EC2 is vulnerable to server-side request forgery (SSRF). Testers used it to make the server request http://169.254.169.254/latest/meta-data/iam/security-credentials/ and retrieve the instance role's temporary credentials.",
-    "prompt": "Which change MOST directly mitigates this credential theft?",
+    "stem": "A penetration test shows that a web application on EC2 is vulnerable to server-side request forgery (SSRF). The testers used it to make the server request http://169.254.169.254/latest/meta-data/iam/security-credentials/ and retrieve the instance role's temporary credentials.",
+    "prompt": "Which change will MOST directly prevent this credential theft?",
     "options": [
       {
         "key": "A",
-        "text": "Remove the IAM role and store access keys in the application config instead.",
+        "text": "Remove the instance role, and store access keys in the application's configuration file.",
         "correct": false,
-        "why": "That swaps short-lived credentials for long-lived ones that the same vulnerability could leak by reading files. It's worse."
+        "why": "This replaces short-lived credentials with long-lived ones that a similar bug could leak by reading files."
       },
       {
         "key": "B",
-        "text": "Require IMDSv2 (set HttpTokens to required) on the instances.",
+        "text": "Require IMDSv2 on the instances by setting HttpTokens to required.",
         "correct": true,
-        "why": "IMDSv2 requires a session token obtained with a PUT request carrying a custom header. Typical SSRF bugs can only issue simple GETs, so they can't obtain the token or the credentials."
+        "why": "IMDSv2 needs a session token from a PUT request with a custom header, which a typical SSRF bug can't send."
       },
       {
         "key": "C",
-        "text": "Move the instances to a private subnet.",
+        "text": "Move the instances to a private subnet behind the load balancer.",
         "correct": false,
-        "why": "SSRF runs on the instance itself. The metadata service is reachable from the instance regardless of subnet type."
+        "why": "SSRF runs on the instance itself, and the metadata service is reachable from any subnet."
       },
       {
         "key": "D",
-        "text": "Enable VPC Flow Logs.",
+        "text": "Turn on VPC Flow Logs, and alert on traffic to 169.254.169.254.",
         "correct": false,
-        "why": "Flow logs don't capture link-local metadata traffic and wouldn't prevent the theft."
+        "why": "Flow logs don't capture traffic to the metadata service, and logging wouldn't prevent the theft."
       }
     ],
     "explanation": {
@@ -1185,32 +1185,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An application team reports intermittent connection failures between an application tier and a database tier in the same VPC. The network team wants to see whether traffic between specific IP addresses and ports is being accepted or rejected by security groups or network ACLs.",
-    "prompt": "Which feature should be used?",
+    "stem": "An application team reports intermittent connection failures between the application tier and the database tier in the same VPC. The network team wants to see whether actual traffic between specific IP addresses and ports is being accepted or rejected by security groups or network ACLs.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Inspector network reachability findings",
+        "text": "Review Amazon Inspector network reachability findings for the database tier's instances.",
         "correct": false,
-        "why": "Inspector analyses potential exposure paths. It doesn't record actual traffic flows as they happen."
+        "why": "Inspector analyzes possible exposure paths. It doesn't record actual traffic as it happens."
       },
       {
         "key": "B",
-        "text": "AWS CloudTrail management events",
+        "text": "Search AWS CloudTrail management events for rejected connections between the two tiers.",
         "correct": false,
-        "why": "CloudTrail records API calls, such as someone changing a security group, not packet-level traffic decisions."
+        "why": "CloudTrail records API calls, such as security group changes, not traffic decisions."
       },
       {
         "key": "C",
-        "text": "VPC Flow Logs",
+        "text": "Turn on VPC Flow Logs for the subnets of both tiers.",
         "correct": true,
-        "why": "Flow logs record IP traffic metadata (source, destination, ports, protocol, bytes) with an ACCEPT or REJECT action for network interfaces, subnets or VPCs."
+        "why": "Flow logs record each flow's source, destination, ports and protocol with an ACCEPT or REJECT action."
       },
       {
         "key": "D",
-        "text": "VPC Reachability Analyzer",
+        "text": "Run VPC Reachability Analyzer between the application and database instances.",
         "correct": false,
-        "why": "Reachability Analyzer tests a configured path without sending traffic; it doesn't show which actual flows were accepted or rejected."
+        "why": "Reachability Analyzer tests a configured path without sending traffic, so it can't show which real flows were rejected."
       }
     ],
     "explanation": {
@@ -1236,32 +1236,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A regulated company requires that EC2 workloads in private subnets may only make outbound HTTPS connections to an approved list of domain names, such as *.partner-bank.com and specific SaaS endpoints. All other outbound internet traffic must be blocked and logged.",
-    "prompt": "Which solution meets this requirement?",
+    "stem": "A regulated company requires that EC2 workloads in private subnets make outbound HTTPS connections only to an approved list of domain names, such as *.partner-bank.com and specific SaaS endpoints. All other outbound internet traffic must be blocked and logged.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Network ACL outbound rules for the approved domains",
+        "text": "Add outbound network ACL rules that allow only the IP addresses of the approved domains.",
         "correct": false,
-        "why": "NACLs also only understand IP addresses and CIDRs, not domain names."
+        "why": "NACLs understand only IP addresses, and the domains' addresses can change at any time."
       },
       {
         "key": "B",
-        "text": "Route 53 Resolver DNS Firewall allowing only those domains",
+        "text": "Use Route 53 Resolver DNS Firewall to allow lookups for only the approved domains.",
         "correct": false,
-        "why": "DNS Firewall blocks name lookups, but clients connecting directly to IP addresses bypass it, and it doesn't log the blocked connections themselves."
+        "why": "DNS Firewall blocks name lookups, but a workload can connect directly to an IP address and bypass it."
       },
       {
         "key": "C",
-        "text": "AWS WAF attached to the NAT gateway",
+        "text": "Attach an AWS WAF web ACL with the approved domains to the NAT gateway.",
         "correct": false,
-        "why": "WAF can't be attached to a NAT gateway. It protects inbound HTTP apps behind ALB, CloudFront, API Gateway and similar."
+        "why": "AWS WAF can't be attached to a NAT gateway. It protects inbound web traffic to resources such as load balancers."
       },
       {
         "key": "D",
-        "text": "Network Firewall with a stateful domain allow list",
+        "text": "Route outbound traffic through AWS Network Firewall with a stateful domain allow list.",
         "correct": true,
-        "why": "Network Firewall inspects TLS SNI and HTTP Host headers to allow or deny traffic by domain, including wildcards. It logs decisions and scales as a managed service."
+        "why": "Network Firewall checks the TLS SNI or HTTP Host header against the domain list, including wildcards, and logs its decisions."
       }
     ],
     "explanation": {
@@ -1287,32 +1287,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A SaaS provider wants to offer its API privately to hundreds of customers' VPCs in the same Region. Many customers use overlapping CIDR ranges, and the provider must not expose the rest of its VPC to customers or require route table changes on either side.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A SaaS provider runs its API on Amazon EC2 instances in a VPC. It wants to offer the API privately to several hundred customer VPCs in the same AWS Region. Many customers use the same 10.0.0.0/16 CIDR range as each other. The provider must not expose any other resources in its VPC, and neither the provider nor its customers should have to change route tables.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "An NLB published as a PrivateLink endpoint service",
+        "text": "Place a Network Load Balancer in front of the API, create a VPC endpoint service for it, and have customers create interface VPC endpoints.",
         "correct": true,
-        "why": "PrivateLink exposes only the service, through ENIs in each customer's subnets. Overlapping CIDRs don't matter, and no route tables or peering are needed."
+        "why": "PrivateLink exposes only the service, through endpoint network interfaces in each customer's subnets. Overlapping CIDR ranges don't matter, and no route table or peering changes are needed."
       },
       {
         "key": "B",
-        "text": "A public API restricted with security groups",
+        "text": "Put the API behind an internet-facing Application Load Balancer, and allow only customers' NAT gateway IP addresses in its security group.",
         "correct": false,
-        "why": "The requirement is private connectivity, and security groups on a public endpoint don't provide it."
+        "why": "The traffic still crosses the public internet, so this isn't private connectivity, and keeping hundreds of customer IP addresses in security groups is ongoing work."
       },
       {
         "key": "C",
-        "text": "VPC peering connections with each customer VPC",
+        "text": "Create a VPC peering connection with each customer VPC, and use security groups to allow traffic only to the API instances' port.",
         "correct": false,
-        "why": "Peering doesn't work with overlapping CIDRs, exposes routable access between the VPCs, and doesn't scale well to hundreds of connections."
+        "why": "Peering doesn't work between VPCs with overlapping CIDR ranges, needs route table changes on both sides, and hundreds of connections are hard to manage."
       },
       {
         "key": "D",
-        "text": "A Transit Gateway connecting all customer VPCs",
+        "text": "Attach the provider VPC and every customer VPC to an AWS Transit Gateway, and use separate Transit Gateway route tables to isolate each customer.",
         "correct": false,
-        "why": "Transit Gateway routes between networks, so overlapping CIDRs cause conflicts and it exposes broader network reachability than one service."
+        "why": "Transit Gateway routes between whole networks, so overlapping CIDR ranges conflict, both sides need route changes, and it exposes more than one service."
       }
     ],
     "explanation": {
@@ -1338,32 +1338,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A retail group with 60 AWS accounts requires that every Application Load Balancer and CloudFront distribution, including those created in the future, be protected by a standard set of AWS WAF rules managed by the central security team.",
-    "prompt": "Which service should the security team use?",
+    "stem": "A retail group with 60 AWS accounts in AWS Organizations requires every Application Load Balancer and CloudFront distribution, including ones created in the future, to be protected by a standard set of AWS WAF rules that the central security team manages.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Config conformance packs only",
+        "text": "Deploy AWS Config conformance packs that check for missing web ACL associations.",
         "correct": false,
-        "why": "Config can detect missing WAF associations but doesn't deploy and maintain WAF rule sets across accounts by itself."
+        "why": "Config can detect missing associations, but it doesn't deploy and maintain WAF rules across accounts."
       },
       {
         "key": "B",
-        "text": "AWS Firewall Manager",
+        "text": "Use AWS Firewall Manager with an AWS WAF policy for the organization.",
         "correct": true,
-        "why": "Firewall Manager centrally defines WAF, Shield Advanced, security group and Network Firewall policies and automatically applies them to existing and new resources across accounts in AWS Organizations."
+        "why": "Firewall Manager applies central WAF policies to existing and new resources across the organization's accounts automatically."
       },
       {
         "key": "C",
-        "text": "Amazon GuardDuty",
+        "text": "Turn on Amazon GuardDuty in every account with a delegated administrator.",
         "correct": false,
         "why": "GuardDuty detects threats. It doesn't manage WAF rules."
       },
       {
         "key": "D",
-        "text": "AWS CloudFormation StackSets deploying a web ACL once",
+        "text": "Use CloudFormation StackSets to deploy a web ACL to every account once.",
         "correct": false,
-        "why": "StackSets can deploy a web ACL, but they won't automatically associate it with ALBs created later or enforce compliance continuously."
+        "why": "StackSets can deploy a web ACL, but they don't associate it with resources created later or enforce it."
       }
     ],
     "explanation": {
@@ -1389,32 +1389,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A solutions architect configures an Amazon S3 event notification to invoke a Lambda function when objects are uploaded. Saving the notification configuration fails with an error that S3 doesn't have permission to invoke the function.",
-    "prompt": "What must be added?",
+    "stem": "A solutions architect configures an Amazon S3 event notification to invoke a Lambda function when objects are uploaded. Saving the notification configuration fails with an error saying that S3 doesn't have permission to invoke the function.",
+    "prompt": "What should the solutions architect add?",
     "options": [
       {
         "key": "A",
-        "text": "s3:PutObject permission in the Lambda execution role",
+        "text": "Add s3:PutObject permission for the bucket to the Lambda function's execution role.",
         "correct": false,
         "why": "The execution role controls what the function can do, not who can invoke it."
       },
       {
         "key": "B",
-        "text": "lambda:InvokeFunction in an S3 service-linked role",
+        "text": "Create a service-linked role for S3 that allows lambda:InvokeFunction.",
         "correct": false,
-        "why": "S3 doesn't use a service-linked role for notifications; permission comes from the function's resource-based policy."
+        "why": "S3 doesn't use a service-linked role for notifications. Permission comes from the function's resource-based policy."
       },
       {
         "key": "C",
-        "text": "A function policy letting S3 invoke it for this bucket",
+        "text": "Add a function policy statement that lets S3 invoke the function for this bucket.",
         "correct": true,
-        "why": "Services that push events to Lambda need permission on the function's resource policy. Scoping with SourceArn and SourceAccount prevents other buckets from invoking it."
+        "why": "Services that push events to Lambda need permission in the function policy, scoped to the bucket and account."
       },
       {
         "key": "D",
-        "text": "A bucket policy that allows Lambda to read the bucket",
+        "text": "Add a bucket policy that allows the Lambda service principal to read objects in the bucket.",
         "correct": false,
-        "why": "Reading the bucket is a separate concern. The failure is S3 lacking permission to invoke the function."
+        "why": "Reading the bucket is a separate concern. The error is about S3 invoking the function."
       }
     ],
     "explanation": {
@@ -1441,36 +1441,36 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Account A owns a customer managed AWS KMS key used to encrypt objects in an S3 bucket. An analytics role in Account B already has S3 read access through the bucket policy, but downloads fail with a KMS AccessDenied error.",
-    "prompt": "Which TWO changes are required so the Account B role can decrypt the objects? (Select TWO.)",
+    "stem": "Account A owns a customer managed AWS KMS key that encrypts the objects in an Amazon S3 bucket. An analytics role in Account B already has read access through the bucket policy, but downloads fail with a KMS AccessDenied error.",
+    "prompt": "Which combination of changes will allow the role in Account B to decrypt the objects? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Add an IAM policy to the role in Account B that allows kms:Decrypt on the key's ARN in Account A.",
+        "text": "Add an IAM policy to the role in Account B that allows kms:Decrypt on the key's ARN.",
         "correct": true,
-        "why": "Account B must also delegate the permission to its principal. Cross-account KMS access requires both sides."
+        "why": "Account B must also grant the permission to its own role, because cross-account KMS access needs both sides."
       },
       {
         "key": "B",
-        "text": "Switch the bucket to SSE-S3 in Account B.",
+        "text": "Change the bucket's default encryption to SSE-S3 so that the role no longer needs KMS access.",
         "correct": false,
-        "why": "Existing objects stay encrypted with the KMS key. Changing default encryption doesn't fix access to them."
+        "why": "Existing objects stay encrypted with the KMS key, so changing the default doesn't fix access to them."
       },
       {
         "key": "C",
-        "text": "Update the KMS key policy in Account A to allow Account B (or the specific role ARN) to use kms:Decrypt.",
+        "text": "Update the key policy in Account A to allow Account B or the role to use kms:Decrypt.",
         "correct": true,
-        "why": "Cross-account key use must be allowed by the key owner in the key policy. IAM policies in another account can't grant access on their own."
+        "why": "The key owner must allow cross-account use in the key policy. IAM policies in another account can't grant it alone."
       },
       {
         "key": "D",
-        "text": "Enable automatic key rotation on the key.",
+        "text": "Turn on automatic key rotation for the KMS key so that Account B receives the new key material.",
         "correct": false,
-        "why": "Rotation changes backing key material on a schedule. It has nothing to do with permissions."
+        "why": "Rotation changes the key material on a schedule. It has nothing to do with permissions."
       },
       {
         "key": "E",
-        "text": "Copy the KMS key into Account B.",
+        "text": "Copy the KMS key from Account A into Account B, and decrypt with the local copy.",
         "correct": false,
         "why": "KMS keys can't be copied or exported between accounts."
       }
@@ -1498,32 +1498,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A development team needs a central, hierarchical place to store hundreds of application configuration values, such as feature flags and endpoint URLs, plus a few API tokens that should be encrypted. None of the values need automatic rotation, and the team wants the lowest cost.",
-    "prompt": "Which service is the BEST fit?",
+    "stem": "A development team needs a central, hierarchical store for hundreds of application settings, such as feature flags and endpoint URLs, plus a few API tokens that must be encrypted. None of the values need automatic rotation, and the team wants the lowest cost.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon DynamoDB with KMS encryption for the table",
+        "text": "Store the values in an Amazon DynamoDB table encrypted with a KMS key.",
         "correct": false,
-        "why": "DynamoDB could store the values, but that means building a config service and encryption handling yourself."
+        "why": "This could work, but the team would have to build the configuration service and access logic."
       },
       {
         "key": "B",
-        "text": "AWS Secrets Manager for every value",
+        "text": "Store every value as a separate secret in AWS Secrets Manager.",
         "correct": false,
-        "why": "Secrets Manager charges per secret per month and is designed for secrets that need rotation, so it's overkill for hundreds of plain config values."
+        "why": "Secrets Manager charges per secret each month and is built for secrets that rotate, which is costly for hundreds of plain settings."
       },
       {
         "key": "C",
-        "text": "An S3 bucket holding a JSON configuration file",
+        "text": "Store the values in one JSON file in an Amazon S3 bucket with default encryption.",
         "correct": false,
-        "why": "S3 works but lacks per-parameter access control, versioned hierarchy semantics and native SecureString encryption, so the team would have to build them."
+        "why": "This works, but it has no per-value access control or hierarchy, so the team would have to build them."
       },
       {
         "key": "D",
-        "text": "Parameter Store standard parameters and SecureString",
+        "text": "Use Parameter Store standard parameters, with SecureString parameters for the API tokens.",
         "correct": true,
-        "why": "Standard parameters are free, support hierarchies like /app/prod/..., and SecureString parameters are encrypted with KMS. That covers everything required without rotation."
+        "why": "Standard parameters are free and support hierarchies, and SecureString parameters are encrypted with KMS."
       }
     ],
     "explanation": {
@@ -1548,32 +1548,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's security team wants to continuously identify resources, such as S3 buckets, IAM roles, KMS keys and Lambda functions, whose policies grant access to principals outside the company's AWS organization.",
-    "prompt": "Which service provides this with the LEAST effort?",
+    "stem": "A company's security team wants to find, on an ongoing basis, any resources such as S3 buckets, IAM roles, KMS keys and Lambda functions whose policies grant access to principals outside the company's AWS organization.",
+    "prompt": "Which solution will meet this requirement with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "IAM Access Analyzer, organization as zone of trust",
+        "text": "Use IAM Access Analyzer with the organization as the zone of trust.",
         "correct": true,
-        "why": "Access Analyzer uses automated reasoning over resource policies to generate findings for any resource shared outside the zone of trust, and updates when policies change."
+        "why": "Access Analyzer reasons over resource policies and reports any resource shared outside the zone of trust as policies change."
       },
       {
         "key": "B",
-        "text": "Amazon Macie sensitive data discovery jobs",
+        "text": "Run Amazon Macie sensitive data discovery jobs across all accounts.",
         "correct": false,
-        "why": "Macie focuses on sensitive data in S3, not on policy-based external sharing of roles, keys and functions."
+        "why": "Macie looks for sensitive data in S3. It doesn't analyze sharing of roles, keys and functions."
       },
       {
         "key": "C",
-        "text": "AWS Config rules for public S3 buckets",
+        "text": "Turn on the AWS Config managed rules for public S3 buckets in every account.",
         "correct": false,
-        "why": "Config managed rules cover some public access, but not cross-organization access to roles, KMS keys and functions."
+        "why": "These rules cover public buckets, but not access from other accounts to roles, keys and functions."
       },
       {
         "key": "D",
-        "text": "AWS Trusted Advisor security checks for all accounts",
+        "text": "Review the AWS Trusted Advisor security checks for all accounts.",
         "correct": false,
-        "why": "Trusted Advisor has a few checks, such as open S3 buckets, but doesn't comprehensively analyse external access across these resource types."
+        "why": "Trusted Advisor has a few related checks, but it doesn't analyze outside access across these resource types."
       }
     ],
     "explanation": {
@@ -1600,38 +1600,38 @@
     "difficulty": "easy",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A startup has just created its first AWS account. The founders have been using the root user's email and password for all daily work, and they have generated root access keys for a deployment script.",
-    "prompt": "Which TWO actions follow AWS best practices for the root user? (Select TWO.)",
+    "stem": "A startup has just created its first AWS account. The founders sign in as the root user with its email address and password for all daily work, and they created root access keys for a deployment script.",
+    "prompt": "Which combination of actions follows AWS best practices for the root user? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Rotate the root access keys every 90 days and keep using them for deployments.",
+        "text": "Rotate the root access keys every 90 days, and keep using them for deployments.",
         "correct": false,
-        "why": "The best practice is to have no root access keys at all, not to rotate them."
+        "why": "The best practice is to have no root access keys, not to rotate them."
       },
       {
         "key": "B",
         "text": "Attach an IAM policy to the root user that limits its permissions.",
         "correct": false,
-        "why": "IAM policies can't be attached to the root user. Its permissions can only be limited by SCPs, and only in member accounts."
+        "why": "IAM policies can't be attached to the root user. Only SCPs can limit it, and only in member accounts."
       },
       {
         "key": "C",
-        "text": "Enable MFA on the root user.",
+        "text": "Turn on MFA for the root user, and store its credentials securely.",
         "correct": true,
-        "why": "The root user has unrestricted access. MFA is the most important protection for it."
+        "why": "The root user has unrestricted access, so MFA is its most important protection."
       },
       {
         "key": "D",
-        "text": "Delete the root access keys, and use IAM roles or IAM Identity Center users for daily work and automation.",
+        "text": "Delete the root access keys, and use IAM roles or Identity Center users for daily work.",
         "correct": true,
-        "why": "Root access keys are unrestricted long-term credentials. Everyday tasks and scripts should use least-privilege identities."
+        "why": "Root keys are unrestricted long-term credentials. Daily tasks and scripts should use least-privilege identities."
       },
       {
         "key": "E",
-        "text": "Share the root password with every founder so no one is locked out.",
+        "text": "Share the root password with each founder so that no one gets locked out.",
         "correct": false,
-        "why": "Shared root credentials destroy accountability and multiply exposure."
+        "why": "Shared root credentials remove accountability and increase exposure."
       }
     ],
     "explanation": {
@@ -1657,32 +1657,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company has dozens of project teams that each manage their own EC2 instances in a shared account. Teams change frequently. The security team wants one IAM policy that lets developers start and stop only the instances belonging to their own project, without editing policies whenever a project is added.",
-    "prompt": "Which approach meets these requirements?",
+    "stem": "Dozens of project teams manage their own EC2 instances in a shared AWS account, and teams change often. The security team wants one IAM policy that lets developers start and stop only their own project's instances, without editing the policy each time a project is added.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "ec2:* for all developers, with naming conventions",
+        "text": "Allow ec2:* for all developers, and require a naming convention for each project's instances.",
         "correct": false,
         "why": "Naming conventions aren't enforced, so any developer could stop another team's instances."
       },
       {
         "key": "B",
-        "text": "ABAC: match the resource and principal Project tags",
+        "text": "Use ABAC that allows actions only when the instance's Project tag matches the developer's tag.",
         "correct": true,
-        "why": "ABAC compares tags at request time. One policy scales to any number of projects, and new instances or teams only need correct tags."
+        "why": "ABAC compares tags at request time, so one policy covers any number of projects as long as tags are correct."
       },
       {
         "key": "C",
-        "text": "One VPC per project, with conditions on ec2:Vpc",
+        "text": "Create one VPC per project, and add an ec2:Vpc condition to each team's policy.",
         "correct": false,
-        "why": "This adds network complexity and still needs per-VPC policy maintenance. It's also not how EC2 start/stop authorization is normally scoped."
+        "why": "This adds network complexity and still needs a policy per VPC."
       },
       {
         "key": "D",
-        "text": "One policy per project, listing its instance IDs",
+        "text": "Create one policy per project that lists the project's instance IDs.",
         "correct": false,
-        "why": "This is role-based access with resource lists, which requires constant policy edits as instances and projects change."
+        "why": "Instance lists need constant edits as instances and projects change."
       }
     ],
     "explanation": {
@@ -1708,32 +1708,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A fast-growing company wants to set up a secure multi-account AWS environment quickly, with a log-archive account, an audit account, centralized identity, preventive and detective guardrails, and a self-service way to create new, compliant accounts.",
-    "prompt": "Which service provides this with the LEAST effort?",
+    "stem": "A fast-growing company wants to set up a secure multi-account AWS environment quickly. It needs a log archive account, an audit account, centralized identity, preventive and detective guardrails, and a self-service way to create new accounts that are compliant from the start.",
+    "prompt": "Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Service Catalog",
+        "text": "Publish approved account templates as products in AWS Service Catalog.",
         "correct": false,
-        "why": "Service Catalog provides approved product templates. It's used by Account Factory, but it doesn't build the landing zone."
+        "why": "Service Catalog provides approved templates, but it doesn't build the landing zone, guardrails or shared accounts."
       },
       {
         "key": "B",
-        "text": "AWS Trusted Advisor",
+        "text": "Turn on AWS Trusted Advisor for the organization, and act on its recommendations.",
         "correct": false,
         "why": "Trusted Advisor gives recommendations. It doesn't create accounts or guardrails."
       },
       {
         "key": "C",
-        "text": "AWS Control Tower",
+        "text": "Set up a landing zone with AWS Control Tower, and use Account Factory for new accounts.",
         "correct": true,
-        "why": "Control Tower automates a well-architected landing zone on top of Organizations: shared log-archive and audit accounts, IAM Identity Center, controls (guardrails), and Account Factory for provisioning."
+        "why": "Control Tower builds the landing zone with log archive and audit accounts, Identity Center, controls and Account Factory."
       },
       {
         "key": "D",
-        "text": "AWS Organizations alone, configured manually",
+        "text": "Configure AWS Organizations by hand with SCPs, Config rules and central logging.",
         "correct": false,
-        "why": "It's possible, but you'd build every account, SCP, Config rule and logging setup by hand, which is much more effort."
+        "why": "This is possible, but every account, policy and logging setup must be built by hand."
       }
     ],
     "explanation": {
@@ -1759,32 +1759,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A fitness app stores each user's workout history in a DynamoDB table with UserId as the partition key. The mobile app accesses DynamoDB directly using temporary credentials from an Amazon Cognito identity pool. Users must only be able to read and write items where UserId equals their own identity ID.",
-    "prompt": "How should access be restricted?",
+    "stem": "A fitness app stores each user's workout history in an Amazon DynamoDB table with UserId as the partition key. The mobile app calls DynamoDB directly with temporary credentials from an Amazon Cognito identity pool. Users must be able to read and write only the items whose UserId matches their own identity ID.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Create a separate DynamoDB table for each user",
+        "text": "Create a separate DynamoDB table for each user when the user signs up.",
         "correct": false,
-        "why": "This doesn't scale (tables are subject to account quotas) and is operationally unmanageable."
+        "why": "This doesn't scale, because tables are limited by account quotas and would be unmanageable."
       },
       {
         "key": "B",
-        "text": "Filter results in the app to show only the user's data",
+        "text": "Have the app filter query results so that it shows only the user's own items.",
         "correct": false,
         "why": "Client-side filtering isn't security. A modified app could read anyone's items."
       },
       {
         "key": "C",
-        "text": "Use a fine-grained condition on dynamodb:Attributes",
+        "text": "Add a dynamodb:Attributes condition to the role that limits which attributes users can read.",
         "correct": false,
-        "why": "Attribute conditions restrict which columns are visible, not which items (partition keys) a user can access."
+        "why": "Attribute conditions limit which attributes are returned, not which items a user can access."
       },
       {
         "key": "D",
-        "text": "dynamodb:LeadingKeys matched to the Cognito identity ID",
+        "text": "Add a dynamodb:LeadingKeys condition that matches the user's Cognito identity ID.",
         "correct": true,
-        "why": "The LeadingKeys condition restricts access to items whose partition key equals the caller's identity. That is fine-grained, per-user access enforced by IAM."
+        "why": "LeadingKeys limits access to items whose partition key equals the caller's identity, enforced by IAM."
       }
     ],
     "explanation": {
@@ -1811,38 +1811,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A financial firm wants two guarantees for a sensitive S3 bucket: (1) the bucket can only be accessed through the firm's S3 gateway VPC endpoint, and (2) instances in that VPC can only reach the firm's approved buckets through the endpoint, preventing data exfiltration to personal buckets.",
-    "prompt": "Which TWO controls together meet these requirements? (Select TWO.)",
+    "stem": "A financial firm has a sensitive Amazon S3 bucket and an S3 gateway VPC endpoint. It needs two guarantees: the bucket can be accessed only through that endpoint, and instances in the VPC can reach only the firm's approved buckets through the endpoint, so they can't copy data to personal buckets.",
+    "prompt": "Which combination of controls will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "A VPC endpoint policy that allows S3 actions only on the approved bucket ARNs.",
+        "text": "Attach a VPC endpoint policy that allows S3 actions only on the approved bucket ARNs.",
         "correct": true,
-        "why": "Endpoint policies limit what can be accessed through the endpoint, which blocks copying data to arbitrary buckets. That satisfies guarantee 2."
+        "why": "The endpoint policy limits what can be reached through the endpoint, which blocks copies to other buckets."
       },
       {
         "key": "B",
-        "text": "S3 Object Lock in governance mode on the sensitive bucket",
+        "text": "Turn on S3 Object Lock in governance mode for the sensitive bucket.",
         "correct": false,
-        "why": "Object Lock prevents deletes and overwrites; it doesn't control which network path or bucket is used."
+        "why": "Object Lock prevents deletes and overwrites. It doesn't control the network path or which buckets are reached."
       },
       {
         "key": "C",
-        "text": "A security group on the gateway endpoint that allows only the instances",
+        "text": "Attach a security group to the gateway endpoint that allows only the firm's instances.",
         "correct": false,
-        "why": "Gateway endpoints don't have security groups. They are route table targets."
+        "why": "Gateway endpoints don't have security groups. They're targets in route tables."
       },
       {
         "key": "D",
-        "text": "S3 Block Public Access on the sensitive bucket",
+        "text": "Turn on S3 Block Public Access for the sensitive bucket and the account.",
         "correct": false,
-        "why": "This prevents public access but doesn't restrict authenticated access to one endpoint, or stop exfiltration to other buckets."
+        "why": "This blocks public access, but it doesn't limit authenticated access to one endpoint or stop copies to other buckets."
       },
       {
         "key": "E",
-        "text": "A bucket policy on the sensitive bucket that denies access unless aws:SourceVpce equals the endpoint ID.",
+        "text": "Add a bucket policy that denies access unless aws:SourceVpce matches the endpoint ID.",
         "correct": true,
-        "why": "This makes the bucket unreachable from anywhere except that VPC endpoint, which satisfies guarantee 1."
+        "why": "This makes the bucket unreachable except through that VPC endpoint."
       }
     ],
     "explanation": {
@@ -1868,32 +1868,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company connects its data center to AWS with a 1 Gbps AWS Direct Connect hosted connection. A new compliance rule requires all data in transit between the data center and the VPC to be encrypted at the network layer.",
-    "prompt": "Which solution meets this requirement?",
+    "stem": "A company connects its data center to AWS with a 1 Gbps AWS Direct Connect hosted connection. A new compliance rule requires all data in transit between the data center and the VPC to be encrypted at the network layer, without giving up the consistent performance of Direct Connect.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Establish an AWS Site-to-Site VPN (IPsec) over the Direct Connect connection.",
+        "text": "Set up an AWS Site-to-Site VPN connection that runs over the Direct Connect connection.",
         "correct": true,
-        "why": "Running IPsec VPN over Direct Connect (using a public or transit virtual interface) adds network-layer encryption while keeping DX's consistent path."
+        "why": "An IPsec VPN over Direct Connect adds network-layer encryption while keeping the dedicated path."
       },
       {
         "key": "B",
-        "text": "Replace Direct Connect with VPC peering.",
+        "text": "Replace Direct Connect with VPC peering between the data center and the VPC.",
         "correct": false,
-        "why": "VPC peering connects VPCs to each other, not to on-premises data centers."
+        "why": "VPC peering connects VPCs to each other. It can't connect an on-premises data center."
       },
       {
         "key": "C",
-        "text": "Enable SSE-KMS on all S3 buckets.",
+        "text": "Turn on default encryption with SSE-KMS for the company's S3 buckets.",
         "correct": false,
-        "why": "This encrypts S3 data at rest, not all traffic between the data center and the VPC."
+        "why": "This encrypts S3 data at rest, not traffic between the data center and the VPC."
       },
       {
         "key": "D",
-        "text": "Direct Connect encrypts traffic by default, so no change is needed.",
+        "text": "Keep the current setup, because Direct Connect encrypts traffic by default.",
         "correct": false,
-        "why": "Direct Connect provides a private, dedicated path but doesn't encrypt traffic by default."
+        "why": "Direct Connect provides a private, dedicated path, but it doesn't encrypt traffic by default."
       }
     ],
     "explanation": {
@@ -1919,32 +1919,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A Lambda function runs in private subnets so it can connect to an Amazon RDS database. The subnets have no NAT gateway or internet access, by policy. The function now also needs to retrieve database credentials from AWS Secrets Manager, but the calls time out.",
-    "prompt": "What is the MOST secure way to fix this?",
+    "stem": "A Lambda function runs in private subnets so it can connect to an Amazon RDS database. By policy, the subnets have no NAT gateway or internet access. The function now also needs to retrieve database credentials from AWS Secrets Manager, but those calls time out.",
+    "prompt": "Which solution will fix this MOST securely?",
     "options": [
       {
         "key": "A",
-        "text": "Add a NAT gateway and route the subnets to it",
+        "text": "Add a NAT gateway, and route the private subnets' internet traffic through it.",
         "correct": false,
-        "why": "This works technically but violates the no-internet policy and adds cost."
+        "why": "This works, but it breaks the no-internet policy and adds cost."
       },
       {
         "key": "B",
-        "text": "An interface VPC endpoint for Secrets Manager",
+        "text": "Create an interface VPC endpoint for Secrets Manager in the function's subnets.",
         "correct": true,
-        "why": "An interface endpoint (PrivateLink) gives a private IP for the Secrets Manager API inside the VPC, so the function reaches it without internet access."
+        "why": "The endpoint gives Secrets Manager a private IP address in the VPC, so the function reaches it without internet access."
       },
       {
         "key": "C",
-        "text": "Store the credentials in plaintext environment variables",
+        "text": "Store the credentials in the function's environment variables instead.",
         "correct": false,
-        "why": "This weakens security and bypasses the purpose of Secrets Manager."
+        "why": "This weakens security and defeats the purpose of using Secrets Manager."
       },
       {
         "key": "D",
-        "text": "Move the Lambda function out of the VPC",
+        "text": "Remove the function from the VPC so that it can reach Secrets Manager directly.",
         "correct": false,
-        "why": "The function would lose private access to the RDS database."
+        "why": "The function would lose its private connection to the RDS database."
       }
     ],
     "explanation": {
@@ -1970,32 +1970,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An Amazon ECS cluster on EC2 runs two services on the same container instances: a billing service that must read from a DynamoDB table, and a reporting service that must only write to an S3 bucket. Today, both services use the container instance's IAM role, which has both permissions.",
-    "prompt": "How should permissions be restructured to follow least privilege?",
+    "stem": "An Amazon ECS cluster on EC2 runs two services on the same container instances. A billing service must read from a DynamoDB table, and a reporting service must only write to an S3 bucket. Today, both services use the container instance's IAM role, which has both permissions.",
+    "prompt": "Which solution follows the principle of least privilege?",
     "options": [
       {
         "key": "A",
-        "text": "Pass access keys to each container in environment variables",
+        "text": "Create access keys for each service, and pass them to the containers as environment variables.",
         "correct": false,
         "why": "Long-term keys in environment variables are a security anti-pattern."
       },
       {
         "key": "B",
-        "text": "Keep the shared instance role and use security groups",
+        "text": "Keep the shared instance role, and separate the services with security group rules.",
         "correct": false,
-        "why": "Security groups control network traffic, not IAM permissions to DynamoDB or S3."
+        "why": "Security groups control network traffic, not IAM permissions for DynamoDB or S3."
       },
       {
         "key": "C",
-        "text": "A separate IAM task role per task definition",
+        "text": "Give each task definition its own IAM task role with only the permissions it needs.",
         "correct": true,
-        "why": "ECS task roles give each task its own credentials, delivered through the ECS agent, so each container gets only its own permissions even on shared hosts."
+        "why": "Task roles give each task its own credentials, so each service gets only its own permissions on shared hosts."
       },
       {
         "key": "D",
-        "text": "Dedicated EC2 instances per service with their own roles",
+        "text": "Run each service on its own EC2 instances, and give each instance group its own role.",
         "correct": false,
-        "why": "This works but wastes capacity and adds operational overhead. Task roles solve the problem natively."
+        "why": "This works, but it wastes capacity and adds overhead when task roles solve the problem."
       }
     ],
     "explanation": {
@@ -2021,32 +2021,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "GuardDuty has raised a finding that an IAM role made unusual API calls from an unfamiliar IP address. The security analyst needs to quickly visualize related activity, such as which resources the role touched, other IPs involved and historical baselines, to determine the scope and root cause.",
+    "stem": "Amazon GuardDuty reported that an IAM role made unusual API calls from an unfamiliar IP address. A security analyst needs to quickly visualize related activity, such as which resources the role touched, which other IP addresses were involved and what normal behavior looks like, to find the scope and root cause.",
     "prompt": "Which AWS service is designed for this investigation?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Inspector",
+        "text": "Amazon Inspector.",
         "correct": false,
-        "why": "Inspector scans for vulnerabilities. It doesn't investigate API activity."
+        "why": "Inspector scans for software vulnerabilities. It doesn't investigate API activity."
       },
       {
         "key": "B",
-        "text": "AWS Artifact",
+        "text": "AWS Artifact.",
         "correct": false,
-        "why": "AWS Artifact provides AWS compliance reports and agreements. It has no view into activity inside your account."
+        "why": "Artifact provides AWS compliance reports and agreements, not activity in your account."
       },
       {
         "key": "C",
-        "text": "AWS Config",
+        "text": "AWS Config.",
         "correct": false,
-        "why": "Config shows configuration history, not behavior analytics across API activity and network flows."
+        "why": "Config shows configuration history, not behavior analysis of API activity and network traffic."
       },
       {
         "key": "D",
-        "text": "Amazon Detective",
+        "text": "Amazon Detective.",
         "correct": true,
-        "why": "Detective automatically builds a behavior graph from CloudTrail, VPC Flow Logs, GuardDuty findings and more, so analysts can pivot through related entities and timelines during investigations."
+        "why": "Detective builds a behavior graph from CloudTrail, flow logs and GuardDuty findings, so analysts can trace related activity."
       }
     ],
     "explanation": {
@@ -2072,32 +2072,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A hospital's procurement team must review AWS's SOC 2 report and sign a Business Associate Addendum (BAA) before approving AWS for workloads containing protected health information.",
-    "prompt": "Where can the team get these documents self-service?",
+    "stem": "Before approving AWS for workloads that contain protected health information, a hospital's procurement team must review AWS's SOC 2 report and accept a Business Associate Addendum (BAA).",
+    "prompt": "Where can the team get these documents on demand?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Artifact",
+        "text": "AWS Artifact.",
         "correct": true,
-        "why": "AWS Artifact provides on-demand access to AWS security and compliance reports (SOC, PCI, ISO) and lets customers review and accept agreements such as the BAA."
+        "why": "Artifact gives on-demand access to AWS compliance reports such as SOC and lets customers accept agreements such as the BAA."
       },
       {
         "key": "B",
-        "text": "AWS Security Hub",
+        "text": "AWS Security Hub.",
         "correct": false,
-        "why": "Security Hub evaluates your own resources' posture. It doesn't distribute AWS audit reports."
+        "why": "Security Hub checks the security posture of your own resources. It doesn't provide AWS audit reports."
       },
       {
         "key": "C",
-        "text": "AWS Audit Manager",
+        "text": "AWS Audit Manager.",
         "correct": false,
-        "why": "Audit Manager helps you collect evidence about your own workloads for audits. It isn't the source of AWS's reports and agreements."
+        "why": "Audit Manager collects evidence about your own workloads. It isn't the source of AWS's reports and agreements."
       },
       {
         "key": "D",
-        "text": "AWS Trusted Advisor",
+        "text": "AWS Trusted Advisor.",
         "correct": false,
-        "why": "Trusted Advisor gives best-practice checks for your account, not AWS's third-party audit reports."
+        "why": "Trusted Advisor checks your account against best practices. It doesn't provide AWS's audit reports."
       }
     ],
     "explanation": {
@@ -2123,32 +2123,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "After a ransomware incident at a competitor, a company wants to ensure its AWS Backup recovery points can't be deleted or have their retention shortened by anyone, including an attacker who compromises an administrator account, for the full retention period.",
-    "prompt": "Which feature should be enabled?",
+    "stem": "After a ransomware attack at a competitor, a company wants to make sure that its AWS Backup recovery points can't be deleted, and their retention can't be shortened, by anyone during the retention period. This includes an attacker who takes over an administrator account.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "MFA on all IAM users",
+        "text": "Require MFA for all IAM users who can manage AWS Backup.",
         "correct": false,
-        "why": "This is valuable, but a compromised administrator session with MFA could still delete backups."
+        "why": "MFA helps, but an attacker in an administrator session with MFA could still delete backups."
       },
       {
         "key": "B",
-        "text": "AWS Backup Vault Lock in compliance mode",
+        "text": "Turn on AWS Backup Vault Lock in compliance mode for the backup vault.",
         "correct": true,
-        "why": "Once the grace period ends, a compliance-mode vault lock is immutable. No one, including root, can delete recovery points early or alter the retention settings."
+        "why": "After the grace period, a compliance-mode lock can't be changed, and no one can delete recovery points early."
       },
       {
         "key": "C",
-        "text": "Cross-Region backup copies without a lock",
+        "text": "Copy the recovery points to a backup vault in a second Region.",
         "correct": false,
         "why": "Copies help with Regional disasters, but an attacker with admin access could delete them too."
       },
       {
         "key": "D",
-        "text": "S3 Versioning on the backup bucket",
+        "text": "Turn on S3 Versioning for the bucket that stores the backups.",
         "correct": false,
-        "why": "AWS Backup vaults aren't regular S3 buckets you manage, and versioning doesn't stop authorized deletion."
+        "why": "Backup vaults aren't S3 buckets that you manage, and versioning doesn't stop authorized deletes."
       }
     ],
     "explanation": {
@@ -2174,32 +2174,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An Amazon EFS file system containing 3 TB of shared engineering data was created without encryption at rest. A new policy requires all file systems to be encrypted at rest.",
-    "prompt": "How can the company comply?",
+    "stem": "An Amazon EFS file system with 3 TB of shared engineering data was created without encryption at rest. A new company policy requires every file system to be encrypted at rest.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Mount the file system using TLS from every client",
+        "text": "Mount the file system with TLS from every client.",
         "correct": false,
         "why": "TLS encrypts data in transit, not the data stored on the file system."
       },
       {
         "key": "B",
-        "text": "Enable encryption at rest on the existing file system",
+        "text": "Turn on encryption at rest for the existing file system.",
         "correct": false,
-        "why": "EFS encryption at rest can only be enabled when a file system is created."
+        "why": "EFS encryption at rest can be turned on only when a file system is created."
       },
       {
         "key": "C",
-        "text": "Create an encrypted file system and migrate with DataSync",
+        "text": "Create an encrypted file system, and copy the data with AWS DataSync.",
         "correct": true,
-        "why": "Because encryption is a creation-time setting, the solution is a new encrypted file system plus a data migration. DataSync handles the copy efficiently."
+        "why": "Because encryption is set at creation, the fix is a new encrypted file system and a migration."
       },
       {
         "key": "D",
-        "text": "Enable EBS encryption by default in the Region",
+        "text": "Turn on EBS encryption by default for the Region.",
         "correct": false,
-        "why": "EFS isn't EBS, so the setting doesn't apply."
+        "why": "EFS isn't EBS, so this setting doesn't apply."
       }
     ],
     "explanation": {
@@ -2225,32 +2225,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A web application uses an internet-facing Application Load Balancer in public subnets and EC2 instances in private subnets. The security team wants the instances to accept HTTP traffic only from the load balancer, even though the ALB's IP addresses change over time.",
+    "stem": "A web application uses an internet-facing Application Load Balancer in public subnets and EC2 instances in private subnets. The security team wants the instances to accept HTTP traffic only from the load balancer, even though the load balancer's IP addresses change over time.",
     "prompt": "How should the instances' security group be configured?",
     "options": [
       {
         "key": "A",
-        "text": "Allow inbound HTTP from 0.0.0.0/0.",
+        "text": "Allow inbound HTTP from 0.0.0.0/0, because the instances are in private subnets.",
         "correct": false,
-        "why": "This allows anything that can route to the instances, not just the ALB."
+        "why": "This allows any source that can route to the instances, not only the load balancer."
       },
       {
         "key": "B",
-        "text": "Allow inbound HTTP from the public subnets' CIDR ranges.",
+        "text": "Allow inbound HTTP from the CIDR ranges of the public subnets.",
         "correct": false,
-        "why": "This works, but it also allows any other resource in those subnets, which isn't least privilege."
+        "why": "This works, but it also allows every other resource in those subnets."
       },
       {
         "key": "C",
-        "text": "Allow inbound HTTP from the ALB's current IP addresses.",
+        "text": "Allow inbound HTTP from the load balancer's current IP addresses.",
         "correct": false,
-        "why": "ALB node IPs can change as it scales, which would break connectivity."
+        "why": "The load balancer's IP addresses change as it scales, which would break traffic."
       },
       {
         "key": "D",
-        "text": "Allow inbound HTTP from the ALB's security group ID.",
+        "text": "Allow inbound HTTP from the load balancer's security group.",
         "correct": true,
-        "why": "Referencing the ALB's security group automatically covers whatever IPs the load balancer nodes use now and in the future."
+        "why": "Referencing the security group covers whatever addresses the load balancer uses, now and later."
       }
     ],
     "explanation": {
@@ -2277,32 +2277,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An order system publishes messages to an Amazon SNS topic that delivers to an Amazon SQS queue. The team enabled server-side encryption on the queue with a customer managed KMS key. Since then, no messages arrive in the queue, although publishing to SNS succeeds.",
-    "prompt": "What is the MOST likely fix?",
+    "stem": "An order system publishes messages to an Amazon SNS topic that delivers them to an Amazon SQS queue. The team turned on server-side encryption for the queue with a customer managed KMS key. Since then, no messages arrive in the queue, although publishing to SNS still succeeds.",
+    "prompt": "Which change will MOST likely fix the problem?",
     "options": [
       {
         "key": "A",
-        "text": "Allow the SNS service principal in the KMS key policy",
+        "text": "Allow the SNS service principal to use the KMS key in the key policy.",
         "correct": true,
-        "why": "SNS has to encrypt messages with the queue's key when delivering. Customer managed keys need a key policy statement that grants the SNS service principal those actions."
+        "why": "SNS must use the queue's key to deliver messages, and a customer managed key needs a key policy statement for SNS."
       },
       {
         "key": "B",
-        "text": "Add sqs:SendMessage for SNS to the queue policy",
+        "text": "Add a queue policy statement that allows SNS to call sqs:SendMessage.",
         "correct": false,
-        "why": "The queue policy already allowed SNS before encryption was enabled; the new failure is SNS's access to the key."
+        "why": "The queue policy already allowed SNS before encryption. The new failure is SNS's access to the key."
       },
       {
         "key": "C",
-        "text": "Disable long polling on the queue",
+        "text": "Turn off long polling on the queue so that messages are delivered sooner.",
         "correct": false,
-        "why": "Polling behavior affects receivers, not SNS's ability to deliver encrypted messages."
+        "why": "Polling settings affect consumers, not whether SNS can deliver encrypted messages."
       },
       {
         "key": "D",
-        "text": "Switch the KMS key to the AWS managed key for SQS",
+        "text": "Switch the queue to the AWS managed key for SQS.",
         "correct": false,
-        "why": "SNS can't use the AWS managed key for SQS because its policy can't be changed to allow the SNS principal."
+        "why": "The AWS managed key's policy can't be changed to allow SNS, so delivery would still fail."
       }
     ],
     "explanation": {

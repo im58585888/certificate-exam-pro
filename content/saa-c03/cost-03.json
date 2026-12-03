@@ -9,32 +9,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company wants to buy a Compute Savings Plan but doesn't know what hourly commitment to choose. Its EC2, Fargate and Lambda usage has been fairly stable for the past two months.",
-    "prompt": "What is the MOST reliable way to size the commitment?",
+    "stem": "A company wants to purchase a Compute Savings Plan but doesn't know what hourly commitment to choose. Its Amazon EC2, AWS Fargate and AWS Lambda usage has been fairly stable for the past two months, and the company wants to avoid committing to more than it will use.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Commit to the average hourly spend shown on the monthly bill",
+        "text": "Divide last month's total AWS bill by the number of hours in the month, and commit to that hourly amount.",
         "correct": false,
-        "why": "The monthly bill includes non-compute services and isn't broken into eligible hourly usage, so this would likely over-commit."
+        "why": "The bill includes services that Savings Plans don't cover, so this would likely over-commit."
       },
       {
         "key": "B",
-        "text": "Savings Plans recommendations in Cost Explorer from past usage",
+        "text": "Use the Savings Plans purchase recommendations in AWS Cost Explorer, based on the account's past usage.",
         "correct": true,
-        "why": "The recommendations calculate the commitment that maximizes savings for your actual usage, and estimate savings and coverage."
+        "why": "The recommendations calculate the commitment that maximizes savings for actual past usage, and estimate the savings and coverage."
       },
       {
         "key": "C",
-        "text": "Model the expected usage in the AWS Pricing Calculator",
+        "text": "Enter the expected EC2, Fargate and Lambda usage in the AWS Pricing Calculator, and commit to its hourly estimate.",
         "correct": false,
-        "why": "The calculator models planned usage. It doesn't analyze the account's real history."
+        "why": "The Pricing Calculator models planned usage. It doesn't analyze the account's real usage history."
       },
       {
         "key": "D",
-        "text": "Commit to the highest hourly spend seen in the last year",
+        "text": "Find the highest hourly compute spend from the past two months, and commit to that amount so every hour is covered.",
         "correct": false,
-        "why": "Committing at the peak means paying for unused commitment most hours."
+        "why": "Committing at the peak pays for unused commitment in most hours."
       }
     ],
     "explanation": {
@@ -59,32 +59,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Finance suspects that some of the company's Reserved Instances aren't being used because teams changed instance types, while other workloads are running On-Demand without any reservation.",
-    "prompt": "Which reports should the team review to confirm this?",
+    "stem": "A finance team suspects that some of the company's Reserved Instances are going unused because teams changed instance types after they were purchased. It also suspects that other workloads run On-Demand with no reservation covering them. The team wants to confirm both suspicions.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "Cost Explorer daily costs grouped by instance type",
+        "text": "Use AWS Cost Explorer to view daily costs grouped by instance type for the past three months.",
         "correct": false,
-        "why": "Cost by instance type shows where money goes, but not how many reserved hours went unused or which usage is uncovered."
+        "why": "Cost by instance type shows where money goes, but not how many reserved hours went unused or which usage isn't covered."
       },
       {
         "key": "B",
-        "text": "The AWS Cost and Usage Report filtered on On-Demand usage",
+        "text": "Enable the AWS Cost and Usage Report, and build queries in Amazon Athena to compare reserved hours with usage.",
         "correct": false,
-        "why": "The CUR contains the raw data, but you would need to build the utilization and coverage analysis yourself."
+        "why": "The report has the raw data, but you'd have to build the utilization and coverage analysis yourself."
       },
       {
         "key": "C",
-        "text": "RI utilization and coverage reports in AWS Cost Explorer",
+        "text": "Review the Reserved Instance utilization and coverage reports in AWS Cost Explorer.",
         "correct": true,
-        "why": "Utilization shows how much of the purchased RI hours are used, and coverage shows how much eligible usage is covered by reservations. Together they reveal waste and gaps."
+        "why": "Utilization shows how much of the purchased RI hours are used, and coverage shows how much eligible usage reservations cover. Together they reveal waste and gaps."
       },
       {
         "key": "D",
-        "text": "Savings Plans recommendations in AWS Cost Explorer",
+        "text": "Review the Savings Plans purchase recommendations in AWS Cost Explorer for the past 30 days.",
         "correct": false,
-        "why": "Recommendations suggest new purchases; they don't show whether existing RIs are being used."
+        "why": "Recommendations suggest new purchases. They don't show whether existing Reserved Instances are being used."
       }
     ],
     "explanation": {
@@ -111,38 +111,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A stateless worker fleet runs on Spot Instances in an Auto Scaling group using a single instance type. Interruptions sometimes remove many workers at once, and it takes several minutes to replace them, which creates processing backlogs.",
-    "prompt": "Which TWO changes will reduce the impact of Spot interruptions? (Select TWO.)",
+    "stem": "A stateless worker fleet runs on Spot Instances in an Auto Scaling group that uses a single instance type in one Availability Zone. Interruptions sometimes remove many workers at once, and replacing them takes several minutes, which creates processing backlogs.",
+    "prompt": "Which combination of changes will reduce the impact of Spot interruptions? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Disable instance health checks.",
+        "text": "Turn off EC2 health checks in the Auto Scaling group so that interrupted instances aren't replaced in a rush.",
         "correct": false,
-        "why": "This hides failures rather than reducing the impact of interruptions."
+        "why": "This hides failures instead of reducing the impact of interruptions."
       },
       {
         "key": "B",
-        "text": "Enable Capacity Rebalancing on the Auto Scaling group.",
+        "text": "Turn on Capacity Rebalancing in the Auto Scaling group so that it launches replacements when an instance is at elevated risk.",
         "correct": true,
-        "why": "Capacity Rebalancing launches replacements when EC2 signals elevated interruption risk (a rebalance recommendation), often before the 2-minute notice arrives."
+        "why": "Capacity Rebalancing launches replacements when EC2 sends a rebalance recommendation, often before the 2-minute interruption notice arrives."
       },
       {
         "key": "C",
-        "text": "Set a very high Spot maximum price.",
+        "text": "Set the Spot maximum price to several times the On-Demand price so that instances aren't reclaimed for price reasons.",
         "correct": false,
-        "why": "Spot interruptions are mostly driven by capacity, not price, so a higher max price doesn't prevent them."
+        "why": "Spot interruptions are driven mostly by capacity, not price, so a higher maximum price doesn't prevent them."
       },
       {
         "key": "D",
-        "text": "Use a single, larger instance type.",
+        "text": "Change the group to one larger instance type so that fewer instances are needed and fewer can be interrupted.",
         "correct": false,
-        "why": "Concentrating on one pool increases the risk of mass interruption."
+        "why": "Relying on one capacity pool raises the risk of losing much of the fleet at once."
       },
       {
         "key": "E",
-        "text": "Diversify across many instance types and AZs, with the price-capacity-optimized allocation strategy.",
+        "text": "Use several instance types across several Availability Zones with the price-capacity-optimized allocation strategy.",
         "correct": true,
-        "why": "Drawing from many Spot capacity pools lowers the chance of simultaneous interruptions and favors pools with the most available capacity."
+        "why": "Drawing from many Spot capacity pools lowers the chance of simultaneous interruptions and favors pools with the most spare capacity."
       }
     ],
     "explanation": {
@@ -167,32 +167,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company runs a large, steady fleet of r6i instances in eu-west-1 and is certain it will stay on the r6i family in this Region for three years, though instance sizes and operating systems may vary. It wants the deepest discount among Savings Plans.",
-    "prompt": "Which option should it choose?",
+    "stem": "A company runs a large, steady fleet of memory-optimized r6i instances in eu-west-1. It's certain the workload will stay on the r6i family in this Region for the next three years, but instance sizes and operating systems may change as the application evolves.",
+    "prompt": "Which purchase option will provide the LARGEST discount while allowing these changes?",
     "options": [
       {
         "key": "A",
-        "text": "A Compute Savings Plan for three years, All Upfront",
+        "text": "Purchase a 3-year Compute Savings Plan with All Upfront payment that covers the fleet's steady hourly spend.",
         "correct": false,
-        "why": "Compute Savings Plans are more flexible but give a smaller discount, and that flexibility isn't needed here."
+        "why": "Compute Savings Plans apply across families and Regions, but that flexibility comes with a smaller discount, and it isn't needed here."
       },
       {
         "key": "B",
-        "text": "On-Demand Capacity Reservations in eu-west-1 for r6i",
+        "text": "Create On-Demand Capacity Reservations for the r6i fleet in eu-west-1, and keep them active for three years.",
         "correct": false,
-        "why": "Capacity Reservations guarantee capacity at On-Demand prices. They aren't a discount."
+        "why": "Capacity Reservations guarantee capacity at On-Demand prices. They don't provide a discount on their own."
       },
       {
         "key": "C",
-        "text": "Standard Reserved Instances for one r6i size, 1-year term",
+        "text": "Purchase 1-year Standard Reserved Instances for the current r6i size and operating system, and renew them each year.",
         "correct": false,
-        "why": "RIs are not a Savings Plan, a single size limits flexibility, and a 1-year term gives a smaller discount than a 3-year commitment."
+        "why": "A single size and OS limits flexibility, and a 1-year term gives a smaller discount than a 3-year commitment."
       },
       {
         "key": "D",
-        "text": "An EC2 Instance Savings Plan for r6i in eu-west-1",
+        "text": "Purchase a 3-year EC2 Instance Savings Plan for the r6i family in eu-west-1.",
         "correct": true,
-        "why": "EC2 Instance Savings Plans give the largest Savings Plan discount in exchange for committing to one instance family in one Region, while allowing any size, OS and tenancy within it."
+        "why": "EC2 Instance Savings Plans give the largest Savings Plans discount for committing to one family in one Region, and they apply to any size, OS and tenancy within it."
       }
     ],
     "explanation": {
@@ -218,32 +218,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company moved a reporting service to t3.xlarge instances in unlimited mode to save money. The service now runs at 70–80% CPU around the clock, and the bill shows significant charges for surplus CPU credits.",
-    "prompt": "What is the MOST cost-effective fix?",
+    "stem": "To save money, a company moved a reporting service to t3.xlarge instances in unlimited mode. The service now runs at 70–80% CPU around the clock, and the monthly bill shows significant charges for surplus CPU credits.",
+    "prompt": "Which solution will reduce cost MOST effectively without hurting the service's performance?",
     "options": [
       {
         "key": "A",
-        "text": "Move to a fixed-performance M or C instance of similar size",
+        "text": "Move the service to fixed-performance M-family or C-family instances of a similar size.",
         "correct": true,
-        "why": "Burstable instances suit low baseline with occasional bursts. For sustained utilization above the baseline, unlimited-mode surplus charges usually make them more expensive than fixed-performance instances."
+        "why": "Burstable instances suit a low baseline with occasional bursts. For sustained usage above the baseline, surplus credit charges usually make them cost more than fixed-performance instances."
       },
       {
         "key": "B",
-        "text": "Switch the T instances to standard (not unlimited) mode",
+        "text": "Switch the t3 instances from unlimited mode to standard mode so that no surplus credits are charged.",
         "correct": false,
-        "why": "Monitoring doesn't reduce credit charges."
+        "why": "Standard mode stops surplus charges by throttling the instances to their baseline once credits run out, so the service would slow down."
       },
       {
         "key": "C",
-        "text": "Add more t3 instances so each runs below its baseline",
+        "text": "Add more t3.xlarge instances behind the load balancer so that each instance runs below its CPU baseline.",
         "correct": false,
-        "why": "Spreading load could lower CPU per instance, but it adds instance costs and is a workaround rather than the right-sized fix."
+        "why": "Spreading the load lowers CPU per instance, but the extra instances add cost. It's a workaround, not right-sizing."
       },
       {
         "key": "D",
-        "text": "Move to larger t3.2xlarge instances in unlimited mode",
+        "text": "Move to larger t3.2xlarge instances in unlimited mode to get a higher CPU baseline and more credits.",
         "correct": false,
-        "why": "A larger burstable instance has a higher baseline, but sustained 70-80% CPU still exceeds it and costs more than a fixed-performance instance."
+        "why": "A larger burstable instance has a higher baseline, but it costs more, and a fixed-performance instance is still cheaper for steady high CPU."
       }
     ],
     "explanation": {
@@ -269,32 +269,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "AWS Compute Optimizer recommends downsizing many memory-heavy Java instances based on low CPU utilization. The team worries the recommendations ignore memory, which EC2 doesn't report by default, and that smaller instances might run out of RAM.",
-    "prompt": "What should the team do to get more accurate rightsizing recommendations?",
+    "stem": "A company runs about 200 memory-heavy Java applications on Amazon EC2. AWS Compute Optimizer recommends downsizing many of the instances because their CPU utilization is low. The operations team is concerned that the recommendations don't consider memory use, and that smaller instances could run out of RAM.",
+    "prompt": "What should the team do to get rightsizing recommendations that account for memory?",
     "options": [
       {
         "key": "A",
-        "text": "Enable enhanced infrastructure metrics in Compute Optimizer",
+        "text": "Activate enhanced infrastructure metrics in Compute Optimizer to extend the period of metrics it analyzes to three months.",
         "correct": false,
-        "why": "Enhanced metrics extend the lookback period to three months, but without memory data the recommendations still ignore RAM."
+        "why": "A longer lookback period gives more history, but that history still has no memory data, so the recommendations still ignore RAM."
       },
       {
         "key": "B",
-        "text": "Install the CloudWatch agent to publish memory metrics",
+        "text": "Install the Amazon CloudWatch agent on the instances to publish memory utilization, so that Compute Optimizer includes it in its analysis.",
         "correct": true,
-        "why": "Compute Optimizer can use memory metrics collected by the CloudWatch agent, which produces recommendations that respect actual memory needs."
+        "why": "EC2 doesn't report in-guest memory by default. Compute Optimizer uses the memory metrics that the CloudWatch agent publishes, so its recommendations reflect real memory needs."
       },
       {
         "key": "C",
-        "text": "Enable detailed (1-minute) EC2 monitoring on each instance",
+        "text": "Turn on detailed monitoring for each instance, so that EC2 publishes its default metrics to CloudWatch every minute instead of every 5 minutes.",
         "correct": false,
-        "why": "Detailed monitoring increases the frequency of default metrics, which still don't include memory."
+        "why": "Detailed monitoring makes the default metrics more frequent, but the default metrics still don't include memory."
       },
       {
         "key": "D",
-        "text": "Set Compute Optimizer CPU headroom to a higher percentage",
+        "text": "Set a higher CPU utilization headroom in the Compute Optimizer rightsizing preferences, so that it recommends larger instance types.",
         "correct": false,
-        "why": "Adjusting CPU headroom changes the CPU calculation only; memory is still missing from the analysis."
+        "why": "Headroom adjusts the CPU calculation only. Memory is still missing, so the recommendations can still undersize RAM."
       }
     ],
     "explanation": {
@@ -321,38 +321,38 @@
     "difficulty": "easy",
     "type": "multi",
     "selectCount": 2,
-    "stem": "An internal web app runs on 20 On-Demand instances 24/7, sized for its daytime peak. At night and on weekends, traffic falls to about 10% of peak, and average utilization is under 15%.",
-    "prompt": "Which TWO actions will MOST reduce cost while still serving the daytime peak? (Select TWO.)",
+    "stem": "An internal web application runs on 20 On-Demand Amazon EC2 instances 24 hours a day, sized for the daytime peak. At night and on weekends, traffic drops to about 10% of the peak, and average CPU utilization across the fleet is under 15%. The application is stateless.",
+    "prompt": "Which combination of actions will reduce cost the MOST while still serving the daytime peak? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Enable detailed monitoring on all instances.",
+        "text": "Turn on detailed monitoring for all instances so that the team can see utilization at 1-minute intervals.",
         "correct": false,
-        "why": "It adds cost and doesn't change capacity."
+        "why": "Detailed monitoring adds cost and doesn't change how much capacity is running."
       },
       {
         "key": "B",
-        "text": "Cover the always-on baseline (the minimum capacity) with a Savings Plan.",
+        "text": "Cover the always-on minimum capacity of the fleet with a Compute Savings Plan.",
         "correct": true,
-        "why": "The minimum capacity runs 24/7, so a commitment discounts that steady portion."
+        "why": "The minimum capacity runs 24/7, so committing to it discounts the steady part of the usage."
       },
       {
         "key": "C",
-        "text": "Buy Reserved Instances for all 20 peak instances.",
+        "text": "Purchase Reserved Instances for all 20 instances so that the full peak capacity gets a discount.",
         "correct": false,
-        "why": "Reserving peak capacity means paying for instances that would be idle most of the week."
+        "why": "Reserving peak capacity means paying for instances that would sit idle for most of the week."
       },
       {
         "key": "D",
-        "text": "Move to larger instances to reduce the count.",
+        "text": "Replace the 20 instances with 5 larger instances so that there are fewer instances to pay for.",
         "correct": false,
-        "why": "Fewer, larger instances still sit idle at night, and scaling becomes coarser."
+        "why": "Fewer, larger instances still sit idle at night, and capacity can change only in bigger steps."
       },
       {
         "key": "E",
-        "text": "Place the instances in an Auto Scaling group with target tracking, so capacity follows demand.",
+        "text": "Put the instances in an Auto Scaling group with a target tracking policy so that capacity follows demand.",
         "correct": true,
-        "why": "Scaling in during quiet periods stops paying for idle instances, while scaling out keeps the daytime peak served."
+        "why": "Scaling in during quiet periods stops paying for idle instances, and scaling out still covers the daytime peak."
       }
     ],
     "explanation": {
@@ -378,32 +378,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company runs an m5.large EC2 instance 24/7 solely to execute a data-cleanup script that runs for 3 minutes every hour.",
-    "prompt": "Which architecture would MOST reduce cost for this workload?",
+    "stem": "A company runs an m5.large Amazon EC2 instance 24 hours a day only to execute a data cleanup script. The script runs for about 3 minutes at the start of every hour and needs less than 1 GB of memory. The instance is idle the rest of the time.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Move the script to a smaller t4g.nano instance running 24/7",
+        "text": "Move the script to a t4g.nano instance that runs 24 hours a day and uses cron to start the script each hour.",
         "correct": false,
-        "why": "A smaller instance costs less but still bills around the clock for 3 minutes of work an hour."
+        "why": "A smaller instance costs less, but it still bills around the clock for 3 minutes of work an hour, and it still needs patching."
       },
       {
         "key": "B",
-        "text": "Buy a 3-year Reserved Instance for the m5.large",
+        "text": "Purchase a 3-year Reserved Instance for the m5.large instance to lower its hourly price.",
         "correct": false,
-        "why": "This discounts a mostly idle server that shouldn't exist."
+        "why": "This discounts a server that's idle 95% of the time, when the server isn't needed at all."
       },
       {
         "key": "C",
-        "text": "Run it as a Lambda function on an EventBridge schedule",
+        "text": "Run the script as an AWS Lambda function that an Amazon EventBridge schedule invokes every hour.",
         "correct": true,
-        "why": "You'd pay only for about 72 minutes of compute per day instead of 24 hours of an instance, and there's no server to patch."
+        "why": "You'd pay for about 72 minutes of compute a day instead of 24 hours of an instance, with no server to patch."
       },
       {
         "key": "D",
-        "text": "Stop and start the instance every hour with a scheduler",
+        "text": "Use a scheduler to start the instance a few minutes before each hour and stop it after the script finishes.",
         "correct": false,
-        "why": "Instances take time to boot and bill per second with a 1-minute minimum, and the schedule adds operational work compared with serverless."
+        "why": "This cuts some hours, but boot time is billed, and managing the start-stop schedule is more work than a serverless function."
       }
     ],
     "explanation": {
@@ -428,32 +428,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company stores 2 PB in S3 Intelligent-Tiering. Analysis shows that 60% of objects haven't been accessed for over a year, but occasionally a researcher needs one, and waiting several hours for it is acceptable.",
-    "prompt": "How can the company further reduce storage cost for these rarely accessed objects with the LEAST effort?",
+    "stem": "A company stores 2 PB of research data in S3 Intelligent-Tiering. Analysis shows that 60% of the objects haven't been accessed for more than a year, but researchers occasionally need an old object, and waiting several hours for it is acceptable. Access patterns differ widely from object to object.",
+    "prompt": "Which solution will reduce storage cost further with the LEAST operational effort?",
     "options": [
       {
         "key": "A",
-        "text": "Add lifecycle rules moving objects to S3 Glacier Flexible Retrieval",
+        "text": "Add an S3 Lifecycle rule that moves objects older than 1 year to S3 Glacier Flexible Retrieval.",
         "correct": false,
-        "why": "Lifecycle rules can't transition objects out of Intelligent-Tiering into Glacier classes this way without losing automatic tiering; the archive tiers do it natively."
+        "why": "Lifecycle rules act on object age, not last access, so they'd also archive old objects that are still read often."
       },
       {
         "key": "B",
-        "text": "Move the objects to S3 Standard-IA with a lifecycle rule",
+        "text": "Add an S3 Lifecycle rule that moves objects older than 1 year to S3 Standard-Infrequent Access.",
         "correct": false,
-        "why": "S3 Standard has the highest storage price, so moving cold data there raises cost for 1.2 PB that's almost never read."
+        "why": "Intelligent-Tiering already moves unread objects to lower-cost tiers, so Standard-IA would save little and add retrieval fees."
       },
       {
         "key": "C",
-        "text": "Script copies of old objects to Deep Archive, then delete them",
+        "text": "Write a script that copies objects not read for a year to S3 Glacier Deep Archive and then deletes the originals.",
         "correct": false,
-        "why": "It's possible, but it's custom work, and it loses Intelligent-Tiering's automatic handling and per-object access tracking."
+        "why": "This works, but it's custom code to build and run, and it replaces the automatic per-object access tracking that's already in place."
       },
       {
         "key": "D",
-        "text": "Turn on Intelligent-Tiering's Archive and Deep Archive tiers",
+        "text": "Turn on the optional Archive Access and Deep Archive Access tiers in the S3 Intelligent-Tiering configuration.",
         "correct": true,
-        "why": "Opt-in archive tiers automatically move objects not accessed for 90+ (or 180+) days to archive-level pricing, restoring them asynchronously when requested."
+        "why": "The opt-in archive tiers automatically move objects that haven't been accessed for 90 or 180 days to archive pricing, and restore them when requested."
       }
     ],
     "explanation": {
@@ -478,32 +478,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A media company wants to add a lifecycle rule to move objects to S3 Standard-IA, but doesn't know after how many days access drops off. Transitioning too early would cause high retrieval charges.",
-    "prompt": "Which feature helps determine the right transition age?",
+    "stem": "A media company wants to add an S3 Lifecycle rule that moves objects to S3 Standard-Infrequent Access. It doesn't know at what age objects stop being read regularly, and moving them too early would cause high retrieval charges.",
+    "prompt": "Which solution will help the company choose the transition age with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Storage Class Analysis on the bucket or prefix",
+        "text": "Turn on S3 Storage Class Analysis for the bucket or prefix, and review its recommendations after it observes access.",
         "correct": true,
-        "why": "Storage Class Analysis observes access patterns over time and recommends when data becomes infrequently accessed, so you can pick the transition age."
+        "why": "Storage Class Analysis watches access patterns over time and shows when data becomes infrequently accessed, which gives the transition age directly."
       },
       {
         "key": "B",
-        "text": "S3 Inventory reports with last-modified dates",
+        "text": "Turn on S3 Inventory reports, and use the objects' last-modified dates to estimate when they stop being used.",
         "correct": false,
-        "why": "Inventory lists objects and their age, but age isn't access; it doesn't show when reads drop off."
+        "why": "Inventory shows how old objects are, but age isn't access. It doesn't show when reads drop off."
       },
       {
         "key": "C",
-        "text": "S3 server access logs analyzed in Athena",
+        "text": "Turn on S3 server access logging, and analyze the logs with Amazon Athena queries to find read patterns by object age.",
         "correct": false,
-        "why": "Possible, but it means building and running your own analysis, while Storage Class Analysis gives the recommendation directly."
+        "why": "This can work, but it means building and running your own analysis, when Storage Class Analysis does it for you."
       },
       {
         "key": "D",
-        "text": "AWS CloudTrail management events for the bucket",
+        "text": "Review AWS CloudTrail management events for the bucket to see how often objects are read at each age.",
         "correct": false,
-        "why": "Management events don't include object reads. Data events could, but that means building your own analysis."
+        "why": "Management events don't include object reads. Data events would, but you'd still have to build the analysis."
       }
     ],
     "explanation": {
@@ -528,32 +528,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An insurance company must restore 300 TB of archived claims data from S3 Glacier Flexible Retrieval for an internal review that starts in 5 days. Speed doesn't matter as long as the data is ready in time, and cost must be minimized.",
-    "prompt": "Which retrieval option should be used?",
+    "stem": "An insurance company must restore 300 TB of archived claims data from S3 Glacier Flexible Retrieval for an internal review that starts in 5 days. Speed doesn't matter as long as the data is ready on time.",
+    "prompt": "Which retrieval option will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Expedited retrieval",
+        "text": "Use Expedited retrievals so that each object is available within a few minutes of the request.",
         "correct": false,
-        "why": "Expedited returns data in minutes but is the most expensive option. It's meant for small, urgent requests."
+        "why": "Expedited retrieval is the most expensive option and is meant for small, urgent requests, not 300 TB."
       },
       {
         "key": "B",
-        "text": "Bulk retrieval",
+        "text": "Use Bulk retrievals, and start the restore requests right away.",
         "correct": true,
-        "why": "Bulk retrieval is the lowest-cost option for Glacier Flexible Retrieval (free of per-GB retrieval charges) and typically completes within 5–12 hours, well within the 5-day window."
+        "why": "Bulk is the lowest-cost retrieval option for Glacier Flexible Retrieval, and it typically completes within 5–12 hours, well within the 5 days."
       },
       {
         "key": "C",
-        "text": "Standard retrieval",
+        "text": "Use Standard retrievals so that the data is ready within about 3–5 hours of the requests.",
         "correct": false,
-        "why": "Standard (3–5 hours) costs more than bulk and the speed isn't needed."
+        "why": "Standard costs more than Bulk, and the extra speed isn't needed."
       },
       {
         "key": "D",
-        "text": "Copy the data to Glacier Instant Retrieval first",
+        "text": "Change the objects' storage class to S3 Glacier Instant Retrieval, and then read them directly.",
         "correct": false,
-        "why": "You'd still need to restore the objects, and you'd add Instant Retrieval storage costs."
+        "why": "Archived objects must be restored before their class can change, and Instant Retrieval adds its own storage and retrieval costs."
       }
     ],
     "explanation": {
@@ -578,32 +578,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A team plans to move temporary build artifacts to S3 Glacier Deep Archive immediately after creation to save money. The artifacts are always deleted after 30 days.",
-    "prompt": "Why is this plan likely to INCREASE cost?",
+    "stem": "To save money, a team plans to move temporary build artifacts to S3 Glacier Deep Archive as soon as they're created. The artifacts are always deleted 30 days later, and the team will never need to restore them.",
+    "prompt": "Why is this plan likely to INCREASE cost instead of reducing it?",
     "options": [
       {
         "key": "A",
-        "text": "Deep Archive storage costs more than S3 Standard per GB",
+        "text": "S3 Glacier Deep Archive has a higher storage price per GB than S3 Standard for objects kept less than 90 days.",
         "correct": false,
-        "why": "Deep Archive has the lowest storage price. The issue is the minimum duration charge."
+        "why": "Deep Archive has the lowest storage price of any class. The issue is its minimum storage duration."
       },
       {
         "key": "B",
-        "text": "Deep Archive needs a separate vault with its own fees",
+        "text": "S3 Glacier Deep Archive requires a separate vault with its own monthly fee for each bucket that uses it.",
         "correct": false,
-        "why": "Deep Archive is an S3 storage class in the same bucket; there's no separate vault charge."
+        "why": "Deep Archive is an S3 storage class in the same bucket. There's no separate vault fee."
       },
       {
         "key": "C",
-        "text": "Deep Archive bills a 180-day minimum, plus transition fees",
+        "text": "S3 Glacier Deep Archive bills a 180-day minimum storage duration, and each transition request adds a fee.",
         "correct": true,
-        "why": "Early deletion from archive classes incurs a prorated charge up to the minimum duration, which erases the savings for short-lived data."
+        "why": "Deleting objects early incurs a prorated charge for the rest of the 180 days, which wipes out the savings for 30-day data."
       },
       {
         "key": "D",
-        "text": "Objects in Deep Archive can't be deleted until restored",
+        "text": "Objects in S3 Glacier Deep Archive must be restored before they can be deleted, which adds retrieval fees.",
         "correct": false,
-        "why": "You can delete archived objects without restoring them; you're charged for the minimum duration."
+        "why": "Archived objects can be deleted without a restore. You're charged for the minimum duration instead."
       }
     ],
     "explanation": {
@@ -629,32 +629,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A bucket holds 800 million JSON objects averaging 12 KB each, rarely read after 60 days. An engineer proposes a lifecycle rule to move them to S3 Standard-IA after 60 days to save money.",
+    "stem": "An S3 bucket holds 800 million JSON objects that average 12 KB each. The objects are rarely read after 60 days but must be kept for several years. An engineer proposes an S3 Lifecycle rule that moves objects to S3 Standard-Infrequent Access after 60 days to save money.",
     "prompt": "What is the MOST important cost concern with this proposal?",
     "options": [
       {
         "key": "A",
-        "text": "Standard-IA charges a retrieval fee on every lifecycle transition",
+        "text": "S3 Standard-IA charges a retrieval fee for each object when the lifecycle rule moves it into the class.",
         "correct": false,
-        "why": "Transitions are billed as requests, but there is no retrieval fee for moving objects into IA."
+        "why": "Transitions are billed as requests, but there's no retrieval fee for moving objects into Standard-IA."
       },
       {
         "key": "B",
-        "text": "Standard-IA has a 90-day minimum storage duration",
+        "text": "S3 Standard-IA has a 90-day minimum storage duration, so objects deleted before then are charged extra.",
         "correct": false,
-        "why": "Standard-IA's minimum is 30 days, and these objects stay for years, so the minimum doesn't hurt here."
+        "why": "Standard-IA's minimum is 30 days, and these objects stay for years, so the minimum doesn't matter here."
       },
       {
         "key": "C",
-        "text": "Standard-IA stores data in only one Availability Zone",
+        "text": "S3 Standard-IA stores data in only one Availability Zone, so the objects would need a second copy for resilience.",
         "correct": false,
-        "why": "That's One Zone-IA. Standard-IA is multi-AZ."
+        "why": "That describes S3 One Zone-IA. Standard-IA stores data across multiple Availability Zones."
       },
       {
         "key": "D",
-        "text": "128 KB minimum billable size, plus a fee for every transition",
+        "text": "S3 Standard-IA bills each object as at least 128 KB, and every transition is a billed request.",
         "correct": true,
-        "why": "A 12 KB object is billed as 128 KB in Standard-IA, about 10 times its size, and 800 million transition requests add a significant one-time cost. Aggregating objects first, or leaving them in Standard, is often cheaper."
+        "why": "A 12 KB object is billed as 128 KB, about 10 times its size, and 800 million transitions add a large one-time cost. Combining objects first, or leaving them in Standard, is often cheaper."
       }
     ],
     "explanation": {
@@ -679,32 +679,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company has 2 PB of EBS gp2 volumes across hundreds of instances. Most volumes don't need more than 3,000 IOPS or 125 MiB/s. The company wants a quick storage-cost reduction without downtime.",
-    "prompt": "What should the solutions architect recommend?",
+    "stem": "A company has 2 PB of Amazon EBS gp2 volumes attached to hundreds of EC2 instances. Monitoring shows that most volumes never need more than 3,000 IOPS or 125 MiB/s. The company wants to reduce storage cost quickly without any downtime.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Modify the volumes from gp2 to gp3 with Elastic Volumes",
+        "text": "Use Elastic Volumes to change the volumes from gp2 to gp3 while they stay attached and in use.",
         "correct": true,
-        "why": "gp3 costs less per GB than gp2 and includes a 3,000 IOPS and 125 MiB/s baseline at any size. Elastic Volumes changes the type online, with no detach or downtime."
+        "why": "gp3 costs less per GB than gp2 and includes 3,000 IOPS and 125 MiB/s at any size. Elastic Volumes changes the type online, with no downtime."
       },
       {
         "key": "B",
-        "text": "Move the data to instance store volumes on new instances",
+        "text": "Move the data to instance store volumes on new instance types, and delete the EBS volumes.",
         "correct": false,
-        "why": "Instance store is ephemeral, so data would be lost on stop or termination."
+        "why": "Instance store is temporary, so data is lost when an instance stops or fails, and moving it means downtime."
       },
       {
         "key": "C",
-        "text": "Convert all volumes to st1 Throughput Optimized HDD",
+        "text": "Use Elastic Volumes to change all the volumes to Throughput Optimized HDD (st1) volumes.",
         "correct": false,
-        "why": "st1 can't be a boot volume and performs poorly for random I/O, so many workloads would break."
+        "why": "st1 can't be used as a boot volume and performs poorly for random I/O, so many workloads would break."
       },
       {
         "key": "D",
-        "text": "Snapshot the volumes and restore them as smaller gp2 volumes",
+        "text": "Create snapshots of the volumes, and restore them as smaller gp2 volumes during a maintenance window.",
         "correct": false,
-        "why": "gp2 performance scales with size, so shrinking volumes would cut IOPS, and restores need downtime."
+        "why": "gp2 performance scales with size, so smaller volumes would get fewer IOPS, and swapping volumes means downtime."
       }
     ],
     "explanation": {
@@ -730,32 +730,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An engineering team's 50 TB EFS file system is growing. Metrics show that 80% of files haven't been read in more than 90 days, but they must remain available through the same file paths, and occasional access with slightly higher latency is acceptable.",
-    "prompt": "Which change reduces cost the MOST with the least effort?",
+    "stem": "An engineering team's 50 TB Amazon EFS file system keeps growing. Metrics show that 80% of the files haven't been read in more than 90 days. The files must stay available at the same file paths, and slightly higher latency for occasional reads of old files is acceptable.",
+    "prompt": "Which solution will reduce storage cost the MOST with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Switch the file system to Provisioned throughput mode",
+        "text": "Change the file system's throughput mode from Elastic to Provisioned, sized to the average throughput.",
         "correct": false,
-        "why": "The throughput mode doesn't reduce storage cost, and Provisioned may add cost."
+        "why": "The throughput mode doesn't affect storage cost, and Provisioned throughput can add cost."
       },
       {
         "key": "B",
-        "text": "EFS lifecycle policies to Infrequent Access and Archive",
+        "text": "Turn on EFS lifecycle management to move files to the Infrequent Access and Archive storage classes.",
         "correct": true,
-        "why": "EFS lifecycle policies move cold files to lower-cost storage classes automatically while keeping them in the same namespace and paths."
+        "why": "Lifecycle management moves cold files to lower-cost storage classes automatically, and they stay at the same paths."
       },
       {
         "key": "C",
-        "text": "Move cold files to S3 with DataSync and delete them from EFS",
+        "text": "Use AWS DataSync to move files older than 90 days to Amazon S3, and delete them from the file system.",
         "correct": false,
-        "why": "This breaks the requirement to keep files available at the same paths."
+        "why": "Moving files to S3 removes them from the file paths that users and applications rely on."
       },
       {
         "key": "D",
-        "text": "Switch to EFS One Zone storage for the whole file system",
+        "text": "Migrate the data to a new EFS file system that uses One Zone storage, and update all mount targets.",
         "correct": false,
-        "why": "One Zone is cheaper, but migration takes effort, and it reduces resilience; lifecycle tiering saves more on cold files."
+        "why": "One Zone costs less, but migrating takes effort, reduces resilience, and saves less than tiering the cold 80%."
       }
     ],
     "explanation": {
@@ -781,32 +781,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's 40 TB of Windows home directories and department shares on Amazon FSx for Windows File Server contain many duplicate files. Access is mostly general-purpose file sharing without latency-sensitive workloads. The company wants to lower storage cost.",
-    "prompt": "Which combination is MOST cost-effective?",
+    "stem": "A company stores 40 TB of Windows home directories and department shares on Amazon FSx for Windows File Server. The shares contain many duplicate files, and access is general-purpose file sharing with no latency-sensitive workloads.",
+    "prompt": "Which solution will reduce storage cost the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Use SSD storage and enable data deduplication",
+        "text": "Use SSD storage for the file system, and turn on data deduplication.",
         "correct": false,
-        "why": "Deduplication helps, but SSD costs far more per GB than HDD, which is fine for general file sharing."
+        "why": "Deduplication helps, but SSD costs much more per GB than HDD, and HDD is fine for general file sharing."
       },
       {
         "key": "B",
-        "text": "Move the shares to Amazon FSx for NetApp ONTAP",
+        "text": "Migrate the shares to Amazon FSx for NetApp ONTAP, and turn on its storage efficiency features.",
         "correct": false,
-        "why": "Migrating to another file system is significant work; HDD and deduplication on the existing system save more with less effort."
+        "why": "Migrating to another file system takes significant effort, when HDD and deduplication save as much on the existing one."
       },
       {
         "key": "C",
-        "text": "Use HDD storage and enable data deduplication",
+        "text": "Use HDD storage for the file system, and turn on data deduplication.",
         "correct": true,
-        "why": "HDD storage costs much less per GB than SSD and suits general file shares, and Windows data deduplication commonly saves a large share of space on user file data."
+        "why": "HDD costs much less per GB than SSD and suits general file shares, and deduplication often saves a large share of space on user files."
       },
       {
         "key": "D",
-        "text": "Use HDD storage and provision maximum throughput",
+        "text": "Use HDD storage for the file system, and set throughput capacity to the maximum available.",
         "correct": false,
-        "why": "HDD lowers storage cost, but maximum throughput adds cost the workload doesn't need, and duplicates remain."
+        "why": "HDD lowers the storage price, but maximum throughput adds cost the workload doesn't need, and the duplicates remain."
       }
     ],
     "explanation": {
@@ -832,32 +832,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's development VPCs follow the production pattern of one NAT gateway per AZ across three AZs. Development workloads generate little traffic, and developers can tolerate an occasional outage. NAT gateway hourly charges across 40 dev VPCs are significant.",
-    "prompt": "Which change reduces cost while accepting the trade-off?",
+    "stem": "A company's 40 development VPCs copy the production design of one NAT gateway in each of three Availability Zones. The development workloads send little outbound traffic, and developers can accept an occasional loss of internet access. The NAT gateways' hourly charges are significant.",
+    "prompt": "Which solution will reduce cost while accepting this trade-off?",
     "options": [
       {
         "key": "A",
-        "text": "Keep three NAT gateways and cover them with Savings Plans",
+        "text": "Keep three NAT gateways in each VPC, and cover their hourly charges with a Compute Savings Plan.",
         "correct": false,
         "why": "Savings Plans don't apply to NAT gateway charges."
       },
       {
         "key": "B",
-        "text": "Replace NAT gateways with NAT instances in each AZ",
+        "text": "Replace each NAT gateway with a NAT instance on a small EC2 instance in each Availability Zone.",
         "correct": false,
-        "why": "NAT instances add management work (patching, failover scripts) across 40 VPCs and still run three per VPC."
+        "why": "NAT instances need patching and failover scripts across 120 instances, and three still run in every VPC."
       },
       {
         "key": "C",
-        "text": "Add VPC endpoints for all services, keeping three NAT gateways",
+        "text": "Keep three NAT gateways in each VPC, and add interface VPC endpoints for every AWS service that the workloads use.",
         "correct": false,
-        "why": "Endpoints can reduce NAT data charges, but interface endpoints have their own hourly fees, and the NAT hourly charges remain."
+        "why": "Endpoints can lower NAT data charges, but they have their own hourly fees, and the NAT hourly charges stay the same."
       },
       {
         "key": "D",
-        "text": "Use one NAT gateway per dev VPC, or shared egress via TGW",
+        "text": "Use a single NAT gateway in each development VPC, and route all private subnets through it.",
         "correct": true,
-        "why": "NAT gateways bill per hour each. Consolidating to one per dev VPC, or one shared egress point, cuts hourly charges substantially, and the reduced resilience is acceptable for development."
+        "why": "Each NAT gateway bills per hour, so going from three to one per VPC cuts those charges by about two-thirds. Lower resilience is acceptable for development."
       }
     ],
     "explanation": {
@@ -882,32 +882,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "Two VPCs in the same Region exchange about 400 TB per month of replication traffic through an AWS Transit Gateway. No other VPCs need to communicate with them, and the CIDRs don't overlap.",
-    "prompt": "Which change would MOST reduce the cost of this traffic?",
+    "stem": "Two VPCs in the same Region exchange about 400 TB of replication traffic each month through an AWS Transit Gateway. No other VPCs need to communicate with these two, and their CIDR ranges don't overlap.",
+    "prompt": "Which solution will reduce the cost of this traffic the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Create a VPC peering connection between the two VPCs",
+        "text": "Create a VPC peering connection between the two VPCs, and route the replication traffic over it.",
         "correct": true,
-        "why": "Transit Gateway charges per GB processed in addition to attachment hours. VPC peering has no per-GB processing charge, and only standard inter-AZ data transfer applies, so high-volume pairs save substantially."
+        "why": "Transit Gateway charges per GB processed. Peering has no processing charge, and only standard cross-AZ transfer applies, so high-volume traffic costs much less."
       },
       {
         "key": "B",
-        "text": "Route the traffic through a NAT gateway in each VPC",
+        "text": "Route the replication traffic through a NAT gateway in each VPC instead of the transit gateway.",
         "correct": false,
         "why": "NAT gateways add their own per-GB processing charges and aren't meant for VPC-to-VPC traffic."
       },
       {
         "key": "C",
-        "text": "Move the VPCs onto a dedicated second Transit Gateway",
+        "text": "Attach the two VPCs to a second, dedicated transit gateway that carries only the replication traffic.",
         "correct": false,
-        "why": "A second Transit Gateway still charges per GB processed and adds attachment hours."
+        "why": "A second transit gateway still charges per GB processed and adds attachment hours."
       },
       {
         "key": "D",
-        "text": "Use AWS Site-to-Site VPN between the VPCs",
+        "text": "Connect the two VPCs with AWS Site-to-Site VPN connections between virtual private gateways.",
         "correct": false,
-        "why": "VPN adds hourly charges and throughput limits without reducing cost."
+        "why": "VPN adds hourly charges and per-tunnel throughput limits without lowering transfer cost."
       }
     ],
     "explanation": {
@@ -933,32 +933,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company transfers about 500 TB per month from AWS to its on-premises data center over the internet through Site-to-Site VPN, and pays standard internet data transfer out rates. The traffic is steady and predictable.",
-    "prompt": "Which option is MOST likely to reduce this cost?",
+    "stem": "A company sends about 500 TB a month from AWS to its on-premises data center over AWS Site-to-Site VPN on the internet, and pays standard internet data transfer out rates. The traffic is steady and predictable.",
+    "prompt": "Which solution will MOST likely reduce this cost?",
     "options": [
       {
         "key": "A",
-        "text": "Deliver the data to the data center through Amazon CloudFront",
+        "text": "Deliver the data to the data center through an Amazon CloudFront distribution in front of the sources.",
         "correct": false,
-        "why": "CloudFront is for distributing content to many users, not bulk replication to one site."
+        "why": "CloudFront is built to serve content to many users, not to replicate bulk data to one site."
       },
       {
         "key": "B",
-        "text": "Send the traffic over AWS Direct Connect for lower egress rates",
+        "text": "Set up an AWS Direct Connect connection, and send the traffic over it instead of the VPN.",
         "correct": true,
-        "why": "Data transferred out over Direct Connect is billed at lower per-GB rates than internet egress. At hundreds of TB per month, the savings typically exceed the port-hour costs."
+        "why": "Data transfer out over Direct Connect is billed at lower per-GB rates than internet transfer. At 500 TB a month, the savings usually exceed the port charges."
       },
       {
         "key": "C",
-        "text": "Use S3 Transfer Acceleration for the downloads",
+        "text": "Turn on S3 Transfer Acceleration, and have the data center download the data from the accelerate endpoint.",
         "correct": false,
-        "why": "Acceleration adds a per-GB fee on top of egress."
+        "why": "Transfer Acceleration adds a per-GB fee on top of data transfer out."
       },
       {
         "key": "D",
-        "text": "Add more VPN tunnels with ECMP to spread the load",
+        "text": "Add more VPN tunnels with equal-cost multipath routing to spread the traffic across connections.",
         "correct": false,
-        "why": "Traffic over VPN is still billed at internet data transfer out rates, and tunnels add hourly charges."
+        "why": "VPN traffic is still billed at internet data transfer rates, and each connection adds hourly charges."
       }
     ],
     "explanation": {
@@ -983,32 +983,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A regional news website's audience is almost entirely in North America and Europe. Its CloudFront distribution uses all edge locations worldwide, including the most expensive Regions, and the company wants to reduce delivery costs.",
-    "prompt": "What should the solutions architect change?",
+    "stem": "A regional news website's readers are almost all in North America and Europe. Its Amazon CloudFront distribution uses all edge locations worldwide, including those in the most expensive Regions. The company wants to reduce delivery costs without slowing the site for its core readers.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Increase cache TTLs and enable Origin Shield",
+        "text": "Increase the cache TTLs, and turn on Origin Shield to reduce requests to the origin.",
         "correct": false,
-        "why": "Longer TTLs and Origin Shield reduce origin load, but edge delivery is still charged at each Region's rates, including the expensive ones."
+        "why": "These reduce origin load, but edge delivery is still billed at each location's rates, including the expensive ones."
       },
       {
         "key": "B",
-        "text": "Add geo-restriction to block all other countries",
+        "text": "Add a geographic restriction that blocks requests from all countries outside North America and Europe.",
         "correct": false,
-        "why": "Blocking readers is a business decision, not a cost optimization, and legitimate visitors would lose access."
+        "why": "Blocking readers is a business decision, not a cost fix, and legitimate visitors would lose access."
       },
       {
         "key": "C",
-        "text": "Use Price Class 100 (North America and Europe)",
+        "text": "Change the distribution to Price Class 100, which uses edge locations in North America and Europe.",
         "correct": true,
-        "why": "Price classes limit which edge locations serve content, excluding the most expensive Regions, while keeping performance for the core audience."
+        "why": "Price classes leave out the most expensive edge locations while keeping performance for the core audience."
       },
       {
         "key": "D",
-        "text": "Move the origin to an S3 bucket in a cheaper Region",
+        "text": "Move the origin S3 bucket to the AWS Region with the lowest storage price.",
         "correct": false,
-        "why": "Origin location doesn't change CloudFront edge pricing."
+        "why": "The origin's location doesn't change CloudFront's edge delivery prices."
       }
     ],
     "explanation": {
@@ -1033,32 +1033,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A Lambda function starts a third-party video render job, then loops and sleeps, polling the job status every 30 seconds for up to 12 minutes before saving the result. The function is billed for the entire wait time, and it runs thousands of times per day.",
-    "prompt": "Which redesign MOST reduces cost?",
+    "stem": "An AWS Lambda function starts a third-party video rendering job, then sleeps in a loop and checks the job's status every 30 seconds for up to 12 minutes before it saves the result. The function is billed for the whole wait and runs thousands of times a day.",
+    "prompt": "Which redesign will reduce cost the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Increase memory and poll every 5 seconds to finish sooner",
+        "text": "Increase the function's memory, and check the job's status every 5 seconds so that the function finishes sooner.",
         "correct": false,
-        "why": "More memory raises the per-millisecond price, and the function still waits for the job."
+        "why": "More memory raises the price per millisecond, and the function still waits as long as the job takes."
       },
       {
         "key": "B",
-        "text": "Move the polling loop to an EC2 instance running 24/7",
+        "text": "Move the polling loop to an EC2 instance that runs all day and checks every job's status.",
         "correct": false,
-        "why": "This replaces idle Lambda time with an always-on server."
+        "why": "This swaps idle Lambda time for an always-on server that must be patched and scaled."
       },
       {
         "key": "C",
-        "text": "Use Lambda SnapStart to reduce billed initialization time",
+        "text": "Turn on Lambda SnapStart for the function to reduce the time billed for initialization.",
         "correct": false,
-        "why": "SnapStart speeds up cold starts; it doesn't remove the minutes of billed waiting."
+        "why": "SnapStart shortens cold starts. It doesn't remove the minutes of billed waiting."
       },
       {
         "key": "D",
-        "text": "Use Step Functions: start, Wait or callback, then save result",
+        "text": "Use an AWS Step Functions workflow that starts the job, waits with a Wait state or callback, and then saves the result.",
         "correct": true,
-        "why": "Step Functions waits don't consume Lambda compute. You pay only for state transitions, or for short task executions, instead of 12 minutes of idle Lambda duration per job."
+        "why": "Waiting in Step Functions doesn't use Lambda compute. You pay for state transitions and short task runs instead of 12 idle minutes per job."
       }
     ],
     "explanation": {
@@ -1083,32 +1083,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A DynamoDB table holds 200 million order items with partition key CustomerId and sort key OrderDate. A reporting job that runs every 5 minutes uses Scan with a filter expression to find one customer's orders from the last week, and read costs are very high.",
-    "prompt": "Which change will MOST reduce read cost?",
+    "stem": "An Amazon DynamoDB table holds 200 million order items with the partition key CustomerId and the sort key OrderDate. Every 5 minutes, a reporting job uses a Scan with a filter expression to find one customer's orders from the last week. Read costs are very high.",
+    "prompt": "Which change will reduce read cost the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Query with CustomerId = :c AND OrderDate >= :lastWeek",
+        "text": "Replace the Scan with a Query that uses CustomerId as the key condition and an OrderDate range for the last week.",
         "correct": true,
-        "why": "Query reads only items in the matching partition and sort-key range, while Scan reads, and charges for, the entire table before filtering."
+        "why": "A Query reads only the items in one partition and sort key range, while a Scan reads, and charges for, the whole table before filtering."
       },
       {
         "key": "B",
-        "text": "Switch the table to on-demand mode and keep the Scan",
+        "text": "Switch the table from provisioned capacity to on-demand capacity, and keep the Scan as it is.",
         "correct": false,
         "why": "Scanning 200 million items every 5 minutes is expensive in either capacity mode."
       },
       {
         "key": "C",
-        "text": "Use a parallel Scan with a more selective filter expression",
+        "text": "Use a parallel Scan with more segments and a more selective filter expression.",
         "correct": false,
-        "why": "Parallel scans finish faster but still read, and charge for, every item; filters apply after reading."
+        "why": "A parallel Scan finishes sooner, but it still reads every item, and filters apply only after the read is charged."
       },
       {
         "key": "D",
-        "text": "Add a GSI on OrderDate and Scan the index instead",
+        "text": "Add a global secondary index on OrderDate, and run the Scan against the index instead of the table.",
         "correct": false,
-        "why": "Scanning an index still reads every item in it, and the GSI adds write and storage cost."
+        "why": "Scanning an index still reads every item in it, and the index adds its own write and storage costs."
       }
     ],
     "explanation": {
@@ -1133,32 +1133,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Dozens of analysts share Amazon Athena. Last month, a few poorly written queries each scanned hundreds of terabytes, causing a large, unexpected bill. Management wants to cap how much data any single query can scan, and track costs per team.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "Dozens of analysts from several teams share Amazon Athena. Last month, a few poorly written queries each scanned hundreds of terabytes and caused a large, unexpected bill. Management wants to cap how much data any single query can scan and to track Athena costs by team.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Athena provisioned capacity reservations per team",
+        "text": "Purchase Athena provisioned capacity reservations for each team, sized to that team's average query load.",
         "correct": false,
-        "why": "Capacity reservations fix the price of compute, but they don't stop one query scanning hundreds of terabytes or track per-team cost by themselves."
+        "why": "Capacity reservations fix the price of compute, but they don't stop a single query from scanning hundreds of terabytes."
       },
       {
         "key": "B",
-        "text": "Workgroups per team with per-query scan limits and cost tags",
+        "text": "Create an Athena workgroup for each team with a per-query data scan limit, and tag each workgroup with the team name.",
         "correct": true,
-        "why": "Workgroups can cancel queries that exceed a per-query scanned-data limit, trigger alerts on workgroup totals, and separate costs by team through tags."
+        "why": "Workgroups can cancel queries that exceed a scan limit and alert on totals, and tags let costs be separated by team."
       },
       {
         "key": "C",
-        "text": "Partition the data by date and convert it to Parquet",
+        "text": "Partition the data by date, and convert it to Apache Parquet so that typical queries scan less data.",
         "correct": false,
-        "why": "This reduces how much well-written queries scan, but it doesn't cap a bad query or track costs per team."
+        "why": "This reduces what well-written queries scan, but it doesn't stop a bad query or track costs by team."
       },
       {
         "key": "D",
-        "text": "AWS Budgets alerts on Athena spend for the account",
+        "text": "Create an AWS Budgets alert on Athena spending for the account, and notify the analysts when it's exceeded.",
         "correct": false,
-        "why": "Budgets alert after costs accrue; they can't cancel an oversized query or split costs by team."
+        "why": "Budgets alert after the costs have accrued. They can't stop an oversized query or split costs by team."
       }
     ],
     "explanation": {
@@ -1183,30 +1183,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A marketing team runs Redshift queries for about 2 hours each business day. The rest of the time the provisioned cluster sits idle but still incurs charges.",
-    "prompt": "Which option would MOST reduce cost while keeping Redshift SQL compatibility?",
+    "stem": "A marketing team runs Amazon Redshift queries for about 2 hours each business day. The rest of the time, the provisioned cluster sits idle but still accrues charges. The team uses standard Redshift SQL and wants to keep it.",
+    "prompt": "Which solution will reduce cost the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Buy reserved nodes for the provisioned cluster",
+        "text": "Purchase reserved nodes for the provisioned cluster to lower its hourly price.",
         "correct": false,
-        "why": "Reserved nodes discount always-on usage but still charge for idle hours."
+        "why": "Reserved nodes discount always-on usage, but you still pay for the idle hours."
       },
       {
         "key": "B",
-        "text": "Pause the cluster with a schedule, and buy reserved nodes",
+        "text": "Pause the cluster on a schedule outside working hours, and purchase reserved nodes for it.",
         "correct": false,
-        "why": "Pausing helps, but reserved nodes are billed whether the cluster runs or not, which cancels the savings."
+        "why": "Pausing saves compute hours, but reserved nodes are billed whether the cluster runs or not, which cancels the savings."
       },
       {
         "key": "C",
-        "text": "Migrate to Redshift Serverless, billed only while queries run",
+        "text": "Migrate the workload to Amazon Redshift Serverless, which charges for compute only while queries run.",
         "correct": true,
-        "why": "Redshift Serverless automatically provisions and scales compute (RPUs) for queries and charges per second of use, so idle periods cost only storage."
+        "why": "Redshift Serverless scales compute automatically and bills per second of use, so idle periods cost only storage."
       },
       {
         "key": "D",
-        "text": "Query the data in S3 with Redshift Spectrum from the cluster",
+        "text": "Query the data in Amazon S3 with Redshift Spectrum from the existing cluster.",
         "correct": false,
         "why": "Spectrum adds per-TB scan charges, and the provisioned cluster still runs idle."
       }
@@ -1233,32 +1233,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A telemetry pipeline has used Kinesis Data Streams in on-demand mode for a year. Throughput is now very steady at about 20 MB/s all day, with no spikes, and the team wants to reduce streaming costs.",
-    "prompt": "What should the team do?",
+    "stem": "A telemetry pipeline has used Amazon Kinesis Data Streams in on-demand capacity mode for a year. Throughput is now very steady at about 20 MB/s all day, with no spikes. Several consumer applications read the stream, and some of them replay data after failures.",
+    "prompt": "Which solution will reduce streaming cost while keeping the same capabilities?",
     "options": [
       {
         "key": "A",
-        "text": "Reduce the stream's retention period from 7 days to 24 hours",
+        "text": "Reduce the stream's data retention period from 7 days to 24 hours.",
         "correct": false,
-        "why": "Extended retention costs extra, but the stream's main cost is on-demand throughput, which this doesn't change."
+        "why": "Extended retention adds some cost, but the main charge is on-demand throughput, which this doesn't change. It also limits replay."
       },
       {
         "key": "B",
-        "text": "Move the data to Amazon Data Firehose delivery streams",
+        "text": "Replace the stream with Amazon Data Firehose streams that deliver the data to each consumer's destination.",
         "correct": false,
-        "why": "Firehose delivers data to destinations; it doesn't offer replay or multiple consumers like a stream, so it's not like-for-like."
+        "why": "Firehose delivers data to destinations, but it doesn't support multiple consumers reading and replaying a stream."
       },
       {
         "key": "C",
-        "text": "Enable enhanced fan-out for all consumers",
+        "text": "Turn on enhanced fan-out for all consumers so that each gets its own read throughput.",
         "correct": false,
-        "why": "Enhanced fan-out adds cost for dedicated read throughput."
+        "why": "Enhanced fan-out adds charges for dedicated read throughput. It doesn't reduce cost."
       },
       {
         "key": "D",
-        "text": "Switch to provisioned mode, sized for 20 MB/s plus headroom",
+        "text": "Switch the stream to provisioned capacity mode with enough shards for 20 MB/s plus some headroom.",
         "correct": true,
-        "why": "For steady, predictable throughput, provisioned shards (billed per shard-hour plus PUT units) are typically cheaper than on-demand, which charges per GB for convenience and automatic scaling."
+        "why": "For steady, predictable throughput, provisioned shards are usually cheaper than on-demand mode, which charges extra for automatic scaling."
       }
     ],
     "explanation": {
@@ -1283,32 +1283,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company ingests 30 TB per month of verbose debug logs into CloudWatch Logs. The logs are rarely queried, only during occasional incident investigations using Logs Insights, and don't need metric filters, subscription filters or Live Tail.",
-    "prompt": "Which option reduces ingestion cost while keeping the logs searchable?",
+    "stem": "A company sends 30 TB a month of verbose debug logs to Amazon CloudWatch Logs. Engineers search the logs only during occasional incident investigations, by using CloudWatch Logs Insights. The logs don't need metric filters, subscription filters or Live Tail.",
+    "prompt": "Which solution will reduce ingestion cost while keeping the logs searchable?",
     "options": [
       {
         "key": "A",
-        "text": "Use the CloudWatch Logs Infrequent Access log class",
+        "text": "Send the debug logs to log groups that use the CloudWatch Logs Infrequent Access log class.",
         "correct": true,
-        "why": "The Infrequent Access log class has a lower ingestion price and still supports Logs Insights queries, trading away features the team doesn't use."
+        "why": "The Infrequent Access class has a lower ingestion price and still supports Logs Insights queries. It drops features the team doesn't use."
       },
       {
         "key": "B",
-        "text": "Compress logs in the agent before sending them",
+        "text": "Compress the logs in the CloudWatch agent before sending them so that less data is ingested.",
         "correct": false,
-        "why": "CloudWatch Logs bills ingestion on uncompressed data volume, so client-side compression doesn't lower the charge."
+        "why": "CloudWatch Logs charges ingestion on the uncompressed size, so compressing logs before sending doesn't lower the charge."
       },
       {
         "key": "C",
-        "text": "Set a 1-day retention on the debug log groups",
+        "text": "Set the retention period of the debug log groups to 1 day so that less log data is stored.",
         "correct": false,
         "why": "Shorter retention cuts storage, but ingestion is the main cost, and the logs would be gone before most investigations."
       },
       {
         "key": "D",
-        "text": "Stream the logs to OpenSearch Service with a subscription filter",
+        "text": "Stream the logs to an Amazon OpenSearch Service domain with a subscription filter, and search them there.",
         "correct": false,
-        "why": "Running an OpenSearch domain adds cluster cost, and subscription filters aren't needed."
+        "why": "An OpenSearch domain adds cluster costs on top of CloudWatch ingestion, which stays the same."
       }
     ],
     "explanation": {
@@ -1334,32 +1334,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Developers in sandbox accounts occasionally launch very large GPU instances for experiments and forget them, producing surprise bills. The company wants to prevent launching anything other than a short list of small instance types in all sandbox accounts.",
-    "prompt": "Which control enforces this preventively?",
+    "stem": "Developers in a company's sandbox accounts sometimes launch very large GPU instances for experiments and forget about them, causing surprise bills. All sandbox accounts are in a Sandbox OU in AWS Organizations. The company wants to allow only a short list of small instance types in these accounts.",
+    "prompt": "Which solution will PREVENT launches of other instance types?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Budgets alerts on each sandbox account",
+        "text": "Create an AWS Budgets alert for each sandbox account that notifies the account owner when spending exceeds $200.",
         "correct": false,
-        "why": "Reports show the spend after it happens."
+        "why": "Budget alerts report spending after it happens. They don't stop the launch."
       },
       {
         "key": "B",
-        "text": "An SCP on the Sandbox OU denying unapproved instance types",
+        "text": "Attach an SCP to the Sandbox OU that denies ec2:RunInstances unless the instance type is on the approved list.",
         "correct": true,
-        "why": "The SCP applies to every principal in the sandbox accounts and blocks non-approved instance types at launch time."
+        "why": "The SCP applies to every principal in the sandbox accounts and blocks unapproved instance types at launch."
       },
       {
         "key": "C",
-        "text": "An AWS Config rule that flags non-approved instance types",
+        "text": "Deploy an AWS Config rule to the sandbox accounts that flags instances with unapproved instance types.",
         "correct": false,
-        "why": "Config detects non-compliant instances after they launch; it doesn't prevent the launch."
+        "why": "Config finds noncompliant instances after they're running. It doesn't prevent the launch."
       },
       {
         "key": "D",
-        "text": "IAM permission boundaries on developer users only",
+        "text": "Attach an IAM permissions boundary that allows only approved instance types to each developer's IAM user.",
         "correct": false,
-        "why": "Boundaries apply only to the principals they're attached to, and they need managing in every account; an SCP covers all principals in the OU."
+        "why": "Boundaries apply only to the principals they're attached to and must be managed in every account. An SCP covers everyone in the OU."
       }
     ],
     "explanation": {
@@ -1384,32 +1384,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Each training account used in a company's cloud workshops has a $300 monthly budget. When the actual spend reaches 100% of the budget, the company wants AWS to automatically stop running EC2 and RDS instances and prevent new resources from being launched, without custom code.",
-    "prompt": "Which feature provides this?",
+    "stem": "Each account used in a company's cloud training workshops has a $300 monthly budget. When actual spending reaches 100% of the budget, the company wants AWS to stop running EC2 and RDS instances automatically and prevent new resources from being launched. The company doesn't want to write custom code.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "A Lambda function triggered by a Budgets SNS alert",
+        "text": "Configure an AWS Budgets alert that publishes to an Amazon SNS topic, which invokes a Lambda function to stop the instances.",
         "correct": false,
-        "why": "This could work, but it's custom code, which the company wants to avoid."
+        "why": "This can work, but it's custom code, which the company wants to avoid."
       },
       {
         "key": "B",
-        "text": "AWS Cost Anomaly Detection with SNS alerts",
+        "text": "Turn on AWS Cost Anomaly Detection for each account, with alerts sent to an Amazon SNS topic.",
         "correct": false,
-        "why": "Anomaly Detection alerts on unusual spend but doesn't stop resources or apply policies."
+        "why": "Anomaly Detection alerts on unusual spending, but it doesn't stop resources or block launches."
       },
       {
         "key": "C",
-        "text": "AWS Budgets actions that stop instances and apply an SCP",
+        "text": "Configure AWS Budgets actions that stop the EC2 and RDS instances and apply an SCP that denies new launches.",
         "correct": true,
-        "why": "Budget actions can automatically apply IAM policies or SCPs, or stop EC2 and RDS instances, when budgets exceed thresholds, with optional approval workflows."
+        "why": "Budget actions can stop EC2 and RDS instances and apply IAM policies or SCPs automatically when a threshold is reached."
       },
       {
         "key": "D",
-        "text": "An EventBridge schedule that stops instances every night",
+        "text": "Create an Amazon EventBridge schedule that stops all EC2 and RDS instances in the accounts every night.",
         "correct": false,
-        "why": "A nightly stop doesn't react to the budget threshold or prevent new launches."
+        "why": "A nightly stop doesn't react to the budget and doesn't prevent new launches."
       }
     ],
     "explanation": {
@@ -1434,32 +1434,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company with Business Support wants a quick, consolidated list of cost-saving opportunities, such as idle load balancers, low-utilization EC2 instances, unassociated Elastic IP addresses and underutilized EBS volumes, across its account.",
-    "prompt": "Which service provides these checks?",
+    "stem": "A company with AWS Business Support wants a quick, consolidated list of cost-saving opportunities in its account. It wants to find idle load balancers, EC2 instances with low utilization, unassociated Elastic IP addresses and underused EBS volumes.",
+    "prompt": "Which AWS service will meet these requirements with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Compute Optimizer for the account",
+        "text": "Opt in to AWS Compute Optimizer, and review its recommendations for EC2 instances and EBS volumes.",
         "correct": false,
-        "why": "Compute Optimizer covers rightsizing for compute and EBS, but not idle load balancers or unassociated Elastic IPs."
+        "why": "Compute Optimizer covers rightsizing for compute and EBS, but it doesn't check for idle load balancers or unassociated Elastic IPs."
       },
       {
         "key": "B",
-        "text": "AWS Cost Explorer rightsizing recommendations",
+        "text": "Review the rightsizing recommendations in AWS Cost Explorer for the account.",
         "correct": false,
-        "why": "These cover EC2 rightsizing only, not load balancers, Elastic IPs or EBS volumes."
+        "why": "These cover EC2 instances only, not load balancers, Elastic IPs or EBS volumes."
       },
       {
         "key": "C",
-        "text": "AWS Cost Anomaly Detection",
+        "text": "Turn on AWS Cost Anomaly Detection, and review the anomalies that it reports.",
         "correct": false,
-        "why": "It alerts on unusual spending patterns; it doesn't list idle or underused resources."
+        "why": "It alerts on unusual spending patterns. It doesn't list idle or underused resources."
       },
       {
         "key": "D",
-        "text": "AWS Trusted Advisor cost optimization checks",
+        "text": "Review the cost optimization checks in AWS Trusted Advisor.",
         "correct": true,
-        "why": "Trusted Advisor inspects your account for common waste (idle load balancers, underused instances and volumes, unassociated EIPs and more) and summarizes estimated savings."
+        "why": "Trusted Advisor checks the account for common waste, including idle load balancers, underused instances and volumes, and unassociated Elastic IPs, and estimates the savings."
       }
     ],
     "explanation": {
@@ -1484,32 +1484,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A FinOps team in a 50-account organization wants one place that consolidates and prioritizes cost-saving recommendations, including rightsizing, idle resource deletion, Graviton migration and Savings Plans purchases, with estimated savings de-duplicated across overlapping recommendations.",
-    "prompt": "Which service BEST fits?",
+    "stem": "A FinOps team manages an organization of 50 AWS accounts. It wants one place that combines and prioritizes cost-saving recommendations, including rightsizing, deleting idle resources, moving to Graviton and buying Savings Plans. Estimated savings must not be double counted when recommendations overlap.",
+    "prompt": "Which AWS service will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Cost Optimization Hub",
+        "text": "Turn on AWS Cost Optimization Hub for the organization, and review its prioritized recommendations.",
         "correct": true,
-        "why": "Cost Optimization Hub aggregates recommendations from Compute Optimizer, Savings Plans, RIs and other sources across accounts and Regions, and estimates savings without double counting overlapping actions."
+        "why": "Cost Optimization Hub combines recommendations from Compute Optimizer, Savings Plans and other sources across accounts and Regions, without double counting savings."
       },
       {
         "key": "B",
-        "text": "AWS Pricing Calculator",
+        "text": "Model each account's current resources in the AWS Pricing Calculator, and compare the estimates.",
         "correct": false,
-        "why": "The calculator estimates planned costs and doesn't analyze existing usage."
+        "why": "The Pricing Calculator estimates planned costs. It doesn't analyze current usage or make recommendations."
       },
       {
         "key": "C",
-        "text": "AWS Budgets",
+        "text": "Create AWS Budgets for each account, and review which accounts exceed their budgets each month.",
         "correct": false,
-        "why": "Budgets track spend against thresholds and don't aggregate optimization recommendations."
+        "why": "Budgets track spending against thresholds. They don't produce optimization recommendations."
       },
       {
         "key": "D",
-        "text": "Amazon CloudWatch",
+        "text": "Build an Amazon CloudWatch dashboard that shows utilization metrics for every account's resources.",
         "correct": false,
-        "why": "CloudWatch monitors metrics and logs. It doesn't provide cost recommendations."
+        "why": "CloudWatch shows metrics, but the team would have to work out the recommendations and savings themselves."
       }
     ],
     "explanation": {

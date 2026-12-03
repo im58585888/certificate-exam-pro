@@ -10,32 +10,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A streaming service must look up user profiles and viewing preferences by user ID with consistent single-digit-millisecond latency at millions of requests per second. The access pattern is always 'get or update this user's item', with no joins or complex queries.",
+    "stem": "A streaming service must look up user profiles and viewing preferences by user ID with consistent single-digit-millisecond latency at millions of requests per second. The access pattern is always to get or update one user's item, with no joins or complex queries.",
     "prompt": "Which database is the BEST fit?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon RDS for MySQL",
+        "text": "Amazon RDS for MySQL with read replicas for the profile lookups.",
         "correct": false,
-        "why": "A relational database can do key lookups, but scaling to millions of requests per second needs heavy sharding and operational work."
+        "why": "A relational database can do key lookups, but reaching millions of requests per second needs heavy sharding and operational work."
       },
       {
         "key": "B",
-        "text": "Amazon Redshift",
+        "text": "Amazon Redshift with the profiles stored in a columnar table.",
         "correct": false,
-        "why": "Redshift is built for analytical queries, not high-rate single-item lookups."
+        "why": "Redshift is built for analytical queries, not high rates of single-item lookups."
       },
       {
         "key": "C",
-        "text": "Amazon DynamoDB",
+        "text": "Amazon DynamoDB with user ID as the partition key.",
         "correct": true,
-        "why": "DynamoDB is a serverless key-value and document database that delivers consistent single-digit-millisecond performance at virtually any scale for key-based access patterns."
+        "why": "DynamoDB delivers consistent single-digit-millisecond performance at virtually any scale for key-based access."
       },
       {
         "key": "D",
-        "text": "Amazon Neptune",
+        "text": "Amazon Neptune with each user stored as a vertex.",
         "correct": false,
-        "why": "Neptune is a graph database for relationship queries, which isn't needed here."
+        "why": "Neptune is a graph database for relationship queries, which this workload doesn't need."
       }
     ],
     "explanation": {
@@ -61,32 +61,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A professional networking site needs to answer queries such as 'find second- and third-degree connections who work at company X and share a skill' in milliseconds. In the current relational database these multi-level self-joins take seconds and get slower as data grows.",
+    "stem": "A professional networking site needs to answer queries such as \"find second-degree and third-degree connections who work at company X and share a skill\" in milliseconds. In the current relational database, these multi-level self-joins take seconds and slow down as data grows.",
     "prompt": "Which database is purpose-built for these queries?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon DynamoDB",
+        "text": "Amazon DynamoDB with an adjacency list design.",
         "correct": false,
-        "why": "DynamoDB excels at key-based access but has no efficient native way to traverse many-hop relationships."
+        "why": "DynamoDB excels at key-based access, but it can't efficiently traverse many levels of relationships in one query."
       },
       {
         "key": "B",
-        "text": "Amazon Redshift",
+        "text": "Amazon Redshift with the connections stored in large fact tables.",
         "correct": false,
-        "why": "Redshift targets analytical aggregations, not low-latency relationship traversals."
+        "why": "Redshift is built for analytical aggregations, not low-latency relationship traversals."
       },
       {
         "key": "C",
-        "text": "Amazon ElastiCache for Memcached",
+        "text": "Amazon ElastiCache for Memcached in front of the relational database.",
         "correct": false,
-        "why": "Memcached is a simple cache with no graph query capability."
+        "why": "Memcached is a simple cache with no way to query relationships."
       },
       {
         "key": "D",
-        "text": "Amazon Neptune",
+        "text": "Amazon Neptune with the members and connections stored as a graph.",
         "correct": true,
-        "why": "Neptune is a managed graph database optimized for traversing highly connected data, using Gremlin, openCypher or SPARQL, in milliseconds."
+        "why": "Neptune is a managed graph database built to traverse highly connected data in milliseconds, using Gremlin, openCypher or SPARQL."
       }
     ],
     "explanation": {
@@ -111,32 +111,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A content platform runs a self-managed MongoDB replica set on EC2, storing flexible JSON documents. The team wants a managed, scalable service compatible with its existing MongoDB drivers and queries, with minimal code changes.",
-    "prompt": "Which service should it migrate to?",
+    "stem": "A content platform runs a self-managed MongoDB replica set on EC2 that stores flexible JSON documents. The team wants a managed, scalable service that works with its existing MongoDB drivers and queries, with minimal code changes.",
+    "prompt": "Which service should the team migrate to?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon DocumentDB (MongoDB compatibility)",
+        "text": "Amazon DocumentDB (with MongoDB compatibility).",
         "correct": true,
-        "why": "DocumentDB is a managed document database that supports MongoDB APIs and drivers, with storage that scales automatically and read replicas."
+        "why": "DocumentDB is a managed document database that supports MongoDB APIs and drivers, with storage that grows automatically and read replicas."
       },
       {
         "key": "B",
-        "text": "Amazon DynamoDB with a JSON document model",
+        "text": "Amazon DynamoDB, with each document stored as an item.",
         "correct": false,
         "why": "DynamoDB stores JSON items but uses its own API, so MongoDB drivers and queries would need rewriting."
       },
       {
         "key": "C",
-        "text": "Amazon Keyspaces (for Apache Cassandra)",
+        "text": "Amazon Keyspaces (for Apache Cassandra).",
         "correct": false,
-        "why": "Keyspaces is Cassandra-compatible (CQL), not MongoDB-compatible."
+        "why": "Keyspaces is compatible with Cassandra's CQL, not MongoDB."
       },
       {
         "key": "D",
-        "text": "Amazon RDS for PostgreSQL with JSONB columns",
+        "text": "Amazon RDS for PostgreSQL, with the documents stored in JSONB columns.",
         "correct": false,
-        "why": "JSONB stores documents, but the application's MongoDB drivers and queries would need to be rewritten in SQL."
+        "why": "JSONB can store documents, but the MongoDB queries would have to be rewritten in SQL."
       }
     ],
     "explanation": {
@@ -162,32 +162,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An IoT company runs a self-managed Apache Cassandra cluster that's hard to scale and patch. It wants to keep using CQL and existing Cassandra drivers, but pay per request with no servers or nodes to manage.",
-    "prompt": "Which AWS service meets these requirements?",
+    "stem": "An IoT company runs a self-managed Apache Cassandra cluster that's hard to scale and patch. It wants to keep using CQL and its existing Cassandra drivers, but pay per request with no servers or nodes to manage.",
+    "prompt": "Which AWS service will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Aurora",
+        "text": "Amazon Aurora PostgreSQL-Compatible Edition with Aurora Serverless v2.",
         "correct": false,
-        "why": "Aurora is relational and would require a redesign away from CQL."
+        "why": "Aurora is relational, so the application would have to move away from CQL."
       },
       {
         "key": "B",
-        "text": "Amazon Keyspaces (for Apache Cassandra)",
+        "text": "Amazon Keyspaces (for Apache Cassandra) with on-demand capacity mode.",
         "correct": true,
-        "why": "Keyspaces is a serverless, Cassandra-compatible database. Existing CQL code and drivers work, and it offers on-demand capacity with no nodes to manage."
+        "why": "Keyspaces is a serverless, Cassandra-compatible database. Existing CQL code and drivers work, and on-demand mode bills per request."
       },
       {
         "key": "C",
-        "text": "Amazon DocumentDB",
+        "text": "Amazon DocumentDB with elastic clusters.",
         "correct": false,
-        "why": "DocumentDB is MongoDB-compatible, not CQL-compatible."
+        "why": "DocumentDB is compatible with MongoDB, not Cassandra's CQL."
       },
       {
         "key": "D",
-        "text": "Cassandra self-managed on larger EC2 instances",
+        "text": "Self-managed Cassandra on larger EC2 instances with automated patching.",
         "correct": false,
-        "why": "This keeps the operational burden the company wants to remove."
+        "why": "This keeps the operational work that the company wants to remove."
       }
     ],
     "explanation": {
@@ -212,32 +212,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A gaming company wants a Redis-compatible data store as its primary database for player inventories, not just a cache. It needs microsecond read latency, and durability so that acknowledged writes survive node failures without depending on a separate backing database.",
-    "prompt": "Which service BEST meets these requirements?",
+    "stem": "A gaming company stores player inventories in a self-managed Redis cluster on Amazon EC2, and its code uses Redis data structures throughout. The company wants a managed service that keeps the Redis API and microsecond read latency. The service will be the primary database with no separate backing database, so acknowledged writes must survive node failures.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "ElastiCache for Redis OSS with no replicas",
+        "text": "Migrate to Amazon ElastiCache (Redis OSS) with Multi-AZ replicas and automatic failover, and turn on daily automatic backups.",
         "correct": false,
-        "why": "ElastiCache is designed as a cache, and without replicas a node failure risks losing recent writes."
+        "why": "ElastiCache replicates asynchronously, so writes acknowledged just before a failure can be lost, and daily backups can lose up to a day. It's built as a cache, not a durable primary store."
       },
       {
         "key": "B",
-        "text": "Amazon DynamoDB with DAX only",
+        "text": "Migrate the inventories to Amazon DynamoDB with a DynamoDB Accelerator (DAX) cluster, and rewrite the data access layer for the DynamoDB API.",
         "correct": false,
-        "why": "DAX gives microsecond reads for DynamoDB but isn't Redis-compatible, which the requirement specifies."
+        "why": "DAX gives microsecond reads and DynamoDB is durable, but it isn't Redis-compatible, so the whole data access layer would need rewriting."
       },
       {
         "key": "C",
-        "text": "Amazon MemoryDB",
+        "text": "Migrate to an Amazon MemoryDB cluster with replicas in multiple Availability Zones, and point the application's Redis clients at the cluster endpoint.",
         "correct": true,
-        "why": "MemoryDB is a Redis OSS and Valkey-compatible, durable in-memory database. Writes are stored in a Multi-AZ transactional log, and reads are served in microseconds."
+        "why": "MemoryDB is Valkey and Redis OSS-compatible, stores every write in a Multi-AZ transaction log before acknowledging it, and serves reads from memory in microseconds."
       },
       {
         "key": "D",
-        "text": "ElastiCache for Memcached",
+        "text": "Migrate to Amazon ElastiCache (Memcached) with nodes spread across several Availability Zones, and use client-side consistent hashing.",
         "correct": false,
-        "why": "Memcached has no durability or replication, so data is lost on node failure."
+        "why": "Memcached has no Redis data structures, replication or persistence, so the data on a failed node is lost."
       }
     ],
     "explanation": {
@@ -263,32 +263,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An RDS for MySQL database is reaching its limits: read replicas lag during write peaks, storage must be expanded manually, and the team needs more read replicas with low replication lag. It wants to stay MySQL-compatible.",
-    "prompt": "Which migration BEST addresses these issues?",
+    "stem": "An Amazon RDS for MySQL database is reaching its limits. Read replicas fall behind during write peaks, storage has to be expanded by hand, and the team needs more read replicas with low replication lag. The database must stay MySQL-compatible.",
+    "prompt": "Which solution will address these issues MOST effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Move to RDS for MySQL with io2 Block Express storage",
+        "text": "Keep RDS for MySQL, and move the database to io2 Block Express storage.",
         "correct": false,
-        "why": "Faster storage helps I/O, but replicas still lag on binlog replication and storage still needs manual sizing."
+        "why": "Faster storage helps I/O, but replicas still lag on binary log replication, and storage still needs manual sizing."
       },
       {
         "key": "B",
-        "text": "Move to MySQL on EC2 with semi-synchronous replicas",
+        "text": "Move MySQL to EC2 instances, and configure semi-synchronous replication to the replicas.",
         "correct": false,
-        "why": "Self-managing MySQL adds operational work, and semi-sync replication slows writes without removing lag."
+        "why": "Self-managed MySQL adds operational work, and semi-synchronous replication slows writes without removing lag."
       },
       {
         "key": "C",
-        "text": "Add more RDS read replicas in the same Region",
+        "text": "Add more RDS for MySQL read replicas in the same Region.",
         "correct": false,
-        "why": "More binlog replicas lag the same way during write peaks, and RDS for MySQL limits the replica count."
+        "why": "More binary log replicas fall behind in the same way during write peaks."
       },
       {
         "key": "D",
-        "text": "Migrate to Amazon Aurora MySQL-Compatible Edition",
+        "text": "Migrate the database to Amazon Aurora MySQL-Compatible Edition.",
         "correct": true,
-        "why": "Aurora uses shared, distributed storage that grows automatically, supports up to 15 low-lag replicas that read the same storage, and typically delivers higher throughput than standard MySQL."
+        "why": "Aurora's shared storage grows automatically, and up to 15 replicas read the same storage with very low lag."
       }
     ],
     "explanation": {
@@ -314,30 +314,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An e-commerce company wants near real-time analytics in Amazon Redshift on transactional data from its Aurora MySQL database, without building and maintaining ETL pipelines, and without impacting the production database's performance.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "An e-commerce company wants near real-time analytics in Amazon Redshift on transactional data from its Amazon Aurora MySQL database. It doesn't want to build or maintain ETL pipelines, and the analytics must not affect the production database's performance.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
         "text": "Configure an Aurora zero-ETL integration with Amazon Redshift.",
         "correct": true,
-        "why": "Zero-ETL integrations replicate Aurora data into Redshift within seconds, without pipelines to build or run, using storage-level replication that minimizes impact on the source."
+        "why": "Zero-ETL integrations replicate Aurora data into Redshift within seconds, with no pipelines to build, and with minimal impact on the source."
       },
       {
         "key": "B",
-        "text": "Export nightly CSV dumps to S3 and COPY them into Redshift.",
+        "text": "Export nightly CSV dumps from Aurora to Amazon S3, and load them into Redshift with the COPY command.",
         "correct": false,
-        "why": "Nightly batches aren't near real-time, and they're pipelines to maintain."
+        "why": "Nightly batches aren't near real time, and they're a pipeline to maintain."
       },
       {
         "key": "C",
-        "text": "Use AWS DataSync.",
+        "text": "Use AWS DataSync tasks to copy the Aurora data into Redshift every few minutes.",
         "correct": false,
-        "why": "DataSync moves files and objects, not database change streams, into Redshift."
+        "why": "DataSync moves files and objects. It doesn't replicate database changes into Redshift."
       },
       {
         "key": "D",
-        "text": "Run analytics queries directly on the Aurora writer.",
+        "text": "Run the analytics queries directly on the Aurora writer instance during business hours.",
         "correct": false,
         "why": "Heavy analytics on the writer would hurt transactional performance."
       }
@@ -365,32 +365,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An orders table contains 500 million items, but at any moment only about 5,000 orders are 'OPEN'. A dashboard must list open orders quickly and cheaply. Scanning the table with a filter on status is slow and expensive.",
-    "prompt": "Which DynamoDB design BEST supports this query?",
+    "stem": "An Amazon DynamoDB orders table contains 500 million items, but at any time only about 5,000 orders are OPEN. A dashboard must list the open orders quickly and cheaply. Scanning the table with a filter on the status attribute is slow and expensive.",
+    "prompt": "Which table design will support this query MOST efficiently?",
     "options": [
       {
         "key": "A",
-        "text": "Enable DynamoDB Streams and keep a list of open orders",
+        "text": "Turn on DynamoDB Streams, and use a Lambda function to keep a separate list of open orders.",
         "correct": false,
-        "why": "Maintaining a separate list in code works but is custom logic; a sparse GSI gives the same result natively."
+        "why": "This works, but it's custom code to maintain, when a sparse index gives the same result natively."
       },
       {
         "key": "B",
-        "text": "A sparse GSI on an attribute that only open orders have",
+        "text": "Create a global secondary index on an attribute that only open orders have, and remove it when an order closes.",
         "correct": true,
-        "why": "GSIs only include items that have the index key attributes. A sparse GSI holds only the few thousand open orders, so queries are fast and cheap."
+        "why": "An index includes only items that have its key attributes, so this sparse index holds just the open orders and is fast and cheap to query."
       },
       {
         "key": "C",
-        "text": "A GSI with Status as the partition key",
+        "text": "Create a global secondary index with the status attribute as its partition key.",
         "correct": false,
-        "why": "All 5,000 open orders would share one partition key value, creating a hot partition, and every closed order would sit in the index too."
+        "why": "All open orders would share one key value, creating a hot partition, and every closed order would also be in the index."
       },
       {
         "key": "D",
-        "text": "Create an LSI on Status for the orders table",
+        "text": "Create a local secondary index on the status attribute for the orders table.",
         "correct": false,
-        "why": "LSIs must be created at table creation, keep the same partition key, and wouldn't give a compact global view of open orders."
+        "why": "Local secondary indexes must be created with the table and keep its partition key, so they can't list all open orders."
       }
     ],
     "explanation": {
@@ -416,30 +416,30 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A single-page application's JavaScript and CSS bundles are served uncompressed through CloudFront from S3. Mobile users on slow networks see long load times, and the files are text-based and compress well.",
-    "prompt": "What is the SIMPLEST way to reduce transfer size and improve load times?",
+    "stem": "A single-page application's JavaScript and CSS bundles are served uncompressed from Amazon S3 through Amazon CloudFront. Mobile users on slow networks see long load times. The files are text and compress well.",
+    "prompt": "Which solution will reduce transfer size and improve load times with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Enable HTTP/3 on the CloudFront distribution",
+        "text": "Turn on HTTP/3 support for the CloudFront distribution.",
         "correct": false,
-        "why": "HTTP/3 improves connection setup but doesn't shrink the uncompressed bundles."
+        "why": "HTTP/3 speeds up connection setup, but it doesn't shrink the uncompressed bundles."
       },
       {
         "key": "B",
-        "text": "Minify the bundles and upload them again to S3",
+        "text": "Minify the bundles in the build process, and upload them to S3 again.",
         "correct": false,
-        "why": "Minifying helps a little, but compression saves far more and is a single setting."
+        "why": "Minifying helps a little, but compression saves far more with a single setting."
       },
       {
         "key": "C",
-        "text": "Enable Gzip and Brotli in the cache policy",
+        "text": "Turn on automatic compression with Gzip and Brotli in the cache behavior and cache policy.",
         "correct": true,
-        "why": "CloudFront can compress eligible text objects at the edge when viewers support it, which greatly reduces bytes transferred and speeds up page loads."
+        "why": "CloudFront compresses text files at the edge for viewers that support it, which greatly reduces the bytes transferred."
       },
       {
         "key": "D",
-        "text": "Raise the cache TTL on the bundles to one year",
+        "text": "Increase the TTL for the bundles to one year so that browsers keep them longer.",
         "correct": false,
         "why": "Longer caching helps repeat visits, but every first download is still uncompressed."
       }
@@ -467,32 +467,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company serves a large language model for customer support chat on GPU instances, and inference cost is its biggest AWS expense. The team wants the best price performance for high-throughput deep learning inference on EC2 while keeping standard ML frameworks.",
+    "stem": "A company serves a large language model for customer support chat on GPU instances, and inference is its largest AWS expense. The team wants the best price performance for high-throughput deep learning inference on EC2 while keeping standard ML frameworks such as PyTorch.",
     "prompt": "Which EC2 instance family is purpose-built for this?",
     "options": [
       {
         "key": "A",
-        "text": "G5 instances with NVIDIA A10G GPUs for inference",
+        "text": "G5 instances with NVIDIA A10G GPUs.",
         "correct": false,
-        "why": "G5 GPUs work for inference, but Inferentia2 is purpose-built for lower-cost, high-throughput deep learning inference."
+        "why": "G5 GPUs can run inference, but Inferentia2 is purpose-built for lower-cost, high-throughput inference."
       },
       {
         "key": "B",
-        "text": "P5 instances with NVIDIA H100 GPUs",
+        "text": "P5 instances with NVIDIA H100 GPUs.",
         "correct": false,
         "why": "P5 instances are designed for large-scale training and cost far more per inference."
       },
       {
         "key": "C",
-        "text": "Trn1 instances with AWS Trainium",
+        "text": "Trn1 instances with AWS Trainium chips.",
         "correct": false,
         "why": "Trainium is purpose-built for training models, not for serving inference."
       },
       {
         "key": "D",
-        "text": "Inf2 instances with AWS Inferentia2",
+        "text": "Inf2 instances with AWS Inferentia2 chips.",
         "correct": true,
-        "why": "Inferentia chips are purpose-built for deep learning inference, offering high throughput and low cost per inference, with Neuron integration for PyTorch and TensorFlow."
+        "why": "Inferentia chips are built for deep learning inference, with high throughput and low cost per inference, and the Neuron SDK supports PyTorch."
       }
     ],
     "explanation": {
@@ -518,32 +518,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An architecture firm wants to give designers cloud-based 3D modeling workstations that need powerful graphics acceleration for rendering and visualization, streamed to thin clients.",
-    "prompt": "Which EC2 instance family should be used?",
+    "stem": "An architecture firm wants to give designers cloud-based 3D modeling workstations. The workstations need powerful graphics acceleration for rendering and visualization, and they'll be streamed to thin clients.",
+    "prompt": "Which EC2 instance family should the firm use?",
     "options": [
       {
         "key": "A",
-        "text": "G family (graphics-accelerated GPU)",
+        "text": "G-family instances with graphics-optimized GPUs.",
         "correct": true,
-        "why": "G instances provide NVIDIA or AMD GPUs optimized for graphics-intensive work such as 3D visualization, rendering, game streaming and remote workstations."
+        "why": "G instances provide GPUs built for graphics-intensive work such as 3D visualization, rendering and remote workstations."
       },
       {
         "key": "B",
-        "text": "I family (storage optimized, NVMe)",
+        "text": "I-family storage optimized instances with local NVMe storage.",
         "correct": false,
-        "why": "I instances target local NVMe I/O, not graphics."
+        "why": "I instances are built for fast local disk I/O, not graphics."
       },
       {
         "key": "C",
-        "text": "P family (GPU compute for ML training)",
+        "text": "P-family instances built for machine learning training.",
         "correct": false,
-        "why": "P instances target ML training and HPC compute rather than graphics workstations, and cost more."
+        "why": "P instances target ML training and HPC rather than graphics workstations, and they cost more."
       },
       {
         "key": "D",
-        "text": "C family (compute optimized, high CPU)",
+        "text": "C-family compute optimized instances with high-performance CPUs.",
         "correct": false,
-        "why": "C instances have powerful CPUs but no GPUs for graphics acceleration."
+        "why": "C instances have powerful CPUs but no GPUs for graphics."
       }
     ],
     "explanation": {
@@ -569,32 +569,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An augmented reality app for stadium visitors must process video frames from 5G mobile devices with single-digit-millisecond latency. Traffic from devices to a Regional endpoint traverses the carrier's network and the internet, adding too much delay.",
-    "prompt": "Which AWS infrastructure option BEST meets this requirement?",
+    "stem": "An augmented reality app for stadium visitors must process video frames from 5G mobile devices with single-digit-millisecond latency. Traffic from the devices to a Regional endpoint crosses the carrier's network and the internet, which adds too much delay.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "A larger instance in the nearest AWS Region",
+        "text": "Run the processing on a larger instance type in the nearest AWS Region.",
         "correct": false,
-        "why": "Instance size doesn't reduce network path latency."
+        "why": "A bigger instance doesn't shorten the network path."
       },
       {
         "key": "B",
-        "text": "AWS Wavelength Zones in the 5G carrier's network",
+        "text": "Run the processing in an AWS Wavelength Zone in the carrier's 5G network.",
         "correct": true,
-        "why": "Wavelength places AWS compute and storage inside carrier 5G networks, so traffic from mobile devices reaches the application without leaving the telecom network."
+        "why": "Wavelength puts AWS compute inside the carrier's 5G network, so device traffic reaches the application without leaving the telecom network."
       },
       {
         "key": "C",
-        "text": "An AWS Local Zone in the nearest metro area",
+        "text": "Run the processing in the AWS Local Zone in the nearest metro area.",
         "correct": false,
-        "why": "Local Zones are close to cities, but traffic still leaves the carrier network over the internet; Wavelength sits inside the 5G network."
+        "why": "Local Zones are close to cities, but traffic still leaves the carrier network over the internet."
       },
       {
         "key": "D",
-        "text": "AWS Outposts racks installed at the stadium",
+        "text": "Install an AWS Outposts rack at the stadium, and run the processing there.",
         "correct": false,
-        "why": "Outposts brings AWS to a data center you operate, not into the carrier's 5G network, and takes months to deploy."
+        "why": "Outposts brings AWS into a site you operate, not into the carrier's 5G network, and takes months to deploy."
       }
     ],
     "explanation": {
@@ -619,32 +619,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company has deployed the same web application in us-east-1, eu-west-1 and ap-southeast-1. It wants each user to be directed to the Region that provides the lowest network latency for them.",
-    "prompt": "Which Route 53 routing policy should be used?",
+    "stem": "A company runs the same web application in us-east-1, eu-west-1 and ap-southeast-1. It wants each user to be sent to the Region that gives that user the lowest network latency.",
+    "prompt": "Which Amazon Route 53 routing policy will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Geolocation routing by continent",
+        "text": "Geolocation routing, with a record for each continent.",
         "correct": false,
-        "why": "Geolocation routes by where users are, which may not be the lowest-latency Region for them."
+        "why": "Geolocation routes by where users are, which isn't always the Region with the lowest latency."
       },
       {
         "key": "B",
-        "text": "Geoproximity routing without bias",
+        "text": "Geoproximity routing, with no bias on any Region.",
         "correct": false,
         "why": "Geoproximity routes by physical distance, which doesn't always match network latency."
       },
       {
         "key": "C",
-        "text": "Latency-based routing",
+        "text": "Latency-based routing, with a record for each Region.",
         "correct": true,
-        "why": "Latency-based routing answers each query with the Region that has the lowest measured latency for the user's resolver."
+        "why": "Latency-based routing answers each query with the Region that has the lowest measured latency for the user."
       },
       {
         "key": "D",
-        "text": "Weighted routing across Regions",
+        "text": "Weighted routing, with equal weights for the three Regions.",
         "correct": false,
-        "why": "Weighted routing splits traffic by percentage regardless of latency."
+        "why": "Weighted routing splits traffic by percentage, regardless of latency."
       }
     ],
     "explanation": {
@@ -670,38 +670,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "An order-processing system uses an SQS FIFO queue with one message group ID for all messages. As volume grew, throughput plateaued and consumers sit idle waiting for messages. Ordering only matters per customer, not globally.",
-    "prompt": "Which TWO changes will increase throughput while preserving per-customer ordering? (Select TWO.)",
+    "stem": "An order processing system uses an Amazon SQS FIFO queue with one message group ID for all messages. As volume grew, throughput leveled off, and consumers now sit idle waiting for messages. Ordering matters only for each customer, not across all customers.",
+    "prompt": "Which combination of changes will increase throughput while keeping each customer's messages in order? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Enable high throughput mode for the FIFO queue (per-message-group throughput limit and deduplication scope).",
+        "text": "Turn on high throughput mode for the FIFO queue to raise its limits.",
         "correct": true,
-        "why": "High throughput FIFO raises the queue's supported transactions per second, scaling with the number of message groups."
+        "why": "High throughput mode raises the queue's request limits, which scale with the number of message groups."
       },
       {
         "key": "B",
-        "text": "Use the customer ID as the message group ID, so many groups can be processed in parallel.",
+        "text": "Use each customer's ID as the message group ID for that customer's messages.",
         "correct": true,
-        "why": "FIFO processes messages within a group in order, one at a time. More groups allow parallel consumption while each customer's messages stay ordered."
+        "why": "Messages in one group are processed in order, one at a time. More groups allow parallel processing while each customer stays in order."
       },
       {
         "key": "C",
-        "text": "Enable long polling for 60 seconds.",
+        "text": "Turn on long polling with a 20-second receive wait time for the consumers.",
         "correct": false,
-        "why": "Long polling is capped at 20 seconds and doesn't lift FIFO group serialization."
+        "why": "Long polling reduces empty receives, but it doesn't remove the one-group bottleneck."
       },
       {
         "key": "D",
-        "text": "Increase the visibility timeout.",
+        "text": "Increase the queue's visibility timeout to give consumers more time.",
         "correct": false,
-        "why": "The visibility timeout doesn't increase throughput."
+        "why": "The visibility timeout controls redelivery. It doesn't increase throughput."
       },
       {
         "key": "E",
-        "text": "Convert to a standard queue.",
+        "text": "Replace the FIFO queue with a standard queue.",
         "correct": false,
-        "why": "Standard queues don't guarantee ordering, which breaks the per-customer requirement."
+        "why": "Standard queues don't guarantee order, which breaks the per-customer requirement."
       }
     ],
     "explanation": {
@@ -726,32 +726,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A Java 21 Lambda function using a large framework takes 6–8 seconds to initialize on cold starts. Traffic is unpredictable, so the team doesn't want to pay for provisioned concurrency all day, but needs cold starts cut dramatically.",
-    "prompt": "Which feature BEST addresses this?",
+    "stem": "A Java 21 AWS Lambda function that uses a large framework takes 6–8 seconds to initialize on cold starts. Traffic is unpredictable, so the team doesn't want to pay for provisioned concurrency all day, but cold starts must become much shorter.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Raise memory to speed initialization",
+        "text": "Increase the function's memory so that initialization gets more CPU.",
         "correct": false,
         "why": "More memory helps a little, but a large framework still takes seconds to initialize."
       },
       {
         "key": "B",
-        "text": "Provisioned concurrency during peak hours",
+        "text": "Configure provisioned concurrency for the function during peak hours only.",
         "correct": false,
-        "why": "This removes cold starts while active but costs money and can't anticipate unpredictable traffic."
+        "why": "This removes cold starts while active, but it costs money and can't anticipate unpredictable traffic."
       },
       {
         "key": "C",
-        "text": "Lazy-load the framework in the handler",
+        "text": "Load the framework lazily inside the handler instead of during initialization.",
         "correct": false,
-        "why": "Deferring initialization moves the delay to the first request rather than removing it."
+        "why": "This moves the delay to the first request instead of removing it."
       },
       {
         "key": "D",
-        "text": "Lambda SnapStart on published versions",
+        "text": "Turn on Lambda SnapStart, and invoke the function through a published version.",
         "correct": true,
-        "why": "SnapStart snapshots the initialized execution environment when you publish a version and resumes from that snapshot, cutting startup latency for Java (and other supported runtimes) without provisioned concurrency's always-on cost."
+        "why": "SnapStart resumes from a snapshot of the initialized environment, which cuts startup time without the always-on cost of provisioned concurrency."
       }
     ],
     "explanation": {
@@ -776,32 +776,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A Lambda function downloads a 4 GB machine-learning model file and several large input files from S3 to disk for processing. It fails with 'No space left on device' using the default configuration.",
-    "prompt": "What is the SIMPLEST fix?",
+    "stem": "An AWS Lambda function downloads a 4 GB machine learning model and several large input files from Amazon S3 to disk for processing. With the default configuration, it fails with the error \"No space left on device.\"",
+    "prompt": "Which solution will fix this error with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Increase ephemeral storage (/tmp) up to 10,240 MB",
+        "text": "Increase the function's ephemeral storage (/tmp) to as much as 10,240 MB.",
         "correct": true,
-        "why": "Lambda's /tmp defaults to 512 MB and can be configured up to 10 GB, which is enough for these temporary files."
+        "why": "Lambda's /tmp storage defaults to 512 MB and can be set up to 10 GB, which is enough for these temporary files."
       },
       {
         "key": "B",
-        "text": "Stream the files from S3 instead of saving to disk",
+        "text": "Rewrite the function to stream the files from S3 instead of saving them to disk.",
         "correct": false,
-        "why": "Streaming could avoid disk use but requires rewriting the code, and the 4 GB model must be on disk."
+        "why": "Streaming could avoid disk use, but it requires rewriting the code, and the model must be on disk."
       },
       {
         "key": "C",
-        "text": "Mount an Amazon EFS file system on the function",
+        "text": "Mount an Amazon EFS file system on the function, and download the files there.",
         "correct": false,
-        "why": "EFS works for large files but adds a VPC, access point and file system to manage; raising /tmp is simpler."
+        "why": "EFS works for large files, but it adds a VPC configuration, an access point and a file system to manage."
       },
       {
         "key": "D",
-        "text": "Package the model in a Lambda layer",
+        "text": "Package the model in a Lambda layer so that it doesn't need to be downloaded.",
         "correct": false,
-        "why": "Layers are limited to 250 MB unzipped with the function, far too small for a 4 GB model."
+        "why": "Layers are limited to 250 MB unzipped, far too small for a 4 GB model."
       }
     ],
     "explanation": {
@@ -826,30 +826,30 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A telemetry ingestion API receives bursts of 50,000 small POST requests per second. Each request is simply forwarded by a Lambda function to an SQS queue for later processing. Lambda concurrency limits and cost have become problems.",
-    "prompt": "Which change removes the Lambda layer while preserving buffering?",
+    "stem": "A telemetry ingestion API on Amazon API Gateway receives bursts of 50,000 small POST requests per second. An AWS Lambda function simply forwards each request to an Amazon SQS queue for later processing. Lambda concurrency limits and cost have become problems.",
+    "prompt": "Which solution will remove the Lambda layer while keeping the buffering?",
     "options": [
       {
         "key": "A",
-        "text": "Increase Lambda reserved concurrency for the function",
+        "text": "Increase the reserved concurrency for the Lambda function to handle the bursts.",
         "correct": false,
-        "why": "This keeps an unnecessary layer and its cost, and still has account limits."
+        "why": "This keeps an unnecessary layer and its cost, and account concurrency limits still apply."
       },
       {
         "key": "B",
-        "text": "API Gateway direct service integration with SQS SendMessage",
+        "text": "Configure an API Gateway AWS service integration that calls SQS SendMessage directly.",
         "correct": true,
-        "why": "API Gateway can call SQS directly through a service integration, which removes the pass-through Lambda and its concurrency limits and cost, while SQS still buffers the load."
+        "why": "API Gateway can send to SQS directly, which removes the pass-through function and its limits and cost, while SQS still buffers the load."
       },
       {
         "key": "C",
-        "text": "Send requests to Kinesis through a Lambda proxy",
+        "text": "Have the Lambda function send the requests to Amazon Kinesis Data Streams instead of SQS.",
         "correct": false,
-        "why": "This still keeps the Lambda layer that causes the concurrency and cost problem."
+        "why": "This keeps the Lambda layer that causes the concurrency and cost problem."
       },
       {
         "key": "D",
-        "text": "Use an ALB with Lambda targets instead of API Gateway",
+        "text": "Replace API Gateway with an Application Load Balancer that has the Lambda function as its target.",
         "correct": false,
         "why": "Lambda is still invoked for every request."
       }
@@ -876,32 +876,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A mobile game needs a real-time global leaderboard showing each player's rank and the top 100 players. Scores change thousands of times per second. Computing ranks with ORDER BY queries on the relational database is too slow.",
-    "prompt": "Which solution provides the BEST performance?",
+    "stem": "A mobile game needs a real-time global leaderboard that shows each player's rank and the top 100 players. Scores change thousands of times per second. Calculating ranks with ORDER BY queries on the relational database is too slow.",
+    "prompt": "Which solution will provide the BEST performance?",
     "options": [
       {
         "key": "A",
-        "text": "Index the score column and cache ORDER BY results",
+        "text": "Index the score column, and cache the ORDER BY results for a few seconds.",
         "correct": false,
-        "why": "Caching helps briefly, but scores change thousands of times per second, so the cache is constantly stale."
+        "why": "Caching helps briefly, but with thousands of changes per second the cache is always out of date."
       },
       {
         "key": "B",
-        "text": "A DynamoDB GSI with score as the sort key",
+        "text": "Store scores in Amazon DynamoDB with a global secondary index that uses the score as its sort key.",
         "correct": false,
-        "why": "A GSI can return top scores, but computing each player's exact rank needs counting, which a sorted set does natively."
+        "why": "An index can return top scores, but finding each player's exact rank needs counting, which a sorted set does natively."
       },
       {
         "key": "C",
-        "text": "ElastiCache (Valkey or Redis OSS) sorted sets",
+        "text": "Store the scores in a sorted set in Amazon ElastiCache for Valkey or Redis OSS.",
         "correct": true,
-        "why": "Sorted sets keep members ordered by score in memory, so updates and rank or range queries are logarithmic-time operations with sub-millisecond latency."
+        "why": "Sorted sets keep members ordered by score in memory, so updates and rank lookups take well under a millisecond."
       },
       {
         "key": "D",
-        "text": "Store scores in S3 and query them with Athena",
+        "text": "Store the scores in Amazon S3, and query them with Amazon Athena.",
         "correct": false,
-        "why": "Athena queries take seconds and aren't suited to real-time ranking."
+        "why": "Athena queries take seconds, which is too slow for a real-time leaderboard."
       }
     ],
     "explanation": {
@@ -926,32 +926,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A product page loads 60 items from a DynamoDB table by primary key, using 60 sequential GetItem calls. Page latency is dominated by network round trips.",
-    "prompt": "Which change will MOST reduce latency?",
+    "stem": "A product page loads 60 items from an Amazon DynamoDB table by primary key by using 60 sequential GetItem calls. Network round trips account for most of the page's latency.",
+    "prompt": "Which change will reduce latency the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Run the 60 GetItem calls in parallel threads",
+        "text": "Run the 60 GetItem calls in parallel threads in the application.",
         "correct": false,
-        "why": "Parallel calls help, but 60 requests still add overhead; BatchGetItem does it in one round trip."
+        "why": "Parallel calls help, but 60 separate requests still add overhead, when one batch request does the same work."
       },
       {
         "key": "B",
-        "text": "Add DAX in front of the table",
+        "text": "Add a DynamoDB Accelerator (DAX) cluster in front of the table.",
         "correct": false,
-        "why": "DAX reduces each call's latency but still needs 60 sequential round trips."
+        "why": "DAX speeds up each call, but the page still makes 60 sequential round trips."
       },
       {
         "key": "C",
-        "text": "Use Query on a GSI containing the 60 items",
+        "text": "Query a global secondary index that contains the 60 items.",
         "correct": false,
-        "why": "The items are fetched by primary key and don't share a partition key, so a Query isn't possible."
+        "why": "The items don't share a partition key, so one Query can't return them."
       },
       {
         "key": "D",
-        "text": "Use BatchGetItem, retrying any unprocessed keys",
+        "text": "Use BatchGetItem requests, and retry any keys returned as unprocessed.",
         "correct": true,
-        "why": "BatchGetItem fetches many items in parallel on the service side in one round trip, which cuts total latency sharply."
+        "why": "BatchGetItem fetches up to 100 items in one round trip, which cuts total latency sharply."
       }
     ],
     "explanation": {
@@ -977,32 +977,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An Aurora PostgreSQL database shows periodic latency spikes. CloudWatch shows high CPU at those times, but the team can't tell which queries or wait events are responsible.",
-    "prompt": "Which tool helps identify the SQL statements and waits driving the database load?",
+    "stem": "An Amazon Aurora PostgreSQL database has periodic latency spikes. Amazon CloudWatch shows high CPU at those times, but the team can't tell which queries or wait events are responsible.",
+    "prompt": "Which solution will identify the SQL statements and wait events causing the load?",
     "options": [
       {
         "key": "A",
-        "text": "CloudWatch Database Insights (Performance Insights)",
+        "text": "Use CloudWatch Database Insights, which includes Performance Insights, for the cluster.",
         "correct": true,
-        "why": "This tooling breaks database load (average active sessions) down by SQL, waits and dimensions, so the queries behind the spikes are easy to find."
+        "why": "This breaks database load down by SQL statement, wait event and other dimensions, so the queries behind the spikes are easy to find."
       },
       {
         "key": "B",
-        "text": "Enhanced Monitoring on the DB instances",
+        "text": "Turn on Enhanced Monitoring for the DB instances in the cluster.",
         "correct": false,
-        "why": "Enhanced Monitoring shows OS-level metrics such as processes, but not which SQL statements or wait events drive load."
+        "why": "Enhanced Monitoring shows operating system metrics, not which SQL statements or wait events cause the load."
       },
       {
         "key": "C",
-        "text": "CloudWatch Logs Insights on the Aurora error log",
+        "text": "Publish the Aurora error log to CloudWatch Logs, and analyze it with Logs Insights.",
         "correct": false,
         "why": "The error log doesn't show query-level load or wait events."
       },
       {
         "key": "D",
-        "text": "AWS X-Ray traces for the application",
+        "text": "Instrument the application with AWS X-Ray, and review the traces during the spikes.",
         "correct": false,
-        "why": "X-Ray traces requests in the app, not the database's SQL load and wait events."
+        "why": "X-Ray traces requests through the application, not SQL load and wait events inside the database."
       }
     ],
     "explanation": {
@@ -1027,32 +1027,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's RDS for MySQL primary runs in us-east-1. A growing base of users in Europe experiences slow page loads, because every read query crosses the Atlantic. Writes can stay in us-east-1.",
-    "prompt": "Which change BEST improves read performance for European users?",
+    "stem": "A company's Amazon RDS for MySQL primary database runs in us-east-1. A growing number of users in Europe experience slow page loads because every read query crosses the Atlantic. Writes can stay in us-east-1.",
+    "prompt": "Which solution will improve read performance for European users the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Add ElastiCache in us-east-1 for read queries",
+        "text": "Add an Amazon ElastiCache cluster in us-east-1 to cache the read queries.",
         "correct": false,
         "why": "A cache in us-east-1 still forces every request across the Atlantic."
       },
       {
         "key": "B",
-        "text": "A cross-Region read replica in eu-west-1 for EU reads",
+        "text": "Create a cross-Region read replica in eu-west-1, and send European reads to it.",
         "correct": true,
-        "why": "A replica in Europe serves reads locally with low latency, while writes continue to go to the primary in us-east-1."
+        "why": "A replica in Europe serves reads locally with low latency, while writes still go to the primary in us-east-1."
       },
       {
         "key": "C",
-        "text": "Put CloudFront in front of the database endpoint",
+        "text": "Put an Amazon CloudFront distribution in front of the database endpoint.",
         "correct": false,
-        "why": "CloudFront delivers HTTP content; it can't front a MySQL database connection."
+        "why": "CloudFront delivers HTTP content. It can't sit in front of MySQL database connections."
       },
       {
         "key": "D",
-        "text": "Move the primary to eu-west-1 and replicate back",
+        "text": "Move the primary database to eu-west-1, and create a read replica in us-east-1.",
         "correct": false,
-        "why": "Moving writes to Europe slows the US users and isn't required, since writes can stay in us-east-1."
+        "why": "This slows writes for US users, and it isn't needed because writes can stay in us-east-1."
       }
     ],
     "explanation": {
@@ -1077,32 +1077,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A video-processing application on EC2 streams large files sequentially from a 2 TB gp3 volume. It needs about 600 MiB/s of throughput, but monitoring shows it's capped at 125 MiB/s. IOPS demands are modest.",
-    "prompt": "What is the MOST cost-effective way to raise throughput?",
+    "stem": "A video processing application on EC2 reads large files sequentially from a 2 TB gp3 volume. It needs about 600 MiB/s of throughput, but monitoring shows it's capped at 125 MiB/s. Its IOPS needs are modest.",
+    "prompt": "Which solution will raise throughput MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Change the volume to st1 Throughput Optimized HDD",
+        "text": "Change the volume to a Throughput Optimized HDD (st1) volume.",
         "correct": false,
-        "why": "st1 can reach 500 MiB/s only on large volumes, short of 600 MiB/s here, and conversion adds risk."
+        "why": "st1 tops out at 500 MiB/s, short of the 600 MiB/s needed."
       },
       {
         "key": "B",
-        "text": "Switch to io2 with very high provisioned IOPS",
+        "text": "Change the volume to io2 with very high provisioned IOPS.",
         "correct": false,
         "why": "The need is throughput, not IOPS, and io2 costs more."
       },
       {
         "key": "C",
-        "text": "Raise the gp3 volume's provisioned throughput",
+        "text": "Increase the gp3 volume's provisioned throughput with Elastic Volumes.",
         "correct": true,
-        "why": "gp3 lets you provision throughput independently of size and IOPS, beyond the 125 MiB/s baseline, and the change happens online."
+        "why": "gp3 lets you provision throughput separately from size and IOPS, beyond the 125 MiB/s baseline, and the change happens online."
       },
       {
         "key": "D",
-        "text": "Double the gp3 volume size to 4 TB",
+        "text": "Increase the gp3 volume's size from 2 TB to 4 TB.",
         "correct": false,
-        "why": "gp3 throughput is provisioned separately; more capacity doesn't raise it above 125 MiB/s."
+        "why": "gp3 throughput is provisioned separately, so more capacity doesn't raise it above 125 MiB/s."
       }
     ],
     "explanation": {
@@ -1127,32 +1127,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A data-processing application on EC2 reads terabytes of large existing files from an S3 bucket using standard file operations (open and read), and writes new output files. It doesn't need to modify files in place, rename directories or hold file locks. The team wants high throughput without copying data to EBS or EFS first.",
-    "prompt": "Which option is the BEST fit?",
+    "stem": "A data processing application on EC2 reads terabytes of large existing files from an Amazon S3 bucket by using standard file operations, and it writes new output files. It doesn't modify files in place, rename directories or use file locks. The team wants high throughput without copying the data to EBS or EFS first.",
+    "prompt": "Which solution is the BEST fit?",
     "options": [
       {
         "key": "A",
-        "text": "Copy the data to FSx for Lustre before each run",
+        "text": "Copy the data to an Amazon FSx for Lustre file system before each run.",
         "correct": false,
-        "why": "Lustre gives high throughput but means creating a file system and loading data, which the team wants to avoid."
+        "why": "Lustre gives high throughput, but it means creating a file system and loading data, which the team wants to avoid."
       },
       {
         "key": "B",
-        "text": "Mount the bucket with an S3 File Gateway",
+        "text": "Mount the bucket on the instances through an Amazon S3 File Gateway.",
         "correct": false,
-        "why": "File Gateway adds a gateway appliance and a cache in the data path, which limits throughput."
+        "why": "File Gateway adds a gateway and cache in the data path, which limits throughput."
       },
       {
         "key": "C",
-        "text": "Copy all data to an EBS volume before processing",
+        "text": "Copy all the data to an EBS volume before processing starts.",
         "correct": false,
         "why": "Copying terabytes adds time and storage cost, which the team wants to avoid."
       },
       {
         "key": "D",
-        "text": "Mountpoint for Amazon S3 on the instances",
+        "text": "Mount the bucket on the instances with Mountpoint for Amazon S3.",
         "correct": true,
-        "why": "Mountpoint translates file reads and new-file writes into S3 API calls with high throughput. It's designed for read-heavy workloads that don't need full POSIX semantics such as in-place edits or locking."
+        "why": "Mountpoint turns file reads and new-file writes into S3 API calls with high throughput, and it suits workloads that don't need full POSIX features."
       }
     ],
     "explanation": {
@@ -1177,32 +1177,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A web tier's instances become slow when each handles more than about 1,000 requests per minute, although CPU stays moderate because the app is I/O-bound. Scaling on CPU utilization reacts too late.",
-    "prompt": "Which scaling metric should be used for target tracking?",
+    "stem": "A web tier's instances slow down when each one handles more than about 1,000 requests per minute, although CPU stays moderate because the application is I/O-bound. Scaling on CPU utilization reacts too late.",
+    "prompt": "Which target tracking scaling policy will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "ALBRequestCountPerTarget at about 1,000",
+        "text": "Track ALBRequestCountPerTarget with a target of about 1,000 requests per minute.",
         "correct": true,
-        "why": "Request count per target directly measures the load that degrades performance, so the group scales out before instances saturate."
+        "why": "Requests per target measure the load that actually slows the instances, so the group scales out before they saturate."
       },
       {
         "key": "B",
-        "text": "Average NetworkIn per instance in the group",
+        "text": "Track the average NetworkIn per instance with a target based on recent traffic.",
         "correct": false,
-        "why": "Network traffic correlates loosely with requests but doesn't track the known 1,000 request limit."
+        "why": "Network traffic loosely follows requests, but it doesn't track the known limit of 1,000 requests."
       },
       {
         "key": "C",
-        "text": "Average CPU utilization at 40%",
+        "text": "Track average CPU utilization with a lower target of 40%.",
         "correct": false,
-        "why": "A lower CPU target scales earlier but still doesn't measure the I/O-bound request load."
+        "why": "A lower CPU target scales earlier, but it still doesn't measure the I/O-bound request load."
       },
       {
         "key": "D",
-        "text": "Target response time reported by the ALB",
+        "text": "Track the load balancer's TargetResponseTime with a target of 200 ms.",
         "correct": false,
-        "why": "Target tracking can't use latency directly, and latency reacts after users are already affected."
+        "why": "Response time doesn't fall in proportion as instances are added, and it rises only after users are affected."
       }
     ],
     "explanation": {
@@ -1227,30 +1227,30 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An ECS service on Fargate runs a fixed 4 tasks. During business hours, CPU on all tasks exceeds 85% and response times degrade. At night, the tasks are nearly idle.",
-    "prompt": "What should the solutions architect configure?",
+    "stem": "An Amazon ECS service on AWS Fargate runs a fixed 4 tasks. During business hours, CPU on all tasks goes above 85%, and response times degrade. At night, the tasks are nearly idle.",
+    "prompt": "Which solution will meet these requirements MOST effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Scheduled scaling: 8 tasks by day, 2 at night",
+        "text": "Use scheduled scaling to run 8 tasks during business hours and 2 tasks at night.",
         "correct": false,
-        "why": "Schedules help but don't react to unexpected peaks or quiet days."
+        "why": "Schedules help, but they don't react to unexpected peaks or quiet days."
       },
       {
         "key": "B",
-        "text": "ECS Service Auto Scaling with target tracking",
+        "text": "Configure ECS Service Auto Scaling with a target tracking policy on average CPU utilization.",
         "correct": true,
-        "why": "Service Auto Scaling adjusts the desired task count to keep the metric at its target, adding tasks under load and removing them when idle."
+        "why": "Service Auto Scaling changes the number of tasks to keep CPU near the target, adding tasks under load and removing them when idle."
       },
       {
         "key": "C",
-        "text": "Move the service to larger EC2 container instances",
+        "text": "Move the service to larger EC2 container instances in an ECS cluster.",
         "correct": false,
-        "why": "The service runs on Fargate; instance size doesn't add tasks."
+        "why": "The service runs on Fargate, and larger instances don't add tasks."
       },
       {
         "key": "D",
-        "text": "Increase each task's CPU and memory permanently",
+        "text": "Permanently double each task's CPU and memory settings.",
         "correct": false,
         "why": "Bigger tasks cost more at night and may still saturate at peak."
       }
@@ -1277,32 +1277,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's microservices communicate with gRPC over HTTP/2. It wants a managed layer-7 load balancer that can route gRPC traffic by service and method path, and health-check targets using gRPC status codes.",
-    "prompt": "Which load balancer supports this natively?",
+    "stem": "A company's microservices communicate with gRPC over HTTP/2. The company wants a managed layer 7 load balancer that can route gRPC traffic by service and method, and health-check targets by using gRPC status codes.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Network Load Balancer with TLS listeners",
+        "text": "A Network Load Balancer with TLS listeners in front of the services.",
         "correct": false,
-        "why": "NLB balances at layer 4 and can't route by gRPC service and method or use gRPC health codes."
+        "why": "An NLB works at layer 4, so it can't route by gRPC service and method or use gRPC health codes."
       },
       {
         "key": "B",
-        "text": "Classic Load Balancer with HTTPS listeners",
+        "text": "A Classic Load Balancer with HTTPS listeners in front of the services.",
         "correct": false,
-        "why": "CLB doesn't support gRPC routing or HTTP/2 to targets."
+        "why": "Classic Load Balancers don't support gRPC routing or HTTP/2 to targets."
       },
       {
         "key": "C",
-        "text": "ALB with a gRPC target group protocol version",
+        "text": "An Application Load Balancer with target groups that use the gRPC protocol version.",
         "correct": true,
-        "why": "ALB supports end-to-end HTTP/2 and gRPC, routing on gRPC service and method paths, and gRPC-specific health checks."
+        "why": "ALBs support gRPC end to end, route by gRPC service and method paths, and run gRPC health checks."
       },
       {
         "key": "D",
-        "text": "Gateway Load Balancer with GENEVE targets",
+        "text": "A Gateway Load Balancer with the services registered as targets.",
         "correct": false,
-        "why": "Gateway Load Balancer inserts virtual appliances; it doesn't route application traffic by path."
+        "why": "Gateway Load Balancers insert virtual appliances such as firewalls. They don't route application requests."
       }
     ],
     "explanation": {
@@ -1327,32 +1327,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Analysts want to run a single SQL query that joins clickstream data in S3 with customer records in an Amazon RDS for PostgreSQL database and product data in DynamoDB, without first copying the RDS and DynamoDB data into S3.",
-    "prompt": "Which feature enables this?",
+    "stem": "Analysts want to run one SQL query that joins clickstream data in Amazon S3 with customer records in an Amazon RDS for PostgreSQL database and product data in Amazon DynamoDB. They don't want to copy the RDS and DynamoDB data into S3 first.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Redshift Spectrum with external tables in the catalog",
+        "text": "Use Amazon Redshift Spectrum with external tables defined in the AWS Glue Data Catalog.",
         "correct": false,
-        "why": "Spectrum queries S3 data from Redshift; it doesn't reach RDS or DynamoDB directly."
+        "why": "Spectrum lets Redshift query S3 data, but it can't reach RDS or DynamoDB directly."
       },
       {
         "key": "B",
-        "text": "AWS Glue ETL jobs that join the sources",
+        "text": "Run AWS Glue ETL jobs that join the three sources and write the results to S3.",
         "correct": false,
         "why": "Glue would copy and transform the data, which the analysts want to avoid."
       },
       {
         "key": "C",
-        "text": "AWS DataSync tasks that copy the sources",
+        "text": "Use AWS DataSync tasks to copy the RDS and DynamoDB data next to the clickstream data.",
         "correct": false,
-        "why": "DataSync moves files; it doesn't run SQL across sources."
+        "why": "DataSync moves files and objects. It can't copy database tables or run SQL across sources."
       },
       {
         "key": "D",
-        "text": "Athena federated query with data source connectors",
+        "text": "Use Amazon Athena federated queries with data source connectors for RDS and DynamoDB.",
         "correct": true,
-        "why": "Federated queries let Athena query data in place across relational, NoSQL and other sources through connectors, and join the results with S3 data."
+        "why": "Federated queries let Athena read data where it lives through connectors and join it with S3 data in one query."
       }
     ],
     "explanation": {
@@ -1377,30 +1377,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Executive dashboards on Amazon Redshift run the same complex aggregation queries (joins across five large tables with GROUP BY) hundreds of times per hour. Each run takes about 40 seconds, while the underlying data changes only every 15 minutes.",
-    "prompt": "Which Redshift feature will MOST improve dashboard response times?",
+    "stem": "Executive dashboards on Amazon Redshift run the same complex aggregation queries, with joins across five large tables and GROUP BY clauses, hundreds of times an hour. Each run takes about 40 seconds, while the underlying data changes only every 15 minutes.",
+    "prompt": "Which solution will improve dashboard response times the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Materialized views with automatic refresh",
+        "text": "Create materialized views for the dashboard queries with automatic refresh turned on.",
         "correct": true,
-        "why": "Materialized views precompute and store the results, so dashboard queries read small precomputed tables in milliseconds to seconds, and refresh keeps them current."
+        "why": "Materialized views store precomputed results, so dashboards read small result sets in seconds or less, and refresh keeps them current."
       },
       {
         "key": "B",
-        "text": "Enable concurrency scaling for the dashboards",
+        "text": "Turn on concurrency scaling for the queue that runs the dashboard queries.",
         "correct": false,
-        "why": "Concurrency scaling handles more simultaneous queries, but each still takes 40 seconds."
+        "why": "Concurrency scaling runs more queries at once, but each one still takes 40 seconds."
       },
       {
         "key": "C",
-        "text": "Enable short query acceleration",
+        "text": "Turn on short query acceleration for the cluster.",
         "correct": false,
-        "why": "SQA prioritizes short queries; these are long, complex aggregations."
+        "why": "Short query acceleration helps short queries. These are long, complex aggregations."
       },
       {
         "key": "D",
-        "text": "Use Redshift Spectrum for the five tables",
+        "text": "Move the five tables to Amazon S3, and query them with Redshift Spectrum.",
         "correct": false,
         "why": "Querying data in S3 is usually slower than local tables and doesn't reuse results."
       }
@@ -1428,38 +1428,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "In an Amazon Redshift warehouse, queries that join a 5-billion-row sales fact table to a 50-million-row customer table on customer_id spend most of their time redistributing data between nodes. Most queries also filter sales by a recent date range.",
-    "prompt": "Which TWO table design changes will MOST improve these queries? (Select TWO.)",
+    "stem": "In an Amazon Redshift warehouse, queries that join a 5-billion-row sales fact table to a 50-million-row customer table on customer_id spend most of their time moving data between nodes. Most queries also filter sales by a recent date range.",
+    "prompt": "Which combination of table design changes will improve these queries the MOST? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Use KEY distribution on customer_id for both the sales and customer tables, so matching rows are co-located on the same slices.",
+        "text": "Use KEY distribution on customer_id for both the sales table and the customer table.",
         "correct": true,
-        "why": "Co-locating join keys avoids shuffling billions of rows across the network during joins."
+        "why": "Matching rows are stored on the same slices, so the join doesn't have to move billions of rows across the network."
       },
       {
         "key": "B",
-        "text": "Define sale_date as the sort key on the sales table.",
+        "text": "Define sale_date as the sort key of the sales table.",
         "correct": true,
-        "why": "A date sort key lets Redshift skip blocks outside the filtered range (zone maps), which reduces I/O dramatically."
+        "why": "A date sort key lets Redshift skip blocks outside the date range, which greatly reduces I/O."
       },
       {
         "key": "C",
-        "text": "Use EVEN distribution for both tables to balance the slices",
+        "text": "Use EVEN distribution for both tables so that rows are balanced across slices.",
         "correct": false,
-        "why": "EVEN spreads rows evenly but doesn't co-locate matching customer_id rows, so the join still redistributes data."
+        "why": "EVEN balances rows but doesn't place matching customer_id rows together, so the join still moves data."
       },
       {
         "key": "D",
-        "text": "Use ALL distribution for the 5-billion-row sales table",
+        "text": "Use ALL distribution for the sales table so that every node has a full copy.",
         "correct": false,
-        "why": "ALL copies the entire table to every node. It suits small dimension tables, not huge fact tables."
+        "why": "ALL copies the entire table to every node. It suits small dimension tables, not a 5-billion-row fact table."
       },
       {
         "key": "E",
-        "text": "Define customer_id as the sort key on the customer table",
+        "text": "Define customer_id as the sort key of the customer table.",
         "correct": false,
-        "why": "A sort key helps range filters on that table but doesn't stop redistribution for the join."
+        "why": "This helps range filters on the customer table, but it doesn't stop data movement during the join."
       }
     ],
     "explanation": {
@@ -1485,31 +1485,31 @@
     "difficulty": "medium",
     "type": "single",
     "stem": "A startup is adding log search and a product search feature. Query volume is unpredictable, spiking during launches and very low otherwise. The team doesn't want to size, scale or manage OpenSearch clusters, shards or instance types.",
-    "prompt": "Which option BEST meets these requirements?",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "A provisioned OpenSearch domain sized for peak load",
+        "text": "Create a provisioned Amazon OpenSearch Service domain sized for the peak load.",
         "correct": false,
-        "why": "This pays for peak capacity all the time and requires cluster management."
+        "why": "This pays for peak capacity all the time, and the team still has to manage the cluster."
       },
       {
         "key": "B",
-        "text": "OpenSearch Serverless search and time-series collections",
+        "text": "Use Amazon OpenSearch Serverless with a search collection and a time series collection.",
         "correct": true,
-        "why": "OpenSearch Serverless scales compute capacity automatically for indexing and search, with no clusters or shards to manage, which suits variable workloads."
+        "why": "OpenSearch Serverless scales indexing and search capacity automatically, with no clusters or shards to manage."
       },
       {
         "key": "C",
-        "text": "OpenSearch on EC2 with an Auto Scaling group",
+        "text": "Run OpenSearch on EC2 instances in an Auto Scaling group that scales on CPU.",
         "correct": false,
-        "why": "The team would be managing clusters, shards and instances, which it wants to avoid."
+        "why": "The team would manage clusters, shards and instances, which it wants to avoid."
       },
       {
         "key": "D",
-        "text": "Amazon Kendra indexes for the logs and products",
+        "text": "Create Amazon Kendra indexes for the logs and the product catalog.",
         "correct": false,
-        "why": "Kendra is for enterprise document search, not log analytics or product search with facets."
+        "why": "Kendra searches enterprise documents. It isn't built for log analytics or faceted product search."
       }
     ],
     "explanation": {
@@ -1534,32 +1534,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "IoT gateways send millions of tiny (200-byte) records per second to Kinesis Data Streams using individual PutRecord calls. The stream hits the 1,000 records per second per shard limit long before reaching the 1 MB per second limit, forcing the company to over-provision shards.",
-    "prompt": "Which change improves throughput efficiency the MOST?",
+    "stem": "IoT gateways send millions of tiny, 200-byte records per second to Amazon Kinesis Data Streams by using individual PutRecord calls. The stream reaches the limit of 1,000 records per second per shard long before the 1 MB per second limit, so the company over-provisions shards.",
+    "prompt": "Which change will improve throughput efficiency the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Use PutRecords to send up to 500 records per call",
+        "text": "Use PutRecords requests to send up to 500 records in each call.",
         "correct": false,
-        "why": "Batching cuts API calls, but each 200-byte record still counts against the 1,000 records per second per shard limit."
+        "why": "Batching cuts API calls, but each 200-byte record still counts against the 1,000 records per second limit."
       },
       {
         "key": "B",
-        "text": "Enable enhanced fan-out for every consumer",
+        "text": "Turn on enhanced fan-out for every consumer of the stream.",
         "correct": false,
-        "why": "Enhanced fan-out improves reads, not the write record rate."
+        "why": "Enhanced fan-out improves reads. It doesn't change the write limits."
       },
       {
         "key": "C",
-        "text": "Use the KPL with aggregation; deaggregate in the KCL",
+        "text": "Use the Kinesis Producer Library to aggregate many small records into each Kinesis record.",
         "correct": true,
-        "why": "Aggregation packs many small user records into each Kinesis record, which uses the per-shard byte capacity instead of hitting the record-count limit, so far fewer shards are needed."
+        "why": "Aggregation packs many small records into each Kinesis record, so shards fill up by bytes instead of hitting the record count limit."
       },
       {
         "key": "D",
-        "text": "Switch the stream to on-demand capacity mode",
+        "text": "Switch the stream to on-demand capacity mode so that shards are added automatically.",
         "correct": false,
-        "why": "On-demand scales shards automatically, but you still pay for the shards the record count requires."
+        "why": "On-demand mode adds shards automatically, but the record count still requires the same number of shards."
       }
     ],
     "explanation": {
@@ -1585,32 +1585,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A utility company is connecting 2 million smart meters that send small readings every minute over MQTT and occasionally receive commands. It needs secure device authentication, a managed message broker that scales to millions of connections, and routing of messages to AWS services.",
-    "prompt": "Which service should be the device entry point?",
+    "stem": "A utility company is connecting 2 million smart meters that send small readings every minute over MQTT and sometimes receive commands. It needs secure device authentication, a managed message broker that scales to millions of connections, and routing of messages to AWS services.",
+    "prompt": "Which service should be the entry point for the devices?",
     "options": [
       {
         "key": "A",
-        "text": "Application Load Balancer to EC2 MQTT brokers",
+        "text": "An Application Load Balancer in front of MQTT brokers running on EC2 instances.",
         "correct": false,
-        "why": "Self-managing brokers for 2 million devices adds major operational burden."
+        "why": "Running your own brokers for 2 million devices is a major operational burden."
       },
       {
         "key": "B",
-        "text": "Amazon API Gateway REST API",
+        "text": "An Amazon API Gateway REST API that the meters call for each reading.",
         "correct": false,
-        "why": "REST polling doesn't fit persistent MQTT device connections and commands."
+        "why": "REST requests don't fit persistent MQTT connections or sending commands to devices."
       },
       {
         "key": "C",
-        "text": "Amazon SQS",
+        "text": "An Amazon SQS queue that the meters send readings to directly.",
         "correct": false,
-        "why": "SQS doesn't speak MQTT and doesn't manage device identities or bidirectional messaging."
+        "why": "SQS doesn't support MQTT, device identities or sending commands back to devices."
       },
       {
         "key": "D",
-        "text": "AWS IoT Core",
+        "text": "AWS IoT Core, with a rule that routes readings to other AWS services.",
         "correct": true,
-        "why": "IoT Core provides a managed MQTT broker for millions of devices, X.509 certificate-based authentication, and a rules engine that routes messages to services like Kinesis, S3, DynamoDB and Lambda."
+        "why": "IoT Core provides a managed MQTT broker for millions of devices, certificate-based authentication, and rules that route messages to AWS services."
       }
     ],
     "explanation": {
@@ -1635,32 +1635,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company wants application logs from hundreds of services to be searchable in Amazon OpenSearch Service within about a minute of being generated, with failed deliveries backed up to S3, and without writing or managing consumer applications.",
-    "prompt": "Which ingestion approach BEST fits?",
+    "stem": "A company wants application logs from hundreds of services to be searchable in Amazon OpenSearch Service within about a minute of being generated. Failed deliveries must be backed up to Amazon S3, and the company doesn't want to write or manage consumer applications.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Data Firehose to OpenSearch with S3 backup",
+        "text": "Send the logs to Amazon Data Firehose with OpenSearch Service as the destination and S3 backup turned on.",
         "correct": true,
-        "why": "Firehose buffers and delivers streaming data to OpenSearch automatically, with retries, optional Lambda transformation and S3 backup, and needs no consumer code."
+        "why": "Firehose buffers and delivers streaming data to OpenSearch automatically, with retries and S3 backup, and needs no consumer code."
       },
       {
         "key": "B",
-        "text": "CloudWatch Logs subscription filters to a Lambda function",
+        "text": "Send the logs to CloudWatch Logs, and use subscription filters to invoke a Lambda function that indexes them.",
         "correct": false,
-        "why": "This works but involves a Lambda function to write and manage for delivery and retries."
+        "why": "This works, but the Lambda function has to be written and maintained, including delivery and retries."
       },
       {
         "key": "C",
-        "text": "Nightly batch uploads to OpenSearch from S3",
+        "text": "Upload the logs to S3, and load them into OpenSearch Service with a nightly batch job.",
         "correct": false,
-        "why": "Nightly batches don't meet the roughly one-minute freshness requirement."
+        "why": "Nightly batches don't meet the requirement for logs to be searchable within a minute."
       },
       {
         "key": "D",
-        "text": "A Kinesis Client Library application on EC2",
+        "text": "Send the logs to Kinesis Data Streams, and run a Kinesis Client Library application on EC2 to index them.",
         "correct": false,
-        "why": "This works but requires building and operating consumers, which the team wants to avoid."
+        "why": "This works, but the team would have to build and operate the consumer."
       }
     ],
     "explanation": {
@@ -1685,32 +1685,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An hourly AWS Glue ETL job reprocesses all files in an S3 prefix every run, although only new files arrived since the last run. Runtime and cost grow as the prefix accumulates data.",
-    "prompt": "Which Glue feature enables processing only new data?",
+    "stem": "An hourly AWS Glue ETL job reprocesses every file in an S3 prefix on each run, although only some files are new since the last run. Run time and cost keep growing as the prefix accumulates data.",
+    "prompt": "Which solution will make the job process only new data?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Transfer Acceleration",
+        "text": "Turn on S3 Transfer Acceleration for the bucket that the job reads from.",
         "correct": false,
-        "why": "Acceleration doesn't affect which files are processed."
+        "why": "Transfer Acceleration doesn't change which files the job processes."
       },
       {
         "key": "B",
-        "text": "Glue job bookmarks",
+        "text": "Turn on job bookmarks for the Glue job.",
         "correct": true,
-        "why": "Job bookmarks persist state about processed data, so later runs process only new or changed files, which cuts runtime and cost."
+        "why": "Job bookmarks record which data has been processed, so later runs pick up only new files, which cuts run time and cost."
       },
       {
         "key": "C",
-        "text": "Increasing the number of Glue workers",
+        "text": "Increase the number of workers assigned to the Glue job.",
         "correct": false,
-        "why": "More workers speed up reprocessing but still process everything."
+        "why": "More workers reprocess everything faster, but they still reprocess everything."
       },
       {
         "key": "D",
-        "text": "Glue crawlers running more often",
+        "text": "Run a Glue crawler on the prefix before each job run.",
         "correct": false,
-        "why": "Crawlers update catalog schemas and partitions but don't control which data an ETL job processes."
+        "why": "Crawlers update schemas and partitions in the catalog. They don't control which data a job processes."
       }
     ],
     "explanation": {
@@ -1735,30 +1735,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A data science team runs Apache Spark jobs a few times per week, with widely varying sizes. Keeping an EMR cluster running between jobs is wasteful, and the team doesn't want to tune cluster sizes for each job.",
-    "prompt": "Which option BEST fits?",
+    "stem": "A data science team runs Apache Spark jobs a few times a week, and the jobs vary widely in size. Keeping an Amazon EMR cluster running between jobs is wasteful, and the team doesn't want to tune cluster sizes for each job.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Glue Spark jobs with auto scaling",
+        "text": "Rewrite the jobs as AWS Glue ETL jobs with auto scaling turned on.",
         "correct": false,
-        "why": "Glue runs serverless Spark too, but it's designed for ETL with Glue's runtime; EMR Serverless runs open-source Spark apps directly."
+        "why": "Glue also runs serverless Spark, but it's built around Glue's ETL runtime, so the jobs would need rework."
       },
       {
         "key": "B",
-        "text": "Amazon Athena for Apache Spark notebooks",
+        "text": "Run the jobs interactively in Amazon Athena for Apache Spark notebooks.",
         "correct": false,
-        "why": "Athena Spark is for interactive notebook analysis rather than scheduled production jobs."
+        "why": "Athena Spark notebooks are for interactive analysis, not scheduled production jobs."
       },
       {
         "key": "C",
-        "text": "Amazon EMR Serverless",
+        "text": "Run the jobs on Amazon EMR Serverless.",
         "correct": true,
-        "why": "EMR Serverless runs Spark and Hive jobs without provisioning clusters, scaling resources automatically per job and billing only for resources used during execution."
+        "why": "EMR Serverless runs Spark jobs without clusters, scales resources for each job, and bills only while jobs run."
       },
       {
         "key": "D",
-        "text": "A permanently running EMR cluster sized for the largest job",
+        "text": "Keep one EMR cluster running all the time, sized for the largest job.",
         "correct": false,
         "why": "This pays for idle capacity between infrequent jobs."
       }
@@ -1785,38 +1785,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A company's engineering team spends months building and operating a self-managed search cluster, a custom message queue and a homegrown ML inference server, and deploys only in one Region even though half its users are overseas.",
-    "prompt": "Which TWO Well-Architected performance efficiency design principles would MOST help? (Select TWO.)",
+    "stem": "A company's engineering team spends months building and running a self-managed search cluster, a custom message queue and a homegrown ML inference server. It deploys in only one Region, though half of its users are overseas.",
+    "prompt": "Which TWO AWS Well-Architected performance efficiency design principles would help the MOST? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Democratize advanced technologies: consume managed services (OpenSearch, SQS, SageMaker or Bedrock) instead of building and operating them.",
+        "text": "Democratize advanced technologies by using managed services such as OpenSearch Service, SQS and SageMaker.",
         "correct": true,
-        "why": "Managed services let teams use complex technology as a service, freeing time for product work."
+        "why": "Managed services let the team use complex technology without building and running it, freeing time for product work."
       },
       {
         "key": "B",
-        "text": "Run everything on self-managed EC2 for maximum control",
+        "text": "Run every component on self-managed EC2 instances to keep full control over performance tuning.",
         "correct": false,
-        "why": "This contradicts the principle of using serverless and managed services where they fit."
+        "why": "This contradicts the principle of using managed and serverless services where they fit."
       },
       {
         "key": "C",
-        "text": "Go global in minutes: deploy in multiple Regions or use edge services to reduce latency for overseas users.",
+        "text": "Go global in minutes by deploying in more Regions or using edge services near overseas users.",
         "correct": true,
-        "why": "AWS's global footprint lets you serve users close to where they are, with lower latency, quickly."
+        "why": "AWS's global footprint lets you serve users from nearby locations with lower latency, quickly."
       },
       {
         "key": "D",
-        "text": "Build a custom solution first, then adopt managed services",
+        "text": "Build custom solutions first, and move to managed services after the product is stable.",
         "correct": false,
-        "why": "This delays benefits and keeps the team running undifferentiated infrastructure."
+        "why": "This delays the benefits and keeps the team running undifferentiated infrastructure."
       },
       {
         "key": "E",
-        "text": "Use the largest instance types to absorb overseas latency",
+        "text": "Use the largest instance types available so that overseas users get faster responses.",
         "correct": false,
-        "why": "Bigger instances don't reduce network distance to overseas users."
+        "why": "Bigger instances don't reduce the network distance to overseas users."
       }
     ],
     "explanation": {

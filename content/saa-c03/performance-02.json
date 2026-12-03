@@ -9,32 +9,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A retailer is moving a self-managed in-memory analytics database to Amazon EC2. The database needs about 1 TB of RAM per node but only moderate CPU. Benchmarks show performance is limited entirely by available memory.",
+    "stem": "A retailer is moving a self-managed in-memory analytics database to Amazon EC2. Each node needs about 1 TB of RAM but only moderate CPU. Benchmarks show that performance is limited entirely by the amount of available memory.",
     "prompt": "Which EC2 instance family is the BEST fit?",
     "options": [
       {
         "key": "A",
-        "text": "Storage optimized (I family) with local NVMe",
+        "text": "Storage optimized instances, such as the I family, with local NVMe storage.",
         "correct": false,
-        "why": "I instances target high local NVMe I/O, not very large RAM."
+        "why": "I instances are built for high local disk I/O, not very large amounts of RAM."
       },
       {
         "key": "B",
-        "text": "Compute optimized (C family) with the most vCPUs",
+        "text": "Compute optimized instances, such as the C family, with the most vCPUs available.",
         "correct": false,
-        "why": "C instances maximize CPU per dollar with relatively little memory per vCPU, the opposite of this workload's profile."
+        "why": "C instances maximize CPU with relatively little memory per vCPU, the opposite of what this workload needs."
       },
       {
         "key": "C",
-        "text": "Accelerated computing (P family) with GPUs",
+        "text": "Accelerated computing instances, such as the P family, with GPUs.",
         "correct": false,
-        "why": "GPU instances target ML and graphics; their memory per dollar is poor for a memory-bound database."
+        "why": "GPU instances are built for machine learning and graphics, and they offer poor memory per dollar for this database."
       },
       {
         "key": "D",
-        "text": "Memory optimized (R or X family)",
+        "text": "Memory optimized instances, such as the R or X family.",
         "correct": true,
-        "why": "Memory-optimized families offer the highest memory-to-vCPU ratios, which suits in-memory databases, large caches and real-time big data analytics."
+        "why": "Memory optimized families offer the most memory per vCPU, which suits in-memory databases and large caches."
       }
     ],
     "explanation": {
@@ -60,32 +60,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A SaaS company runs a Java microservice fleet on x86 M-family instances. The code has no native x86 dependencies. The company wants better price performance for the same workload with minimal changes.",
-    "prompt": "What should a solutions architect recommend?",
+    "stem": "A SaaS company runs a fleet of Java microservices on x86-based M-family EC2 instances. The code has no native x86 dependencies. The company wants better price performance for the same workload with minimal changes.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Move to Graviton instances (such as M7g) after Arm testing",
+        "text": "Move the services to Graviton-based instances, such as M7g, after testing them on Arm.",
         "correct": true,
-        "why": "Graviton processors offer better price performance than comparable x86 instances for many workloads, and JVM-based apps usually run on Arm with little or no change."
+        "why": "Graviton offers better price performance than comparable x86 instances for many workloads, and Java apps usually run on Arm with little or no change."
       },
       {
         "key": "B",
-        "text": "Add more M-family instances of the same type and size",
+        "text": "Add more M-family instances of the same type and size to the fleet.",
         "correct": false,
-        "why": "This adds capacity at the same unit price rather than improving price performance."
+        "why": "This adds capacity at the same price per instance. It doesn't improve price performance."
       },
       {
         "key": "C",
-        "text": "Move to burstable T instances in unlimited mode",
+        "text": "Move the services to burstable T-family instances in unlimited mode.",
         "correct": false,
-        "why": "Steady microservice traffic would exhaust CPU credits, and performance or cost would suffer."
+        "why": "Steady microservice traffic would use up CPU credits, so performance or cost would suffer."
       },
       {
         "key": "D",
-        "text": "Move to the newest x86 generation, such as M7i",
+        "text": "Move the services to the newest x86-based generation, such as M7i.",
         "correct": false,
-        "why": "A newer x86 generation helps somewhat, but Graviton typically offers better price performance for JVM workloads."
+        "why": "A newer x86 generation helps somewhat, but Graviton usually gives better price performance for Java workloads."
       }
     ],
     "explanation": {
@@ -111,32 +111,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A financial data feed handler on EC2 needs the highest possible packets per second, lower network jitter and higher bandwidth between instances. The team is using an older instance type with default networking.",
-    "prompt": "Which change will MOST improve network performance?",
+    "stem": "A financial data feed handler runs on EC2 and needs the highest possible packets per second, lower network jitter and higher bandwidth between instances. The team currently uses an older instance type with default networking.",
+    "prompt": "Which change will improve network performance the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Place the instances in a spread placement group",
+        "text": "Launch the instances in a spread placement group so that each runs on separate hardware.",
         "correct": false,
-        "why": "Spreading instances across distinct hardware improves fault isolation, not packet rate or jitter."
+        "why": "Spreading instances improves fault isolation, not packet rate or jitter."
       },
       {
         "key": "B",
-        "text": "Use a current-generation instance with ENA enhanced networking",
+        "text": "Move to a current-generation instance type with enhanced networking through the Elastic Network Adapter (ENA).",
         "correct": true,
-        "why": "Enhanced networking uses SR-IOV to give higher bandwidth, higher packets per second and consistently lower latency and jitter than traditional virtualized networking."
+        "why": "Enhanced networking gives higher bandwidth, more packets per second and lower, more consistent latency than older virtualized networking."
       },
       {
         "key": "C",
-        "text": "Attach additional Elastic Network Interfaces to each instance",
+        "text": "Attach several additional elastic network interfaces to each of the existing instances.",
         "correct": false,
-        "why": "More ENIs add addresses and network segments but don't raise per-instance packet rate on older virtualized networking."
+        "why": "More network interfaces add addresses, but they don't raise the packet rate of older virtualized networking."
       },
       {
         "key": "D",
-        "text": "Use larger, Provisioned IOPS EBS volumes on each instance",
+        "text": "Attach larger Provisioned IOPS EBS volumes to each instance.",
         "correct": false,
-        "why": "EBS size affects storage performance, not inter-instance networking."
+        "why": "EBS volumes affect storage performance, not networking between instances."
       }
     ],
     "explanation": {
@@ -161,32 +161,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company runs five critical ZooKeeper nodes in one Availability Zone for low latency. It wants to minimize the risk that a single hardware failure takes down more than one node.",
-    "prompt": "Which placement strategy should be used?",
+    "stem": "A company runs five critical Apache ZooKeeper nodes in one Availability Zone for low latency. It wants to minimize the risk that a single hardware failure takes down more than one node.",
+    "prompt": "Which placement strategy will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Partition placement group with one partition",
+        "text": "Launch all five nodes into a partition placement group with a single partition.",
         "correct": false,
-        "why": "Putting all nodes in one partition means they can share racks, which gives no isolation."
+        "why": "With one partition, the nodes can share racks, so there's no isolation between them."
       },
       {
         "key": "B",
-        "text": "No placement group",
+        "text": "Launch the nodes without a placement group, and let EC2 choose the hosts.",
         "correct": false,
-        "why": "Default placement doesn't guarantee that nodes are on separate hardware."
+        "why": "Default placement doesn't guarantee that the nodes run on separate hardware."
       },
       {
         "key": "C",
-        "text": "Spread placement group",
+        "text": "Launch the nodes into a spread placement group in the Availability Zone.",
         "correct": true,
-        "why": "A spread placement group places each instance on distinct underlying hardware (separate racks with their own network and power), so one hardware failure affects at most one node. The limit is 7 running instances per AZ per group."
+        "why": "A spread group puts each instance on separate racks with their own network and power, so one hardware failure affects at most one node."
       },
       {
         "key": "D",
-        "text": "Cluster placement group",
+        "text": "Launch the nodes into a cluster placement group in the Availability Zone.",
         "correct": false,
-        "why": "Cluster groups pack instances close together, which increases the chance that one failure affects several nodes."
+        "why": "Cluster groups pack instances close together, which raises the chance that one failure affects several nodes."
       }
     ],
     "explanation": {
@@ -212,32 +212,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company runs a 150-node Apache Cassandra cluster. Cassandra can place data replicas on different racks if it knows the rack topology. The company wants to limit the impact of rack-level hardware failures and let Cassandra see which nodes share racks.",
-    "prompt": "Which placement strategy should be used?",
+    "stem": "A company is moving a 150-node Apache Cassandra cluster to Amazon EC2 in one AWS Region. Cassandra can place copies of data on different racks if it knows which nodes share a rack. The company wants to limit how many nodes a single rack-level hardware failure can take down, and wants Cassandra to see the rack layout.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Spread placement group across three Availability Zones",
+        "text": "Launch the nodes into spread placement groups in three Availability Zones, and configure Cassandra to treat each Availability Zone as a rack.",
         "correct": false,
-        "why": "Spread groups allow only 7 running instances per AZ, far too few for 150 nodes."
+        "why": "Spread placement groups allow at most 7 running instances per AZ, so three AZs can hold only 21 of the 150 nodes."
       },
       {
         "key": "B",
-        "text": "Cluster placement group in a single Availability Zone",
+        "text": "Launch all nodes into one cluster placement group in a single Availability Zone, and set Cassandra's replication factor to 3.",
         "correct": false,
-        "why": "Cluster groups optimize for low latency and don't isolate racks. A rack failure could hit many nodes."
+        "why": "Cluster placement groups pack instances close together for low latency, so a rack failure can take out many nodes, and Cassandra can't see the racks."
       },
       {
         "key": "C",
-        "text": "Dedicated Hosts with host affinity for each node",
+        "text": "Launch each node on its own Dedicated Host with host affinity, and record each host ID in Cassandra's rack configuration.",
         "correct": false,
-        "why": "Dedicated Hosts provide physical server isolation for licensing. They don't manage rack-level fault domains for a large cluster."
+        "why": "Dedicated Hosts give physical server isolation for licensing. They don't map hosts to racks, and 150 hosts add a lot of cost and management."
       },
       {
         "key": "D",
-        "text": "Partition placement group, using partitions as racks",
+        "text": "Launch the nodes into a partition placement group, and configure Cassandra to read each instance's partition number from instance metadata as its rack.",
         "correct": true,
-        "why": "Partition groups divide instances into partitions that don't share racks, and each instance's partition number is visible through metadata. Cassandra can use it for replica placement."
+        "why": "Partition placement groups put each partition on separate racks and expose the partition number through instance metadata, so Cassandra can use it for replica placement."
       }
     ],
     "explanation": {
@@ -263,32 +263,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A MySQL database on EC2 uses a 100 GiB gp2 volume and is constantly exhausting its burst credits. It needs a sustained 10,000 IOPS, but the data will stay around 100 GiB. The team wants the most cost-effective SSD option.",
-    "prompt": "What should the solutions architect do?",
+    "stem": "A MySQL database on EC2 uses a 100 GiB gp2 volume and keeps running out of burst credits. It needs a sustained 10,000 IOPS, but the data will stay at about 100 GiB. The team wants the most cost-effective SSD option.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Migrate to gp3 with 10,000 provisioned IOPS",
+        "text": "Change the volume to gp3 with 10,000 provisioned IOPS by using Elastic Volumes.",
         "correct": true,
-        "why": "gp3 lets you provision IOPS and throughput independently of capacity, so a 100 GiB volume can deliver a sustained 10,000 IOPS cheaply, with no burst credits."
+        "why": "gp3 lets you provision IOPS separately from size, so a 100 GiB volume can sustain 10,000 IOPS cheaply, with no burst credits."
       },
       {
         "key": "B",
-        "text": "Switch the volume to st1 Throughput Optimized HDD",
+        "text": "Change the volume to a Throughput Optimized HDD (st1) volume.",
         "correct": false,
-        "why": "st1 is HDD, optimized for sequential throughput. Random database I/O would perform poorly."
+        "why": "st1 is built for large sequential reads and writes, so random database I/O would perform poorly."
       },
       {
         "key": "C",
-        "text": "Switch to io2 Block Express with 10,000 IOPS",
+        "text": "Change the volume to io2 Block Express with 10,000 provisioned IOPS.",
         "correct": false,
-        "why": "io2 would work, but it costs more than gp3 for this moderate, non-mission-critical requirement."
+        "why": "io2 would work, but it costs more than gp3 for this moderate requirement."
       },
       {
         "key": "D",
-        "text": "Grow the gp2 volume to about 3,400 GiB for baseline IOPS",
+        "text": "Increase the gp2 volume to about 3,400 GiB so that its baseline reaches 10,000 IOPS.",
         "correct": false,
-        "why": "gp2 IOPS scale with size (3 IOPS per GiB), so you'd pay for more than 3 TB of storage you don't need."
+        "why": "gp2 IOPS grow with size, so you'd pay for more than 3 TB of storage that isn't needed."
       }
     ],
     "explanation": {
@@ -314,32 +314,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A log-analytics cluster on EC2 performs large, sequential reads and writes of multi-gigabyte files and needs high throughput at the lowest storage cost. Random I/O performance and boot capability aren't required for these data volumes.",
+    "stem": "A log analytics cluster on EC2 performs large, sequential reads and writes of multi-gigabyte files. It needs high throughput at the lowest storage cost. The data volumes don't need good random I/O performance and won't be used as boot volumes.",
     "prompt": "Which EBS volume type is MOST appropriate?",
     "options": [
       {
         "key": "A",
-        "text": "General Purpose SSD (gp3) with extra throughput",
+        "text": "General Purpose SSD (gp3) volumes with additional provisioned throughput.",
         "correct": false,
-        "why": "gp3 works but costs more per GB than st1 for large, throughput-oriented sequential data."
+        "why": "gp3 works, but it costs more per GB than st1 for large sequential data."
       },
       {
         "key": "B",
-        "text": "Throughput Optimized HDD (st1)",
+        "text": "Throughput Optimized HDD (st1) volumes sized for the cluster's data.",
         "correct": true,
-        "why": "st1 delivers high sequential throughput at a low price per GB, which suits big data, data warehouses, log processing and ETL."
+        "why": "st1 delivers high sequential throughput at a low price per GB, which suits log processing, ETL and data warehouses."
       },
       {
         "key": "C",
-        "text": "Cold HDD (sc1) for the lowest price per GB",
+        "text": "Cold HDD (sc1) volumes, which have the lowest price per GB.",
         "correct": false,
-        "why": "sc1 is cheaper but has much lower throughput. It's meant for infrequently accessed data, not an active analytics cluster."
+        "why": "sc1 is cheaper but has much lower throughput. It's meant for data that's rarely accessed."
       },
       {
         "key": "D",
-        "text": "Provisioned IOPS SSD (io2) with high IOPS",
+        "text": "Provisioned IOPS SSD (io2) volumes with high provisioned IOPS.",
         "correct": false,
-        "why": "io2 is optimized for random IOPS and costs far more per GB. That's wasted here."
+        "why": "io2 is built for random IOPS and costs far more per GB, which is wasted on sequential workloads."
       }
     ],
     "explanation": {
@@ -365,32 +365,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A small (200 GB) Amazon EFS file system backs a CI/CD system. Throughput demand is very spiky: near zero most of the day, then bursts to several GB/s during builds. In Bursting mode the file system runs out of burst credits and builds slow down dramatically.",
-    "prompt": "Which EFS configuration BEST fits this pattern?",
+    "stem": "A small, 200 GB Amazon EFS file system supports a CI/CD system. Throughput demand is near zero most of the day, then bursts to several GB/s during builds. In Bursting throughput mode, the file system runs out of burst credits, and builds slow down dramatically.",
+    "prompt": "Which EFS configuration will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Provisioned throughput set to the peak",
+        "text": "Switch to Provisioned throughput mode, set to the throughput the builds need at their peak.",
         "correct": false,
-        "why": "This meets the peak but pays for peak throughput 24/7 while the system sits idle most of the day."
+        "why": "This meets the peak but pays for peak throughput all day, while the file system is idle most of the time."
       },
       {
         "key": "B",
-        "text": "Switch to EFS One Zone storage",
+        "text": "Move the data to a file system that uses EFS One Zone storage.",
         "correct": false,
         "why": "The storage class affects cost and durability, not throughput limits."
       },
       {
         "key": "C",
-        "text": "Elastic throughput mode",
+        "text": "Switch the file system to Elastic throughput mode.",
         "correct": true,
-        "why": "Elastic throughput scales up and down automatically with the workload, and you pay for the throughput you use. That suits spiky, unpredictable patterns on small file systems."
+        "why": "Elastic throughput scales up and down automatically with demand, and you pay only for the throughput you use, which suits spiky workloads."
       },
       {
         "key": "D",
-        "text": "Keep Bursting mode but add 10 TB of dummy data",
+        "text": "Keep Bursting mode, and add 10 TB of placeholder data to earn more burst credits.",
         "correct": false,
-        "why": "Inflating storage to earn more burst credits is wasteful and awkward."
+        "why": "Paying to store data that isn't needed just to earn credits is wasteful and awkward."
       }
     ],
     "explanation": {
@@ -416,32 +416,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A research institute runs large genomics simulations on hundreds of EC2 instances. Input datasets live in Amazon S3. The compute jobs need a shared POSIX file system with sub-millisecond latency and hundreds of GB/s of aggregate throughput, and results should be written back to S3.",
-    "prompt": "Which storage solution should be used?",
+    "stem": "A research institute runs large genomics simulations on hundreds of EC2 instances. The input datasets are stored in Amazon S3. The jobs need a shared POSIX file system with sub-millisecond latency and hundreds of GB/s of combined throughput, and results must be written back to S3.",
+    "prompt": "Which storage solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon EFS in Max I/O mode with Elastic throughput",
+        "text": "Use an Amazon EFS file system with Elastic throughput, and copy the input data into it before each run.",
         "correct": false,
-        "why": "EFS is a general-purpose shared file system. It doesn't target the extreme parallel throughput and latency of HPC workloads the way Lustre does."
+        "why": "EFS is a general-purpose shared file system. It isn't built for the extreme parallel throughput that this HPC workload needs."
       },
       {
         "key": "B",
-        "text": "Mount the S3 bucket on every instance with Mountpoint for S3",
+        "text": "Mount the S3 bucket on every instance with Mountpoint for Amazon S3.",
         "correct": false,
-        "why": "Mountpoint gives high throughput reads, but it isn't a full POSIX file system and doesn't offer sub-millisecond latency."
+        "why": "Mountpoint gives fast reads, but it isn't a full POSIX file system and doesn't offer sub-millisecond latency."
       },
       {
         "key": "C",
-        "text": "Amazon FSx for NetApp ONTAP with SSD storage",
+        "text": "Use an Amazon FSx for NetApp ONTAP file system with SSD storage.",
         "correct": false,
-        "why": "ONTAP is a feature-rich general-purpose file system; it isn't built for hundreds of GB/s to HPC clusters, nor linked to S3 as a data repository."
+        "why": "ONTAP is a feature-rich general-purpose file system, not built for hundreds of GB/s to an HPC cluster."
       },
       {
         "key": "D",
-        "text": "Amazon FSx for Lustre linked to the S3 bucket",
+        "text": "Use an Amazon FSx for Lustre file system linked to the S3 bucket as a data repository.",
         "correct": true,
-        "why": "FSx for Lustre is a high-performance parallel file system for HPC. It can lazily load data from S3 and export results back to it."
+        "why": "FSx for Lustre is a high-performance parallel file system for HPC. It loads data from S3 as needed and exports results back to it."
       }
     ],
     "explanation": {
@@ -467,32 +467,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company is migrating Windows-based line-of-business applications to EC2. The applications use SMB file shares with NTFS permissions tied to the company's Microsoft Active Directory, and need a fully managed, highly available file service.",
-    "prompt": "Which AWS service should be used?",
+    "stem": "A company is migrating Windows-based line-of-business applications to EC2. The applications use SMB file shares with NTFS permissions tied to the company's Microsoft Active Directory. The company needs a fully managed, highly available file service.",
+    "prompt": "Which AWS service will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon FSx for Windows File Server, Multi-AZ",
+        "text": "Amazon FSx for Windows File Server with a Multi-AZ deployment, joined to the Active Directory.",
         "correct": true,
-        "why": "It provides fully managed native Windows file shares over SMB, integrates with AD for NTFS ACLs, and offers Multi-AZ deployments for high availability."
+        "why": "It provides fully managed Windows file shares over SMB, uses Active Directory for NTFS permissions, and Multi-AZ gives high availability."
       },
       {
         "key": "B",
-        "text": "Amazon FSx for Lustre, Persistent deployment",
+        "text": "Amazon FSx for Lustre with a persistent deployment type.",
         "correct": false,
-        "why": "Lustre is designed for HPC on Linux clients, not SMB shares with NTFS permissions."
+        "why": "Lustre is built for HPC on Linux clients, not SMB shares with NTFS permissions."
       },
       {
         "key": "C",
-        "text": "Amazon S3 with S3 File Gateway on EC2",
+        "text": "Amazon S3 with an Amazon S3 File Gateway running on an EC2 instance.",
         "correct": false,
-        "why": "File Gateway can present SMB shares, but it adds a gateway to manage and isn't a native highly available Windows file system."
+        "why": "File Gateway can present SMB shares, but it's a gateway to manage, not a highly available Windows file system."
       },
       {
         "key": "D",
-        "text": "Amazon EFS with an Active Directory connector",
+        "text": "Amazon EFS with mount targets in each Availability Zone.",
         "correct": false,
-        "why": "EFS is an NFS file system for Linux and doesn't provide SMB with AD-integrated NTFS permissions."
+        "why": "EFS is an NFS file system for Linux. It doesn't provide SMB shares with Active Directory permissions."
       }
     ],
     "explanation": {
@@ -518,32 +518,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An engineering company is migrating from on-premises NetApp storage. The same datasets must be accessed concurrently by Linux clients over NFS and Windows clients over SMB, and the storage team relies on NetApp snapshots, cloning and SnapMirror replication.",
+    "stem": "An engineering company is migrating from on-premises NetApp storage. Linux clients over NFS and Windows clients over SMB must access the same datasets at the same time. The storage team relies on NetApp snapshots, cloning and SnapMirror replication.",
     "prompt": "Which AWS service is the BEST fit?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon FSx for Windows File Server",
+        "text": "Amazon FSx for Windows File Server with a Multi-AZ deployment.",
         "correct": false,
-        "why": "FSx for Windows is SMB-focused and lacks ONTAP features such as SnapMirror."
+        "why": "FSx for Windows focuses on SMB and doesn't offer NetApp features such as SnapMirror."
       },
       {
         "key": "B",
-        "text": "Amazon FSx for NetApp ONTAP",
+        "text": "Amazon FSx for NetApp ONTAP with a Multi-AZ file system.",
         "correct": true,
-        "why": "FSx for ONTAP supports NFS, SMB and iSCSI on the same data, plus NetApp features like snapshots, FlexClone and SnapMirror, which makes migration straightforward."
+        "why": "FSx for ONTAP serves the same data over NFS, SMB and iSCSI, and it supports NetApp snapshots, cloning and SnapMirror."
       },
       {
         "key": "C",
-        "text": "Amazon EFS",
+        "text": "Amazon EFS with lifecycle management turned on.",
         "correct": false,
-        "why": "EFS supports NFS only and has no NetApp data-management features."
+        "why": "EFS supports only NFS and has no NetApp data management features."
       },
       {
         "key": "D",
-        "text": "Amazon S3 with S3 File Gateway",
+        "text": "Amazon S3 with an Amazon S3 File Gateway that presents NFS and SMB shares.",
         "correct": false,
-        "why": "It doesn't offer ONTAP-native snapshots, cloning or SnapMirror workflows."
+        "why": "File Gateway doesn't provide NetApp snapshots, cloning or SnapMirror."
       }
     ],
     "explanation": {
@@ -569,32 +569,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An IoT platform writes sensor readings to one Amazon S3 bucket under a single prefix, raw/, at about 15,000 PUT requests per second during peaks. The application receives many HTTP 503 Slow Down responses.",
-    "prompt": "Which change will MOST effectively increase the sustainable request rate?",
+    "stem": "An IoT platform writes sensor readings to an Amazon S3 bucket. Every object key starts with the same prefix, raw/, followed by a timestamp. During daily peaks the platform sends about 15,000 PUT requests per second, and the application logs show many HTTP 503 Slow Down responses.",
+    "prompt": "Which solution will MOST effectively increase the request rate that the bucket can sustain?",
     "options": [
       {
         "key": "A",
-        "text": "Enable S3 Transfer Acceleration on the bucket",
+        "text": "Enable S3 Transfer Acceleration on the bucket, and change the uploaders to use the bucket's accelerate endpoint.",
         "correct": false,
-        "why": "Acceleration improves long-distance transfer speed, not per-prefix request limits."
+        "why": "Transfer Acceleration speeds up long-distance uploads through edge locations. It doesn't change how many requests per second a prefix can handle."
       },
       {
         "key": "B",
-        "text": "Retry with exponential backoff, keeping one prefix",
+        "text": "Keep the raw/ prefix, and add retries with exponential backoff and jitter to every uploader for 503 responses.",
         "correct": false,
-        "why": "Backoff handles 503s gracefully but doesn't raise the sustainable request rate for a single hot prefix."
+        "why": "Backoff handles 503s gracefully, but with one prefix the bucket still can't sustain more requests per second."
       },
       {
         "key": "C",
-        "text": "Spread keys across many prefixes, such as raw/<device-hash>/",
+        "text": "Change the key format to spread objects across many prefixes, such as raw/<device-hash>/<timestamp>, and keep retries for 503 responses.",
         "correct": true,
-        "why": "S3 supports at least 3,500 PUT/COPY/POST/DELETE requests per second per partitioned prefix. Spreading keys across more prefixes raises aggregate throughput, and S3 scales partitions as load grows."
+        "why": "S3 supports at least 3,500 writes per second per partitioned prefix. Spreading keys across many prefixes multiplies the rate S3 can sustain as it scales partitions."
       },
       {
         "key": "D",
-        "text": "Enable S3 Versioning and Requester Pays on the bucket",
+        "text": "Switch the uploaders to S3 multipart upload for every reading, and upload each object in several parts in parallel.",
         "correct": false,
-        "why": "Versioning doesn't increase throughput and can add overhead on hot keys."
+        "why": "Multipart upload speeds up large objects. For small sensor readings it multiplies the number of requests, which makes the 503 responses worse."
       }
     ],
     "explanation": {
@@ -619,32 +619,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A video analytics application on EC2 downloads 40 GB objects from Amazon S3 in the same Region before processing. Single-stream downloads are taking too long, and the instances have plenty of unused network bandwidth.",
-    "prompt": "How can download time be reduced?",
+    "stem": "A video analytics application on EC2 downloads 40 GB objects from an Amazon S3 bucket in the same Region before processing them. Single-stream downloads take too long, and the instances have plenty of unused network bandwidth.",
+    "prompt": "Which solution will reduce download time the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Move the objects to S3 Express One Zone in another AZ",
+        "text": "Move the application to a larger instance type with more network bandwidth, and keep the single-stream downloads.",
         "correct": false,
-        "why": "Express One Zone reduces per-request latency for small objects; a single stream for a 40 GB object is still limited, and cross-AZ access adds latency."
+        "why": "The instances already have unused bandwidth. A single stream is the limit, so more bandwidth won't help."
       },
       {
         "key": "B",
-        "text": "Put CloudFront in front of the bucket for the instances",
+        "text": "Put an Amazon CloudFront distribution in front of the bucket, and download the objects through it.",
         "correct": false,
-        "why": "CloudFront helps with repeated reads by distributed users, not one-time downloads by in-Region instances."
+        "why": "CloudFront helps repeated reads by users around the world, not one-time downloads by instances in the same Region."
       },
       {
         "key": "C",
-        "text": "Enable S3 Transfer Acceleration on the bucket",
+        "text": "Turn on S3 Transfer Acceleration for the bucket, and download through the accelerate endpoint.",
         "correct": false,
-        "why": "Acceleration targets long-distance transfers over the internet. EC2 in the same Region already has a short path."
+        "why": "Transfer Acceleration helps long-distance transfers over the internet. Instances in the same Region already have a short path."
       },
       {
         "key": "D",
-        "text": "Use parallel byte-range GETs over multiple connections",
+        "text": "Download each object with parallel byte-range GET requests over multiple connections.",
         "correct": true,
-        "why": "Byte-range fetches split an object into parts that are retrieved concurrently, which uses more of the available bandwidth and isolates retries to individual ranges."
+        "why": "Byte-range requests fetch parts of the object at the same time, which uses more of the available bandwidth and limits retries to single parts."
       }
     ],
     "explanation": {
@@ -670,32 +670,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An ML team trains models on EC2 instances in a single Availability Zone. Training repeatedly reads millions of small files from S3 and is bottlenecked by per-request latency. The data can be recreated from a source bucket if lost, so single-AZ durability is acceptable.",
-    "prompt": "Which storage option will MOST reduce data access latency while keeping S3 APIs?",
+    "stem": "An ML team trains models on EC2 instances in one Availability Zone. Training repeatedly reads millions of small files from Amazon S3 and is slowed by per-request latency. The data can be recreated from a source bucket if it's lost, so storing it in one Availability Zone is acceptable.",
+    "prompt": "Which solution will reduce data access latency the MOST while keeping the S3 APIs?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Express One Zone directory buckets in the compute's AZ",
+        "text": "Copy the training data to an S3 Express One Zone directory bucket in the same Availability Zone as the instances.",
         "correct": true,
-        "why": "S3 Express One Zone delivers consistent single-digit-millisecond access and very high request rates by storing data in one AZ, co-located with the compute, using S3 APIs."
+        "why": "S3 Express One Zone gives consistent single-digit-millisecond access and very high request rates by storing data in the same AZ as the compute."
       },
       {
         "key": "B",
-        "text": "S3 Standard with Transfer Acceleration enabled",
+        "text": "Keep the data in S3 Standard, and turn on S3 Transfer Acceleration for the bucket.",
         "correct": false,
-        "why": "Acceleration doesn't reduce per-request latency for in-Region access."
+        "why": "Transfer Acceleration doesn't reduce per-request latency for access from the same Region."
       },
       {
         "key": "C",
-        "text": "S3 Standard with a CloudFront distribution in front",
+        "text": "Keep the data in S3 Standard, and put an Amazon CloudFront distribution in front of the bucket.",
         "correct": false,
-        "why": "CloudFront is for distributing content to internet users, not reducing in-Region request latency for EC2 training jobs."
+        "why": "CloudFront delivers content to internet users. It doesn't reduce request latency for EC2 instances in the Region."
       },
       {
         "key": "D",
-        "text": "S3 One Zone-IA in the same Availability Zone",
+        "text": "Move the training data to the S3 One Zone-Infrequent Access storage class.",
         "correct": false,
-        "why": "One Zone-IA lowers storage cost for infrequent access but doesn't offer the low-latency performance tier, and it adds retrieval fees."
+        "why": "One Zone-IA lowers storage cost for rarely read data, but it isn't faster, and it adds retrieval fees for every read."
       }
     ],
     "explanation": {
@@ -722,38 +722,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A news site's CloudFront distribution has a cache hit ratio of only 20%. Investigation shows the cache policy forwards all headers, all cookies and all query strings to the origin, even though article pages only vary by the page query parameter. Articles are rarely updated after publication.",
-    "prompt": "Which TWO changes will MOST improve the cache hit ratio? (Select TWO.)",
+    "stem": "A news site's Amazon CloudFront distribution has a cache hit ratio of only 20%. The cache policy forwards all headers, all cookies and all query strings to the origin, although article pages vary only by the page query string parameter. Articles are rarely updated after they're published.",
+    "prompt": "Which combination of changes will improve the cache hit ratio the MOST? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Enable field-level encryption.",
+        "text": "Turn on field-level encryption for the distribution to protect form data.",
         "correct": false,
-        "why": "Field-level encryption protects sensitive POST fields and has no effect on caching efficiency."
+        "why": "Field-level encryption protects sensitive form fields and has no effect on caching."
       },
       {
         "key": "B",
-        "text": "Add more origin servers behind the ALB.",
+        "text": "Add more origin servers behind the Application Load Balancer that serves as the origin.",
         "correct": false,
-        "why": "This helps the origin cope with misses but doesn't increase the hit ratio."
+        "why": "This helps the origin handle misses, but it doesn't increase the hit ratio."
       },
       {
         "key": "C",
-        "text": "Change the cache policy so the cache key includes only the page query string, with no headers or cookies unless required.",
+        "text": "Change the cache policy so that the cache key includes only the page query string, with no headers or cookies.",
         "correct": true,
-        "why": "Every forwarded value becomes part of the cache key. Removing unnecessary headers and cookies stops near-identical requests from being cached separately."
+        "why": "Every forwarded value becomes part of the cache key. Removing unneeded headers and cookies stops identical pages from being cached separately."
       },
       {
         "key": "D",
-        "text": "Increase the default and maximum TTLs for article paths, since content rarely changes.",
+        "text": "Increase the default and maximum TTLs for article paths, because the content rarely changes.",
         "correct": true,
-        "why": "Longer TTLs keep objects cached longer, so more requests are served from the edge without revalidating at the origin."
+        "why": "Longer TTLs keep objects cached longer, so more requests are served from the edge without going back to the origin."
       },
       {
         "key": "E",
-        "text": "Disable compression.",
+        "text": "Turn off automatic compression so that CloudFront caches only one version of each object.",
         "correct": false,
-        "why": "Compression reduces transfer size. Disabling it hurts performance and doesn't improve hit ratio."
+        "why": "Compression reduces transfer size. Turning it off slows delivery and doesn't improve the hit ratio."
       }
     ],
     "explanation": {
@@ -779,32 +779,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A global e-commerce site needs to add security headers to every response and rewrite URLs such as /product/123 to /product?id=123 on each viewer request. The logic is simple, must run at very high request volumes with sub-millisecond latency, and needs no network calls.",
-    "prompt": "Which option is the MOST cost-effective and performant?",
+    "stem": "A global e-commerce site served through Amazon CloudFront must add security headers to every response and rewrite URLs such as /product/123 to /product?id=123 on each viewer request. The logic is simple, needs no network calls, and must handle very high request volumes with sub-millisecond latency.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Lambda@Edge functions on the origin request event",
+        "text": "Use Lambda@Edge functions associated with the distribution's origin request and origin response events.",
         "correct": false,
-        "why": "Lambda@Edge works but costs more and has higher latency, and it's intended for heavier logic or network access, which isn't needed here."
+        "why": "Lambda@Edge works but costs more and adds latency. It's meant for heavier logic or network calls, which aren't needed here."
       },
       {
         "key": "B",
-        "text": "CloudFront Functions on viewer request and response",
+        "text": "Use CloudFront Functions associated with the distribution's viewer request and viewer response events.",
         "correct": true,
-        "why": "CloudFront Functions run lightweight JavaScript at edge locations with sub-millisecond startup, scale to millions of requests per second, and cost a fraction of Lambda@Edge. That's ideal for header manipulation and URL rewrites."
+        "why": "CloudFront Functions run lightweight JavaScript at the edge with sub-millisecond startup and very low cost, which suits header changes and URL rewrites."
       },
       {
         "key": "C",
-        "text": "A Lambda function behind API Gateway in each Region",
+        "text": "Route every request through Amazon API Gateway to an AWS Lambda function in each Region that rewrites it.",
         "correct": false,
-        "why": "This adds a Regional hop for every request and isn't designed to modify CDN requests inline."
+        "why": "This adds a Regional hop to every request, and API Gateway isn't built to modify CDN requests inline."
       },
       {
         "key": "D",
-        "text": "URL rewrite rules on the origin web servers",
+        "text": "Add URL rewrite rules and response headers in the web server configuration on the origin servers.",
         "correct": false,
-        "why": "Rewriting at the origin adds origin load and latency, and misses the edge caching benefits."
+        "why": "Rewriting at the origin adds load and latency there, and the logic doesn't run on requests served from the cache."
       }
     ],
     "explanation": {
@@ -830,32 +830,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A streaming company wants CloudFront to choose the origin dynamically for each cache miss, based on the viewer's subscription tier. The tier must be looked up in a DynamoDB table using a token in the request.",
-    "prompt": "Which solution meets this requirement?",
+    "stem": "A streaming company wants Amazon CloudFront to choose the origin for each cache miss based on the viewer's subscription tier. The tier must be looked up in an Amazon DynamoDB table by using a token in the request.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "A CloudFront Function on the viewer request event",
+        "text": "Use a CloudFront Function on the viewer request event to read the token and set the origin.",
         "correct": false,
-        "why": "CloudFront Functions can't make network calls and can't run on origin events, so they can't query DynamoDB or change the origin dynamically."
+        "why": "CloudFront Functions can't make network calls or run on origin events, so they can't query DynamoDB or change the origin."
       },
       {
         "key": "B",
-        "text": "An origin group with failover between tiered origins",
+        "text": "Create an origin group that fails over between the origins for each subscription tier.",
         "correct": false,
-        "why": "Origin groups provide failover based on errors, not per-request routing by user attributes."
+        "why": "Origin groups fail over when an origin returns errors. They don't route each request by user attributes."
       },
       {
         "key": "C",
-        "text": "Lambda@Edge on origin request that looks up the tier",
+        "text": "Use a Lambda@Edge function on the origin request event to look up the tier and set the origin.",
         "correct": true,
-        "why": "Lambda@Edge can run on origin request events (only on cache misses), make network calls such as to DynamoDB, and change the origin for the request."
+        "why": "Lambda@Edge can run on origin requests, which happen only on cache misses, call DynamoDB, and change the origin for the request."
       },
       {
         "key": "D",
-        "text": "A cache policy that keys on the subscription token",
+        "text": "Create a cache policy that includes the subscription token in the cache key.",
         "correct": false,
-        "why": "A cache key changes what is cached, not which origin serves a miss, and can't look up the tier in DynamoDB."
+        "why": "The cache key controls what's cached, not which origin handles a miss, and it can't look anything up in DynamoDB."
       }
     ],
     "explanation": {
@@ -880,32 +880,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A live-sports video platform serves viewers worldwide through CloudFront. During popular events, many edge locations request the same new video segments at the same moment, and the packaging origin is overwhelmed by simultaneous cache misses from different Regional edge caches.",
-    "prompt": "Which CloudFront feature reduces load on the origin in this situation?",
+    "stem": "A live sports video platform serves viewers worldwide through Amazon CloudFront. During popular events, edge locations across many Regions request the same new video segments at the same moment, and the packaging origin is overwhelmed by simultaneous cache misses from different Regional edge caches.",
+    "prompt": "Which solution will reduce the load on the origin the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Longer cache TTLs on the video segment behaviors",
+        "text": "Increase the cache TTLs on the cache behaviors that serve the video segments.",
         "correct": false,
-        "why": "Brand-new segments still miss at every Regional edge cache at once, whatever the TTL."
+        "why": "Brand-new segments still miss at every Regional edge cache at the same moment, whatever the TTL."
       },
       {
         "key": "B",
-        "text": "A secondary origin in an origin group for failover",
+        "text": "Add a secondary origin, and put both origins in an origin group for failover.",
         "correct": false,
-        "why": "Origin groups fail over on errors; they don't reduce the duplicate requests that cause the overload."
+        "why": "Origin groups fail over on errors. They don't reduce the duplicate requests that cause the overload."
       },
       {
         "key": "C",
-        "text": "Regional edge caches enabled on the distribution",
+        "text": "Turn on Regional edge caches for the distribution's cache behaviors.",
         "correct": false,
-        "why": "Regional edge caches are on by default and are the layer sending the duplicate misses; they don't collapse requests across Regions."
+        "why": "Regional edge caches are already used by default, and they're the layer sending the duplicate misses."
       },
       {
         "key": "D",
-        "text": "Origin Shield in the Region closest to the origin",
+        "text": "Turn on Origin Shield in the AWS Region closest to the origin.",
         "correct": true,
-        "why": "Origin Shield adds a centralized caching layer in front of the origin, collapsing requests from all Regional edge caches into one, which greatly reduces duplicate origin fetches."
+        "why": "Origin Shield adds one central cache layer in front of the origin, so requests from all Regional edge caches are combined into one."
       }
     ],
     "explanation": {
@@ -932,32 +932,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An e-commerce product catalog caches items from an RDS database in ElastiCache using lazy loading: read from the cache, and on a miss load from the database and populate the cache. When prices change in the database, customers sometimes see old prices for hours.",
-    "prompt": "Which caching approach BEST reduces stale prices while keeping reads fast?",
+    "stem": "An e-commerce product catalog caches items from an Amazon RDS database in Amazon ElastiCache by using lazy loading: the application reads from the cache and, on a miss, loads from the database and stores the item in the cache. When prices change in the database, customers sometimes see old prices for hours.",
+    "prompt": "Which caching approach will reduce stale prices the MOST while keeping reads fast?",
     "options": [
       {
         "key": "A",
-        "text": "Write-through on price updates, with a TTL as a backstop",
+        "text": "Write each price update to the cache at the same time as the database, and keep a TTL on every item.",
         "correct": true,
-        "why": "Write-through keeps the cache in sync on every update, so reads see new prices immediately. The TTL expires anything missed and limits memory spent on unused keys."
+        "why": "Write-through keeps the cache in sync with every update, so reads see new prices right away. The TTL clears anything missed and frees memory."
       },
       {
         "key": "B",
-        "text": "Switch the cache engine from Redis OSS to Memcached",
+        "text": "Move the cache from ElastiCache for Redis OSS to ElastiCache for Memcached.",
         "correct": false,
-        "why": "The engine doesn't matter here. Staleness comes from the caching strategy."
+        "why": "The engine doesn't matter. The stale prices come from the caching strategy."
       },
       {
         "key": "C",
-        "text": "Keep lazy loading but shorten the cache TTL to one minute",
+        "text": "Keep lazy loading, and shorten the TTL on every cached item to one minute.",
         "correct": false,
-        "why": "A short TTL limits staleness to a minute but sends far more reads to the database; write-through keeps prices current without that cost."
+        "why": "A short TTL limits staleness to a minute but sends many more reads to the database. Write-through avoids both problems."
       },
       {
         "key": "D",
-        "text": "Remove TTLs and rely on lazy loading for updates",
+        "text": "Remove the TTLs from all cached items, and keep using lazy loading.",
         "correct": false,
-        "why": "Without TTLs, stale items would stay cached indefinitely under lazy loading, which makes the problem worse."
+        "why": "Without TTLs, stale items stay in the cache indefinitely under lazy loading, which makes the problem worse."
       }
     ],
     "explanation": {
@@ -983,32 +983,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A web application needs a simple object cache for rendered HTML fragments. The data can be regenerated if lost, so persistence and replication aren't required. The team wants to use multiple CPU cores per node and scale out by adding or removing nodes.",
-    "prompt": "Which ElastiCache engine is the BEST fit?",
+    "stem": "A web application needs a simple object cache for rendered HTML fragments. The fragments can be regenerated if they're lost, so persistence and replication aren't needed. The team wants each node to use multiple CPU cores and wants to scale by adding or removing nodes.",
+    "prompt": "Which solution is the BEST fit?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon MemoryDB",
+        "text": "Use an Amazon MemoryDB cluster with replicas in multiple Availability Zones.",
         "correct": false,
-        "why": "MemoryDB is a durable, Multi-AZ in-memory database. Durability isn't needed and costs more."
+        "why": "MemoryDB is a durable in-memory database. Its durability isn't needed here and costs more."
       },
       {
         "key": "B",
-        "text": "ElastiCache for Memcached",
+        "text": "Use an Amazon ElastiCache for Memcached cluster with several nodes.",
         "correct": true,
-        "why": "Memcached is a simple, multi-threaded key-value cache that uses multiple cores per node and scales horizontally, with no persistence or replication overhead. That matches these requirements."
+        "why": "Memcached is a simple multithreaded cache that uses multiple cores per node and scales by adding nodes, with no persistence or replication overhead."
       },
       {
         "key": "C",
-        "text": "ElastiCache for Redis OSS with cluster mode and Multi-AZ",
+        "text": "Use an Amazon ElastiCache for Redis OSS cluster with cluster mode and Multi-AZ turned on.",
         "correct": false,
-        "why": "Redis works, but its replication, persistence and data-structure features are unnecessary for a disposable fragment cache."
+        "why": "Redis OSS works, but its replication, persistence and data structures are unnecessary for a disposable fragment cache."
       },
       {
         "key": "D",
-        "text": "Amazon DynamoDB with DAX",
+        "text": "Use an Amazon DynamoDB table with a DynamoDB Accelerator (DAX) cluster in front of it.",
         "correct": false,
-        "why": "DAX accelerates DynamoDB reads. It isn't a general-purpose HTML fragment cache."
+        "why": "DAX speeds up DynamoDB reads. It isn't a general-purpose cache for HTML fragments."
       }
     ],
     "explanation": {
@@ -1034,32 +1034,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A serverless API uses AWS Lambda functions that each open a new connection to an Amazon Aurora PostgreSQL database. During traffic spikes, thousands of concurrent Lambda executions exhaust the database's connection limit, causing errors and high CPU on the database.",
-    "prompt": "Which solution BEST addresses this?",
+    "stem": "A serverless API uses AWS Lambda functions that each open a new connection to an Amazon Aurora PostgreSQL database. During traffic spikes, thousands of concurrent Lambda invocations use up the database's connection limit, causing errors and high database CPU.",
+    "prompt": "Which solution will resolve this issue?",
     "options": [
       {
         "key": "A",
-        "text": "Add Aurora Replicas and point Lambda at the reader endpoint",
+        "text": "Add Aurora Replicas, and point the Lambda functions at the cluster's reader endpoint.",
         "correct": false,
-        "why": "Aurora replicas add availability and read capacity but don't pool client connections."
+        "why": "Replicas add read capacity, but each invocation still opens its own connection, so connections still pile up."
       },
       {
         "key": "B",
-        "text": "Increase the Lambda timeout and reuse connections in the handler",
+        "text": "Increase the Lambda timeout, and open the database connection inside the function handler on each invocation.",
         "correct": false,
-        "why": "Longer-running functions hold connections longer, which makes exhaustion worse."
+        "why": "Opening connections in the handler creates one per invocation, and longer runs hold them longer, which makes the problem worse."
       },
       {
         "key": "C",
-        "text": "Put RDS Proxy between Lambda and Aurora",
+        "text": "Put Amazon RDS Proxy between the Lambda functions and the Aurora database.",
         "correct": true,
-        "why": "RDS Proxy pools and reuses database connections across many Lambda invocations, protecting the database from connection storms. It also speeds up failover and supports IAM authentication."
+        "why": "RDS Proxy pools and reuses database connections across many invocations, protecting the database from connection storms."
       },
       {
         "key": "D",
-        "text": "Move the database to a larger instance class",
+        "text": "Move the database to a larger instance class with a higher maximum number of connections.",
         "correct": false,
-        "why": "A larger instance raises the connection limit somewhat but doesn't fix the one-connection-per-invocation pattern at scale."
+        "why": "A larger instance raises the limit somewhat but doesn't fix one connection per invocation at scale."
       }
     ],
     "explanation": {
@@ -1084,32 +1084,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An Aurora MySQL cluster has four replicas. The company wants heavy analytics queries to run only on two large replicas, while the customer-facing application's reads are balanced across the other two smaller replicas, so analytics can never slow down customer reads.",
-    "prompt": "How should the architect route the traffic?",
+    "stem": "An Aurora MySQL cluster has one writer and four Aurora Replicas: two large instances and two smaller ones. Heavy analytics queries should run only on the two large replicas. The customer-facing application's reads should be balanced across the two smaller replicas, so analytics queries can never slow down customer reads.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "Point both workloads at the cluster's reader endpoint",
+        "text": "Point both the analytics tool and the customer-facing application at the cluster's reader endpoint, and turn on Aurora Replica auto scaling.",
         "correct": false,
-        "why": "The reader endpoint balances across all replicas, so analytics would share instances with customer reads."
+        "why": "The reader endpoint balances across all replicas, so analytics still shares instances with customer reads. Auto scaling adds replicas but doesn't separate workloads."
       },
       {
         "key": "B",
-        "text": "Clone the cluster nightly for the analytics workload",
+        "text": "Create an Aurora clone of the cluster each night, and point the analytics tool at the clone's reader endpoint for the next day.",
         "correct": false,
-        "why": "This adds cost and staleness when custom endpoints solve the problem in real time."
+        "why": "Clones do isolate analytics, but they add a nightly job, extra instances and data that's up to a day old."
       },
       {
         "key": "C",
-        "text": "Point analytics at the cluster (writer) endpoint",
+        "text": "Point the analytics tool at the two large replicas' instance endpoints, and point the customer-facing application at the reader endpoint.",
         "correct": false,
-        "why": "That puts heavy queries on the writer and hurts write performance."
+        "why": "The reader endpoint still includes the large replicas, so customer reads can land on instances busy with analytics. Instance endpoints also don't balance load or fail over."
       },
       {
         "key": "D",
-        "text": "Create two custom endpoints, one per workload",
+        "text": "Create two custom endpoints, one for the large replicas and one for the small replicas, and point each workload at its own endpoint.",
         "correct": true,
-        "why": "Custom endpoints load-balance connections across a chosen subset of instances, which isolates workloads within one cluster."
+        "why": "Custom endpoints balance connections across the instances you choose, which isolates the two workloads inside one cluster with no extra jobs."
       }
     ],
     "explanation": {
@@ -1136,38 +1136,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A voting application stores votes in DynamoDB with partition key CandidateId. There are only 5 candidates, and during live TV events one candidate receives most votes. The table has plenty of total provisioned capacity, but writes are throttled.",
-    "prompt": "Which TWO changes will reduce throttling? (Select TWO.)",
+    "stem": "A voting application stores votes in Amazon DynamoDB with CandidateId as the partition key. There are only 5 candidates, and during live TV events one candidate receives most of the votes. The table has plenty of total provisioned capacity, but writes are throttled.",
+    "prompt": "Which combination of changes will reduce the throttling? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Add a global secondary index on CandidateId.",
+        "text": "Add a global secondary index with CandidateId as its partition key.",
         "correct": false,
-        "why": "A GSI with the same low-cardinality key has the same hot-partition problem and adds write cost."
+        "why": "An index with the same low-cardinality key has the same hot-partition problem and adds write cost."
       },
       {
         "key": "B",
-        "text": "Buffer votes in Amazon SQS or Kinesis and write aggregated counts to DynamoDB in batches.",
+        "text": "Buffer the votes in Amazon SQS or Amazon Kinesis, and write aggregated counts to DynamoDB in batches.",
         "correct": true,
-        "why": "Aggregating before writing turns thousands of tiny updates on a hot item into fewer writes, relieving the hot partition."
+        "why": "Aggregating before writing turns thousands of small updates to a hot item into far fewer writes."
       },
       {
         "key": "C",
-        "text": "Add a random or calculated suffix to the partition key (for example CandidateId#1..N) to spread writes across partitions, and aggregate the counts when reading.",
+        "text": "Add a suffix to the partition key, such as CandidateId#1 to CandidateId#10, and add up the counts when reading.",
         "correct": true,
-        "why": "Write sharding spreads a hot logical key across many physical partitions, avoiding per-partition throughput limits."
+        "why": "Write sharding spreads one hot key across many partitions, so no single partition hits its throughput limit."
       },
       {
         "key": "D",
-        "text": "Enable DynamoDB Streams.",
+        "text": "Turn on DynamoDB Streams for the table so that changes are processed asynchronously.",
         "correct": false,
-        "why": "Streams capture changes and have no effect on write throttling."
+        "why": "Streams record changes after they're written. They don't affect write throttling."
       },
       {
         "key": "E",
-        "text": "Increase the table's total provisioned write capacity.",
+        "text": "Increase the table's total provisioned write capacity to twice the current peak.",
         "correct": false,
-        "why": "Throttling is caused by one hot partition's limits, not by the table total. More capacity spread across partitions doesn't fully fix a single hot key."
+        "why": "The throttling comes from one hot partition's limit, not the table total, so more table capacity doesn't fix it."
       }
     ],
     "explanation": {
@@ -1193,32 +1193,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An orders table in DynamoDB uses OrderId as the partition key. A new feature must efficiently list all orders for a given CustomerId, sorted by OrderDate. Today the application uses Scan with a filter, which is slow and expensive.",
-    "prompt": "What should the solutions architect do?",
+    "stem": "An orders table in Amazon DynamoDB uses OrderId as the partition key. A new feature must efficiently list all orders for a given CustomerId, sorted by OrderDate. The application currently uses a Scan with a filter, which is slow and expensive.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Add a GSI (CustomerId, OrderDate) and Query it",
+        "text": "Add a global secondary index with CustomerId as the partition key and OrderDate as the sort key, and query the index.",
         "correct": true,
-        "why": "A GSI provides an alternative key schema, so the application can query by customer with results sorted by date, efficiently and without a table scan. It can be added to an existing table."
+        "why": "A global secondary index adds a new key schema, so the application can query one customer's orders sorted by date. It can be added to an existing table."
       },
       {
         "key": "B",
-        "text": "Add an LSI with CustomerId as its partition key",
+        "text": "Add a local secondary index with CustomerId as its partition key and OrderDate as its sort key.",
         "correct": false,
-        "why": "An LSI must share the table's partition key (OrderId), and LSIs can only be created with the table."
+        "why": "A local secondary index must use the table's partition key, OrderId, and can be created only with the table."
       },
       {
         "key": "C",
-        "text": "Add DAX to cache the Scan results for each customer",
+        "text": "Add a DynamoDB Accelerator (DAX) cluster to cache the Scan results for each customer.",
         "correct": false,
-        "why": "Caching scans doesn't fix the underlying inefficient access pattern."
+        "why": "Caching scans doesn't fix the inefficient access pattern behind them."
       },
       {
         "key": "D",
-        "text": "Raise read capacity and use a parallel Scan",
+        "text": "Increase the table's read capacity, and change the Scan to a parallel Scan.",
         "correct": false,
-        "why": "Scans still read the whole table, so they stay expensive and slow as the table grows."
+        "why": "Scans still read the whole table, so they stay slow and expensive as the table grows."
       }
     ],
     "explanation": {
@@ -1244,32 +1244,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "Whenever a new item is inserted into a DynamoDB table of customer sign-ups, the company wants to send a welcome email and update a search index in near real time, without changing the application that writes to the table.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "Whenever a new item is inserted into an Amazon DynamoDB table of customer sign-ups, a company wants to send a welcome email and update a search index in near real time. The application that writes to the table must not change.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Use EventBridge Pipes to poll the table every minute",
+        "text": "Create an Amazon EventBridge rule that runs every minute and reads new items from the table.",
         "correct": false,
-        "why": "Pipes need a stream source; they can't poll a DynamoDB table directly for new items."
+        "why": "EventBridge rules can't read items from a table, so custom code would have to find new items."
       },
       {
         "key": "B",
-        "text": "Enable DynamoDB Streams with a Lambda trigger",
+        "text": "Turn on DynamoDB Streams for the table, and add an AWS Lambda function as the stream's trigger.",
         "correct": true,
-        "why": "Streams capture item-level changes in order, and Lambda polls the stream and reacts to inserts within seconds, with no changes to the writing application."
+        "why": "Streams record item changes in order, and Lambda reacts to new items within seconds, with no change to the writing application."
       },
       {
         "key": "C",
-        "text": "Scan the table every minute with a scheduled Lambda",
+        "text": "Run a scheduled Lambda function every minute that scans the table for items added since the last run.",
         "correct": false,
-        "why": "Frequent scans are expensive and slow, and need custom tracking of what's new."
+        "why": "Frequent scans are slow and expensive, and the function must track which items are new."
       },
       {
         "key": "D",
-        "text": "Add CloudTrail data events and an EventBridge rule",
+        "text": "Turn on AWS CloudTrail data events for the table, and route PutItem events to a Lambda function with EventBridge.",
         "correct": false,
-        "why": "CloudTrail data events record API calls with delay and without item contents; they aren't designed for near-real-time item processing."
+        "why": "CloudTrail events arrive with a delay and don't include the item's contents, so they aren't suited to processing new items."
       }
     ],
     "explanation": {
@@ -1295,32 +1295,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A retail company wants to run complex SQL queries with large joins and aggregations across several years of sales, inventory and marketing data (about 50 TB) to power daily business-intelligence dashboards with fast response times.",
+    "stem": "A retail company wants to run complex SQL queries with large joins and aggregations across several years of sales, inventory and marketing data, about 50 TB in total. The queries power daily business intelligence dashboards that must respond quickly.",
     "prompt": "Which AWS service is designed for this workload?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon RDS for MySQL",
+        "text": "Amazon RDS for MySQL on a large memory optimized instance class.",
         "correct": false,
-        "why": "RDS is optimized for transactional (OLTP) workloads. Large analytical joins over 50 TB would be slow."
+        "why": "RDS is built for transactional workloads, so large analytical joins over 50 TB would be slow."
       },
       {
         "key": "B",
-        "text": "Amazon DynamoDB",
+        "text": "Amazon DynamoDB with global secondary indexes for each dashboard query.",
         "correct": false,
-        "why": "DynamoDB is a key-value store for known access patterns and doesn't support ad-hoc SQL joins and aggregations."
+        "why": "DynamoDB is a key-value database for known access patterns. It doesn't support ad hoc SQL joins and aggregations."
       },
       {
         "key": "C",
-        "text": "Amazon Redshift",
+        "text": "Amazon Redshift with the data loaded into its columnar tables.",
         "correct": true,
-        "why": "Redshift is a columnar, massively parallel data warehouse optimized for complex analytical (OLAP) queries over large datasets, and integrates with BI tools."
+        "why": "Redshift is a columnar, massively parallel data warehouse built for complex analytical queries over large datasets."
       },
       {
         "key": "D",
-        "text": "Amazon ElastiCache",
+        "text": "Amazon ElastiCache for Redis OSS holding precomputed query results.",
         "correct": false,
-        "why": "ElastiCache is an in-memory cache, not a data warehouse."
+        "why": "ElastiCache is an in-memory cache, not a data warehouse that can run complex SQL."
       }
     ],
     "explanation": {
@@ -1346,32 +1346,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company keeps the most recent 12 months of sales data in Amazon Redshift, and 10 years of historical data as Parquet files in an S3 data lake. Analysts want single SQL queries that join current data in Redshift with historical data in S3, without loading the history into the cluster.",
-    "prompt": "Which feature enables this?",
+    "stem": "A company keeps the most recent 12 months of sales data in Amazon Redshift and 10 years of historical data as Parquet files in an Amazon S3 data lake. Analysts want single SQL queries that join the current data in Redshift with the historical data in S3, without loading the history into the cluster.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Load the history with Redshift COPY every night",
+        "text": "Load the historical data into the cluster each night with the Redshift COPY command.",
         "correct": false,
         "why": "COPY loads data into the cluster, which the company wants to avoid for 10 years of history."
       },
       {
         "key": "B",
-        "text": "Run the history queries in Athena and merge results",
+        "text": "Query the historical data with Amazon Athena, and merge the results with Redshift results in the application.",
         "correct": false,
         "why": "Athena can query S3, but it can't join with Redshift tables in a single SQL statement."
       },
       {
         "key": "C",
-        "text": "Query the history with S3 Select from Redshift",
+        "text": "Use S3 Select from Redshift to filter the historical Parquet files during each query.",
         "correct": false,
-        "why": "S3 Select filters within a single object and can't join with Redshift tables."
+        "why": "S3 Select filters data within one object. It can't join S3 data with Redshift tables."
       },
       {
         "key": "D",
-        "text": "Redshift Spectrum with Glue Data Catalog external tables",
+        "text": "Use Redshift Spectrum with external tables defined in the AWS Glue Data Catalog.",
         "correct": true,
-        "why": "Spectrum lets Redshift query data directly in S3 through external tables and join it with local Redshift tables, with scanning offloaded to a separate fleet."
+        "why": "Spectrum lets Redshift query data in S3 through external tables and join it with local tables in the same query."
       }
     ],
     "explanation": {
@@ -1397,30 +1397,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A mobile gaming company streams JSON gameplay events and wants them delivered to Amazon S3 in near real time, converted to Apache Parquet and partitioned by date for efficient Athena queries. The team doesn't want to write or manage consumer code.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A mobile gaming company streams JSON gameplay events and wants them delivered to Amazon S3 in near real time. The data must be converted to Apache Parquet and partitioned by date for efficient Amazon Athena queries. The team doesn't want to write or manage consumer code.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Data Firehose with Parquet conversion and dynamic partitioning",
+        "text": "Use Amazon Data Firehose with record format conversion to Parquet and dynamic partitioning.",
         "correct": true,
-        "why": "Firehose is fully managed delivery. It buffers, converts JSON to Parquet or ORC, partitions by keys such as date, and writes to S3 without consumer code."
+        "why": "Firehose is fully managed delivery. It buffers the events, converts JSON to Parquet, partitions by date and writes to S3 with no consumer code."
       },
       {
         "key": "B",
-        "text": "SQS with a Lambda function that writes JSON files to S3",
+        "text": "Send the events to Amazon SQS, and use an AWS Lambda function to write them to S3 as JSON files.",
         "correct": false,
-        "why": "This needs custom code, and you'd still have to build the Parquet conversion and partitioning yourself."
+        "why": "This needs custom code, and the Parquet conversion and partitioning would still have to be built."
       },
       {
         "key": "C",
-        "text": "Kinesis Data Streams with a Lambda consumer writing Parquet",
+        "text": "Send the events to Amazon Kinesis Data Streams, and write a Lambda consumer that converts and stores them.",
         "correct": false,
-        "why": "This works but requires writing and maintaining the consumer code, which the team wants to avoid."
+        "why": "This works, but the team would have to write and maintain the consumer code."
       },
       {
         "key": "D",
-        "text": "Kinesis Data Streams with a custom consumer on EC2",
+        "text": "Send the events to Amazon Kinesis Data Streams, and run a custom consumer application on EC2 instances.",
         "correct": false,
         "why": "This requires building, scaling and operating consumer code, which the team wants to avoid."
       }
@@ -1449,38 +1449,38 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Producers writing clickstream data to a provisioned-mode Kinesis data stream with 4 shards receive ProvisionedThroughputExceededException errors during peaks. Metrics show that one shard gets far more traffic than the others, because most records use the partition key 'web'.",
-    "prompt": "Which TWO actions will resolve the throttling? (Select TWO.)",
+    "stem": "Producers that write clickstream data to a provisioned-mode Amazon Kinesis data stream with 4 shards receive ProvisionedThroughputExceededException errors during peaks. Metrics show that one shard receives far more traffic than the others, because most records use the partition key 'web'.",
+    "prompt": "Which combination of actions will resolve the throttling? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Use a high-cardinality partition key, such as session ID, so records spread evenly across shards.",
+        "text": "Use a high-cardinality partition key, such as the session ID, so that records spread evenly across shards.",
         "correct": true,
-        "why": "The partition key decides the shard. A single common key sends most traffic to one shard, whatever the total shard count."
+        "why": "The partition key decides the shard, so one common key sends most traffic to one shard, however many shards there are."
       },
       {
         "key": "B",
-        "text": "Enable enhanced fan-out for consumers.",
+        "text": "Turn on enhanced fan-out for the consumers that read the stream.",
         "correct": false,
-        "why": "Enhanced fan-out increases read throughput per consumer. It doesn't raise shard write limits."
+        "why": "Enhanced fan-out increases read throughput for each consumer. It doesn't raise write limits."
       },
       {
         "key": "C",
-        "text": "Increase capacity by resharding, or switch the stream to on-demand capacity mode.",
+        "text": "Increase the number of shards, or switch the stream to on-demand capacity mode.",
         "correct": true,
-        "why": "Each shard supports 1 MB/s or 1,000 records/s of writes. Adding shards (or on-demand mode) raises total write capacity for the peaks."
+        "why": "Each shard accepts about 1 MB/s or 1,000 records/s of writes, so more shards or on-demand mode raises total write capacity."
       },
       {
         "key": "D",
-        "text": "Enable server-side encryption.",
+        "text": "Turn on server-side encryption for the stream with an AWS managed key.",
         "correct": false,
-        "why": "Encryption doesn't affect throughput limits."
+        "why": "Encryption doesn't change throughput limits."
       },
       {
         "key": "E",
-        "text": "Increase the stream's data retention period.",
+        "text": "Increase the stream's data retention period from 24 hours to 7 days.",
         "correct": false,
-        "why": "Retention controls how long data is kept, not write throughput."
+        "why": "Retention controls how long data is kept, not how fast it can be written."
       }
     ],
     "explanation": {
@@ -1506,32 +1506,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A logistics company runs a self-managed Apache Kafka cluster on premises with dozens of producer and consumer applications that use the Kafka APIs. It wants to move to AWS with minimal code changes and without managing Kafka brokers and ZooKeeper.",
-    "prompt": "Which service should be used?",
+    "stem": "A logistics company runs a self-managed Apache Kafka cluster on premises, with dozens of producer and consumer applications that use the Kafka APIs. It wants to move to AWS with minimal code changes and without managing Kafka brokers.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Kinesis Data Streams with the KPL and KCL",
+        "text": "Use Amazon Kinesis Data Streams, and update the applications to use the Kinesis libraries.",
         "correct": false,
-        "why": "Kinesis has its own APIs, so every producer and consumer would need rewriting."
+        "why": "Kinesis has its own APIs, so every producer and consumer would need to be rewritten."
       },
       {
         "key": "B",
-        "text": "Amazon MSK (Managed Streaming for Apache Kafka)",
+        "text": "Use Amazon Managed Streaming for Apache Kafka (Amazon MSK), and point the applications at the new cluster.",
         "correct": true,
-        "why": "MSK runs Apache Kafka as a managed service, so existing Kafka clients work with little or no change, while AWS handles broker provisioning, patching and recovery."
+        "why": "MSK runs Apache Kafka as a managed service, so existing Kafka clients work with little or no change while AWS manages the brokers."
       },
       {
         "key": "C",
-        "text": "Amazon MQ for RabbitMQ with a cluster deployment",
+        "text": "Use Amazon MQ for RabbitMQ with a cluster deployment, and connect the applications to it.",
         "correct": false,
-        "why": "Amazon MQ runs ActiveMQ and RabbitMQ for JMS, AMQP and MQTT workloads, not Kafka."
+        "why": "Amazon MQ runs ActiveMQ and RabbitMQ, not Kafka, so the applications would need changes."
       },
       {
         "key": "D",
-        "text": "Kafka on EC2 in an Auto Scaling group",
+        "text": "Run Kafka on EC2 instances in an Auto Scaling group, and point the applications at the new brokers.",
         "correct": false,
-        "why": "This works with the Kafka APIs, but the company would still manage brokers and ZooKeeper."
+        "why": "This works with the Kafka APIs, but the company would still manage the brokers."
       }
     ],
     "explanation": {
@@ -1557,32 +1557,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An online marketplace needs fast full-text search across millions of product descriptions, with relevance ranking, fuzzy matching, faceted filtering and autocomplete. Product data is stored in DynamoDB.",
-    "prompt": "Which service should power the search feature?",
+    "stem": "An online marketplace needs fast full-text search across millions of product descriptions, with relevance ranking, fuzzy matching, faceted filtering and autocomplete. The product data is stored in Amazon DynamoDB.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "A DynamoDB Scan with a contains() filter on descriptions",
+        "text": "Run a DynamoDB Scan with a contains() filter on the description attribute for each search.",
         "correct": false,
         "why": "Scans read the whole table, are slow and costly, and offer no relevance ranking or fuzzy matching."
       },
       {
         "key": "B",
-        "text": "Amazon Athena queries over a DynamoDB export in S3",
+        "text": "Export the table to Amazon S3, and run Amazon Athena queries on the export for each search.",
         "correct": false,
-        "why": "Athena runs ad-hoc SQL over S3 with seconds of latency, which isn't suitable for interactive search-as-you-type."
+        "why": "Athena queries take seconds and work on exported data, which doesn't suit interactive search as users type."
       },
       {
         "key": "C",
-        "text": "Amazon OpenSearch Service, synced from DynamoDB",
+        "text": "Index the products in Amazon OpenSearch Service, and keep the index in sync with changes from DynamoDB.",
         "correct": true,
-        "why": "OpenSearch is built for full-text search, relevance scoring, fuzzy queries, aggregations and facets, and it can be kept in sync with DynamoDB changes."
+        "why": "OpenSearch is built for full-text search with relevance scoring, fuzzy queries, facets and autocomplete, and it can stay in sync with DynamoDB."
       },
       {
         "key": "D",
-        "text": "Amazon Kendra with a DynamoDB data source",
+        "text": "Add a DynamoDB Accelerator (DAX) cluster, and cache the results of each search query.",
         "correct": false,
-        "why": "Kendra is for natural-language enterprise document search, not faceted product search with autocomplete; it also has no native DynamoDB connector."
+        "why": "DAX caches DynamoDB reads. It doesn't add full-text search, ranking or fuzzy matching."
       }
     ],
     "explanation": {
@@ -1608,32 +1608,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A weather API on Amazon API Gateway (REST API) backed by Lambda serves forecasts that update every 10 minutes. Most requests ask for the same popular cities, and each backend call takes 800 ms. The company wants lower latency and fewer Lambda invocations with minimal changes.",
-    "prompt": "What should the solutions architect do?",
+    "stem": "A weather API on Amazon API Gateway (REST API) uses AWS Lambda to serve forecasts that change every 10 minutes. Most requests ask for the same popular cities, and each backend call takes 800 ms. The company wants lower latency and fewer Lambda invocations with minimal changes.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Switch the REST API to a lower-latency HTTP API",
+        "text": "Migrate the REST API to an API Gateway HTTP API, which has lower latency per request.",
         "correct": false,
-        "why": "HTTP APIs cost less but don't support built-in response caching."
+        "why": "HTTP APIs cost less, but they don't have built-in response caching, so every request still reaches Lambda."
       },
       {
         "key": "B",
-        "text": "Increase memory for faster Lambda execution",
+        "text": "Increase the Lambda function's memory so that each backend call finishes faster.",
         "correct": false,
-        "why": "This might speed up each invocation slightly, but every request still triggers a backend call."
+        "why": "This may speed up each call slightly, but every request still invokes the function."
       },
       {
         "key": "C",
-        "text": "Enable provisioned concurrency for the function",
+        "text": "Configure provisioned concurrency for the Lambda function to remove cold starts.",
         "correct": false,
-        "why": "It removes cold starts but not the 800 ms of backend work per request."
+        "why": "This removes cold starts but not the 800 ms of backend work on every request."
       },
       {
         "key": "D",
-        "text": "Stage caching with a 10-minute TTL, keyed on city",
+        "text": "Turn on stage caching for the API with a 10-minute TTL, and include the city parameter in the cache key.",
         "correct": true,
-        "why": "API caching returns stored responses for identical requests until the TTL expires, which cuts latency and backend invocations. Including the city parameter keeps responses correct per city."
+        "why": "API caching returns stored responses for identical requests until the TTL expires, and keying on the city keeps each response correct."
       }
     ],
     "explanation": {
@@ -1659,32 +1659,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A trading dashboard's API uses Java Lambda functions. Users complain that the first requests after idle periods take several seconds because of cold starts. The company needs consistently low latency during market hours (9:30 AM to 4 PM).",
-    "prompt": "Which solution BEST meets this requirement?",
+    "stem": "A trading dashboard's API uses Java AWS Lambda functions. Users complain that the first requests after idle periods take several seconds because of cold starts. The company needs consistently low latency during market hours, 9:30 AM to 4 PM.",
+    "prompt": "Which solution will meet this requirement MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Scheduled provisioned concurrency for market hours",
+        "text": "Use Application Auto Scaling to schedule provisioned concurrency for the functions during market hours.",
         "correct": true,
-        "why": "Provisioned concurrency keeps initialized execution environments ready, which removes cold starts. Scheduling it only for market hours controls cost."
+        "why": "Provisioned concurrency keeps initialized environments ready, which removes cold starts. Scheduling it for market hours limits the cost."
       },
       {
         "key": "B",
-        "text": "Enable Lambda SnapStart with a longer timeout",
+        "text": "Turn on Lambda SnapStart for the functions, and increase the function timeout.",
         "correct": false,
-        "why": "SnapStart reduces Java cold starts but doesn't remove them, and the timeout has no effect; provisioned concurrency gives consistently low latency."
+        "why": "SnapStart shortens Java cold starts but doesn't remove them, and the timeout has no effect on latency."
       },
       {
         "key": "C",
-        "text": "Increase memory to speed up initialization",
+        "text": "Increase the functions' memory so that initialization finishes faster after idle periods.",
         "correct": false,
         "why": "More memory helps a little, but cold starts still happen after every idle period."
       },
       {
         "key": "D",
-        "text": "Configure reserved concurrency for the function",
+        "text": "Configure reserved concurrency for the functions that matches the expected market-hours load.",
         "correct": false,
-        "why": "Reserved concurrency guarantees and caps capacity but doesn't pre-initialize environments."
+        "why": "Reserved concurrency sets aside and caps capacity, but it doesn't keep environments initialized."
       }
     ],
     "explanation": {
@@ -1710,32 +1710,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A Lambda function that resizes and watermarks images is CPU-bound and takes 9 seconds per image at 512 MB of memory. The team wants faster processing and is willing to pay slightly more per millisecond.",
-    "prompt": "Which change will MOST directly speed up the function?",
+    "stem": "An AWS Lambda function that resizes and watermarks images is CPU-bound and takes 9 seconds per image with 512 MB of memory. The team wants faster processing and is willing to pay slightly more per millisecond.",
+    "prompt": "Which change will speed up the function MOST directly?",
     "options": [
       {
         "key": "A",
-        "text": "Configure reserved concurrency for the function",
+        "text": "Configure reserved concurrency for the function so that other functions can't use its capacity.",
         "correct": false,
-        "why": "Reserved concurrency affects how many run at once, not how fast each runs."
+        "why": "Reserved concurrency affects how many copies run at once, not how fast each one runs."
       },
       {
         "key": "B",
-        "text": "Increase memory, which adds CPU in proportion",
+        "text": "Increase the function's memory setting, which also increases the CPU allocated to it.",
         "correct": true,
-        "why": "Lambda allocates CPU in proportion to memory, so a CPU-bound function runs faster with more memory. Total cost can even drop if duration falls enough."
+        "why": "Lambda allocates CPU in proportion to memory, so a CPU-bound function runs faster. Total cost may even drop if duration falls enough."
       },
       {
         "key": "C",
-        "text": "Enable Lambda SnapStart on the function",
+        "text": "Turn on Lambda SnapStart for the function to reduce its initialization time.",
         "correct": false,
-        "why": "SnapStart shortens cold starts; the 9 seconds is CPU work in each invocation."
+        "why": "SnapStart shortens cold starts, but the 9 seconds is CPU work inside each invocation."
       },
       {
         "key": "D",
-        "text": "Switch the function to the arm64 architecture",
+        "text": "Change the function's architecture from x86_64 to arm64 to use Graviton processors.",
         "correct": false,
-        "why": "arm64 lowers price and may help a little, but it doesn't add the CPU that more memory provides."
+        "why": "arm64 lowers the price and may help a little, but it doesn't add CPU the way more memory does."
       }
     ],
     "explanation": {
@@ -1761,32 +1761,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A visual-effects studio in Los Angeles wants its artists to use remote workstations on EC2 with single-digit-millisecond latency. The nearest AWS Region is several hundred miles away and adds noticeable lag.",
-    "prompt": "Which AWS infrastructure option BEST meets this requirement?",
+    "stem": "A visual effects studio in Los Angeles wants its artists to use remote workstations on Amazon EC2 with single-digit-millisecond latency. The nearest AWS Region is several hundred miles away and adds noticeable lag.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Stream the desktops through CloudFront from the Region",
+        "text": "Run the workstations in the Region, and stream the desktops to the artists through Amazon CloudFront.",
         "correct": false,
-        "why": "CloudFront caches and accelerates content delivery. It doesn't host interactive EC2 workstations."
+        "why": "CloudFront caches and speeds up content delivery. It doesn't host interactive workstations or remove the distance to the Region."
       },
       {
         "key": "B",
-        "text": "Use a larger GPU instance type in the Region",
+        "text": "Run the workstations in the Region on larger GPU instance types.",
         "correct": false,
-        "why": "Instance size doesn't reduce network distance latency."
+        "why": "A bigger instance doesn't reduce network latency caused by distance."
       },
       {
         "key": "C",
-        "text": "Deploy the workstations in the Los Angeles Local Zone",
+        "text": "Run the workstations in the AWS Local Zone in Los Angeles.",
         "correct": true,
-        "why": "Local Zones place compute, storage and select services close to large population and industry centers, giving single-digit-millisecond latency to local users while connecting back to the parent Region."
+        "why": "Local Zones place compute and storage close to large cities, giving single-digit-millisecond latency to local users while connecting to the parent Region."
       },
       {
         "key": "D",
-        "text": "Use Global Accelerator to the nearest Region",
+        "text": "Run the workstations in the Region, and connect the artists through AWS Global Accelerator.",
         "correct": false,
-        "why": "Global Accelerator improves the network path but can't overcome the physical distance to a far Region for single-digit-millisecond needs."
+        "why": "Global Accelerator improves the network path, but it can't overcome hundreds of miles of distance."
       }
     ],
     "explanation": {
@@ -1812,32 +1812,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A bioinformatics team submits thousands of containerized analysis jobs per day. Each job needs between 2 and 64 vCPUs and may take minutes to hours. They want jobs queued and scheduled automatically onto right-sized compute, including Spot Instances, without managing a scheduler.",
-    "prompt": "Which service is the BEST fit?",
+    "stem": "A bioinformatics team submits thousands of containerized analysis jobs each day. Each job needs between 2 and 64 vCPUs and runs for minutes to hours. The team wants jobs to be queued and scheduled automatically onto right-sized compute, including Spot Instances, without managing a scheduler.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Lambda functions invoked by a queue",
+        "text": "Send each job to an Amazon SQS queue that invokes an AWS Lambda function to run it.",
         "correct": false,
-        "why": "Lambda has a 15-minute maximum duration and limited CPU, which doesn't fit multi-hour, 64-vCPU jobs."
+        "why": "Lambda runs for at most 15 minutes with limited CPU, which doesn't fit jobs that need 64 vCPUs for hours."
       },
       {
         "key": "B",
-        "text": "A large EC2 instance running a cron scheduler",
+        "text": "Run the jobs on one large EC2 instance that uses cron to start them from a shared folder.",
         "correct": false,
-        "why": "This doesn't scale and wastes capacity between jobs."
+        "why": "One instance doesn't scale to thousands of jobs and wastes capacity between them."
       },
       {
         "key": "C",
-        "text": "Amazon ECS on Fargate with a scheduled task",
+        "text": "Run the jobs as Amazon ECS scheduled tasks on AWS Fargate.",
         "correct": false,
-        "why": "Scheduled tasks run on a timetable; they don't queue thousands of jobs or choose right-sized Spot capacity."
+        "why": "Scheduled tasks run on a timetable. They don't queue thousands of jobs or choose right-sized Spot capacity."
       },
       {
         "key": "D",
-        "text": "AWS Batch with managed compute environments",
+        "text": "Submit the jobs to AWS Batch job queues backed by managed compute environments that include Spot Instances.",
         "correct": true,
-        "why": "AWS Batch queues jobs, provisions and scales EC2 (including Spot) or Fargate capacity based on each job's requirements, and handles scheduling and retries."
+        "why": "AWS Batch queues jobs, launches right-sized EC2 or Spot capacity for each job's needs, and handles scheduling and retries."
       }
     ],
     "explanation": {

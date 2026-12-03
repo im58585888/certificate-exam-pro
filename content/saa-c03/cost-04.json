@@ -9,38 +9,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A company's AWS bill has doubled in a year. No one owns cloud costs, teams can't see what they spend, and most workloads run on always-on EC2 instances sized for peak load.",
-    "prompt": "Which TWO Well-Architected cost optimization design principles address these problems MOST directly? (Select TWO.)",
+    "stem": "A company's AWS bill has doubled in a year. No one is responsible for cloud costs, teams can't see what they spend, and most workloads run on EC2 instances that are always on and sized for peak load.",
+    "prompt": "Which TWO AWS Well-Architected cost optimization design principles address these problems MOST directly? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Implement cloud financial management, and analyze and attribute expenditure (ownership, tagging, showback).",
+        "text": "Implement cloud financial management, with clear cost ownership, tagging, and reporting of spending by team.",
         "correct": true,
-        "why": "Establishing ownership and visibility of costs lets teams understand and act on their spending."
+        "why": "Clear ownership and visibility let teams understand their spending and act on it."
       },
       {
         "key": "B",
-        "text": "Adopt a consumption model: pay only for what you use, scaling and stopping resources based on demand.",
+        "text": "Adopt a consumption model, scaling and stopping resources so that you pay only for the capacity you use.",
         "correct": true,
-        "why": "Moving from always-on, peak-sized capacity to demand-based consumption removes waste."
+        "why": "Moving from always-on, peak-sized capacity to demand-based capacity removes most of the waste."
       },
       {
         "key": "C",
-        "text": "Review costs once a year.",
+        "text": "Review cloud costs once a year as part of the annual budgeting process, and adjust capacity then.",
         "correct": false,
-        "why": "Cost optimization is continuous, not an annual event."
+        "why": "Cost optimization is a continuous practice. A yearly review lets waste build up for months."
       },
       {
         "key": "D",
-        "text": "Build all components yourself to avoid service fees.",
+        "text": "Build and operate components yourself wherever possible to avoid paying for managed service fees.",
         "correct": false,
-        "why": "The principle is to stop spending on undifferentiated heavy lifting and use managed services."
+        "why": "The principle is the opposite: stop spending on undifferentiated heavy lifting by using managed services."
       },
       {
         "key": "E",
-        "text": "Provision for peak demand everywhere to avoid performance risk.",
+        "text": "Size workloads for their expected peak demand so that performance stays consistent during busy periods.",
         "correct": false,
-        "why": "This is the waste pattern causing the problem, not a cost principle."
+        "why": "This is the waste pattern causing the problem, not a cost optimization principle."
       }
     ],
     "explanation": {
@@ -66,32 +66,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company runs MySQL on self-managed EC2 instances. Two DBAs spend most of their time on patching, backups, replication setup and failover testing. Management wants to lower the total cost of ownership, including staff time.",
-    "prompt": "Which change BEST reduces total cost of ownership?",
+    "stem": "A company runs MySQL on self-managed Amazon EC2 instances. Two database administrators spend most of their time on patching, backups, replication setup and failover testing. Management wants to lower the total cost of ownership, including staff time.",
+    "prompt": "Which solution will reduce the total cost of ownership the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Keep EC2 and automate patching with Systems Manager",
+        "text": "Keep MySQL on EC2, and use AWS Systems Manager Patch Manager to automate operating system and database patching.",
         "correct": false,
-        "why": "Patch Manager helps with patching, but the DBAs would still own backups, replication and failover."
+        "why": "This helps with patching, but the administrators would still own backups, replication and failover."
       },
       {
         "key": "B",
-        "text": "Migrate to Amazon RDS for MySQL or Aurora MySQL",
+        "text": "Migrate the databases to Amazon RDS for MySQL or Amazon Aurora MySQL-Compatible Edition.",
         "correct": true,
-        "why": "Managed databases take on undifferentiated operational work, freeing DBAs for higher-value tasks and often lowering overall TCO even if hourly prices are higher."
+        "why": "Managed databases handle patching, backups, replication and failover, freeing the administrators for higher-value work and often lowering overall cost."
       },
       {
         "key": "C",
-        "text": "Move MySQL to Graviton EC2 instances with Savings Plans",
+        "text": "Move MySQL to Graviton-based EC2 instances, and cover them with a Compute Savings Plan.",
         "correct": false,
-        "why": "This lowers infrastructure cost but leaves all the operational work, the bigger part of TCO here, with the DBAs."
+        "why": "This lowers infrastructure cost but leaves the operational work, the larger part of the cost here, with the administrators."
       },
       {
         "key": "D",
-        "text": "Run MySQL replicas on Spot and the primary On-Demand",
+        "text": "Run the MySQL read replicas on Spot Instances and the primary on On-Demand Instances.",
         "correct": false,
-        "why": "Spot replicas can be interrupted at any time, which adds operational risk and work instead of reducing it."
+        "why": "Spot replicas can be interrupted at any time, which adds operational work and risk instead of reducing it."
       }
     ],
     "explanation": {
@@ -116,32 +116,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A research team keeps 200 TB of reference datasets on provisioned EBS gp3 volumes attached to a few EC2 instances, although the data is read only a few times a month and is also used by other teams.",
-    "prompt": "Which storage change would MOST reduce cost while keeping the data accessible?",
+    "stem": "A research team stores 200 TB of reference datasets on provisioned Amazon EBS gp3 volumes attached to a few EC2 instances. The data is read only a few times a month, and other teams also need to read it.",
+    "prompt": "Which solution will reduce storage cost the MOST while keeping the data available to all teams?",
     "options": [
       {
         "key": "A",
-        "text": "Convert the volumes from gp3 to sc1 Cold HDD",
+        "text": "Change the volumes from gp3 to Cold HDD (sc1) volumes, and keep them attached to the same instances.",
         "correct": false,
-        "why": "sc1 is cheaper per GB, but the volumes are still provisioned and attached to a few instances, so other teams still can't easily share the data."
+        "why": "sc1 costs less per GB, but the volumes are still provisioned and attached to a few instances, so sharing stays difficult."
       },
       {
         "key": "B",
-        "text": "Snapshot the volumes and delete them, restoring when needed",
+        "text": "Take snapshots of the volumes, delete the volumes, and restore them whenever someone needs the data.",
         "correct": false,
-        "why": "Restoring 200 TB of volumes for every read is slow and laborious, and the data isn't shared across teams."
+        "why": "Restoring 200 TB of volumes for each read is slow and laborious, and the data still isn't shared."
       },
       {
         "key": "C",
-        "text": "Move the datasets to S3 with Intelligent-Tiering",
+        "text": "Move the datasets to Amazon S3 in the S3 Intelligent-Tiering storage class.",
         "correct": true,
-        "why": "S3 charges only for data stored, with no provisioned capacity, at a lower per-GB price than EBS. Many consumers can share it, and cold data can tier down automatically."
+        "why": "S3 charges only for data stored, at a lower price per GB than EBS. Any team can read it, and cold data moves to lower-cost tiers automatically."
       },
       {
         "key": "D",
-        "text": "Move the data to an EFS file system in Standard class",
+        "text": "Move the datasets to an Amazon EFS file system that uses the EFS Standard storage class.",
         "correct": false,
-        "why": "EFS is shareable, but Standard storage costs more per GB than gp3 for rarely read data."
+        "why": "EFS can be shared, but EFS Standard costs more per GB than gp3 for data that's rarely read."
       }
     ],
     "explanation": {
@@ -167,32 +167,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An analytics cluster in us-west-2 processes 300 TB per month of data stored in an S3 bucket in us-east-1. The company pays substantial cross-Region data transfer charges, and nothing requires the two to be in different Regions.",
-    "prompt": "What is the MOST effective way to eliminate these charges?",
+    "stem": "An analytics cluster in us-west-2 processes 300 TB a month of data that's stored in an Amazon S3 bucket in us-east-1. The company pays large inter-Region data transfer charges, and nothing requires the cluster and the data to be in different Regions.",
+    "prompt": "Which solution will eliminate these charges?",
     "options": [
       {
         "key": "A",
-        "text": "Compress the data in S3 before each monthly transfer",
+        "text": "Compress the data in the S3 bucket so that less data crosses Regions each month.",
         "correct": false,
-        "why": "Compression shrinks the bill somewhat, but it doesn't eliminate inter-Region transfer charges."
+        "why": "Compression lowers the volume, but inter-Region transfer charges still apply to what's sent."
       },
       {
         "key": "B",
-        "text": "Use S3 Cross-Region Replication to copy data to us-west-2",
+        "text": "Use S3 Cross-Region Replication to copy the data to a bucket in us-west-2, and process the copy.",
         "correct": false,
-        "why": "Replication still bills inter-Region transfer for the data, and doubles storage."
+        "why": "Replication still pays inter-Region transfer for the data, and it doubles the storage cost."
       },
       {
         "key": "C",
-        "text": "Enable S3 Transfer Acceleration on the bucket",
+        "text": "Turn on S3 Transfer Acceleration for the bucket, and have the cluster read from the accelerate endpoint.",
         "correct": false,
-        "why": "Acceleration adds charges and doesn't remove inter-Region transfer."
+        "why": "Transfer Acceleration adds charges and doesn't remove inter-Region transfer."
       },
       {
         "key": "D",
-        "text": "Run the compute in us-east-1, the same Region as the data",
+        "text": "Move the analytics cluster to us-east-1, the same Region as the data.",
         "correct": true,
-        "why": "Data transfer between S3 and EC2 in the same Region is free, while inter-Region transfer is billed per GB. Co-locating compute and data removes the charge."
+        "why": "Transfer between S3 and EC2 in the same Region is free, while inter-Region transfer is billed per GB."
       }
     ],
     "explanation": {
@@ -217,32 +217,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company replicates an entire 1.2 PB bucket to another Region for DR, but only the contracts/ and records/ prefixes (about 15% of the data) are critical. The rest is scratch data that can be regenerated. Replication storage and transfer costs are high.",
-    "prompt": "How can replication costs be reduced while protecting the critical data?",
+    "stem": "A company replicates an entire 1.2 PB S3 bucket to another Region for disaster recovery. Only the contracts/ and records/ prefixes, about 15% of the data, are critical. The rest is scratch data that can be regenerated, and replication costs are high.",
+    "prompt": "Which solution will reduce replication costs while protecting the critical data?",
     "options": [
       {
         "key": "A",
-        "text": "Replication rules filtered to the critical prefixes or tags",
+        "text": "Change the replication configuration to use rules that replicate only the contracts/ and records/ prefixes.",
         "correct": true,
-        "why": "Replication rules can filter by prefix or tags and set the destination storage class, so only needed data is copied and stored economically."
+        "why": "Replication rules can filter by prefix or tag, so only the critical 15% is copied and stored in the second Region."
       },
       {
         "key": "B",
-        "text": "Replicate everything, but to S3 Glacier Deep Archive",
+        "text": "Keep replicating the whole bucket, but store the replicas in S3 Glacier Deep Archive in the destination Region.",
         "correct": false,
-        "why": "A cheaper destination class lowers storage cost, but all 1.2 PB still incurs replication transfer and request charges."
+        "why": "A cheaper storage class lowers storage cost, but all 1.2 PB still pays replication transfer and request charges."
       },
       {
         "key": "C",
-        "text": "Switch to S3 Batch Replication run once a month",
+        "text": "Replace live replication with S3 Batch Replication jobs that copy the whole bucket once a month.",
         "correct": false,
-        "why": "Batch Replication still copies every object; running it less often adds RPO risk without reducing the data replicated."
+        "why": "Batch Replication still copies everything, and running it monthly increases the potential data loss."
       },
       {
         "key": "D",
-        "text": "Replicate everything, with S3 Replication Time Control enabled",
+        "text": "Keep replicating the whole bucket, and turn on S3 Replication Time Control for predictable replication times.",
         "correct": false,
-        "why": "RTC adds a per-GB fee for a 15-minute SLA and doesn't reduce what is replicated."
+        "why": "Replication Time Control adds a per-GB fee and doesn't reduce what's replicated."
       }
     ],
     "explanation": {
@@ -267,32 +267,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company publishes VPC Flow Logs from 60 VPCs to CloudWatch Logs for occasional security investigations. Flow log ingestion is now one of its largest CloudWatch charges.",
-    "prompt": "Which change would MOST reduce cost while keeping the logs queryable?",
+    "stem": "A company publishes VPC Flow Logs from 60 VPCs to Amazon CloudWatch Logs for occasional security investigations. Flow log ingestion is now one of the company's largest CloudWatch charges. The security team must still be able to query the logs when needed.",
+    "prompt": "Which solution will reduce cost the MOST while keeping the logs queryable?",
     "options": [
       {
         "key": "A",
-        "text": "Use the Infrequent Access log class for flow log groups",
+        "text": "Move the flow log groups to the CloudWatch Logs Infrequent Access log class, and query them with Logs Insights.",
         "correct": false,
-        "why": "IA lowers ingestion cost somewhat, but delivering to S3 and querying with Athena is cheaper still for occasional investigations."
+        "why": "Infrequent Access lowers ingestion cost somewhat, but delivering to S3 and querying with Athena is cheaper for occasional investigations."
       },
       {
         "key": "B",
-        "text": "Publish flow logs to S3 in Parquet and query with Athena",
+        "text": "Publish the flow logs directly to Amazon S3 in Parquet format, and query them with Amazon Athena.",
         "correct": true,
-        "why": "Delivering flow logs to S3 costs less than CloudWatch Logs ingestion, and Parquet plus partitions keeps Athena queries fast and cheap."
+        "why": "Delivering flow logs to S3 costs much less than CloudWatch ingestion, and Parquet with partitions keeps Athena queries fast and cheap."
       },
       {
         "key": "C",
-        "text": "Sample only 10% of flows using a custom log format",
+        "text": "Use a custom flow log format that records only 10% of flows so that less data is ingested.",
         "correct": false,
-        "why": "Flow logs don't support sampling, and missing flows would weaken security investigations."
+        "why": "Flow logs can't sample traffic this way, and missing flows would weaken security investigations."
       },
       {
         "key": "D",
-        "text": "Disable flow logs except in production VPCs",
+        "text": "Turn off flow logs in all VPCs except the production VPCs, and keep sending those to CloudWatch Logs.",
         "correct": false,
-        "why": "This removes important security visibility."
+        "why": "This removes security visibility in most VPCs, which the investigations depend on."
       }
     ],
     "explanation": {
@@ -317,32 +317,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company has 80 VPCs, each with interface VPC endpoints for the same 10 AWS services, in three AZs. The hourly charges for these 2,400 endpoint ENIs are significant, although traffic through most endpoints is light. All VPCs are already connected to a Transit Gateway.",
-    "prompt": "Which design reduces endpoint costs while keeping private access to AWS services?",
+    "stem": "A company has 80 VPCs, each with interface VPC endpoints for the same 10 AWS services across three Availability Zones. The hourly charges for these endpoints are significant, though traffic through most of them is light. All VPCs already connect to an AWS Transit Gateway, and access to AWS services must stay private.",
+    "prompt": "Which solution will reduce endpoint costs while meeting these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Replace the interface endpoints with a NAT gateway per VPC",
+        "text": "Replace the interface endpoints with a NAT gateway in each VPC that routes traffic to the services' public endpoints.",
         "correct": false,
-        "why": "NAT gateways also bill hourly and per GB, and they send traffic toward public endpoints, which may violate private-access requirements."
+        "why": "NAT gateways also bill hourly and per GB, and traffic would go to public service endpoints, which breaks the private-access requirement."
       },
       {
         "key": "B",
-        "text": "Use gateway endpoints for all 10 services instead",
+        "text": "Replace the interface endpoints with gateway VPC endpoints for all 10 services in each VPC.",
         "correct": false,
-        "why": "Gateway endpoints exist only for S3 and DynamoDB."
+        "why": "Gateway endpoints exist only for Amazon S3 and DynamoDB, so they can't replace the other services' endpoints."
       },
       {
         "key": "C",
-        "text": "Centralize endpoints in a shared VPC; share DNS over the TGW",
+        "text": "Create the 10 endpoints once in a shared services VPC, and resolve their DNS names from the other VPCs over the transit gateway.",
         "correct": true,
-        "why": "One set of endpoints serves all VPCs, which cuts the number of billed endpoint ENIs dramatically. Weigh the savings against the Transit Gateway data processing cost for the traffic."
+        "why": "One set of endpoints serves every VPC, which removes most of the hourly charges. Weigh this against transit gateway processing for the traffic."
       },
       {
         "key": "D",
-        "text": "Keep the endpoints but use only one AZ for each",
+        "text": "Keep the endpoints in every VPC, but deploy each endpoint in only one Availability Zone.",
         "correct": false,
-        "why": "Fewer AZs cuts ENIs by two-thirds but loses AZ resilience, and you'd still run 800 endpoint ENIs."
+        "why": "This cuts endpoint charges by two-thirds but loses AZ resilience, and 800 endpoint network interfaces still bill hourly."
       }
     ],
     "explanation": {
@@ -366,32 +366,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company's production ElastiCache for Redis OSS cluster runs 24/7 on the same node type and is expected to keep running for at least three more years.",
-    "prompt": "What is the MOST cost-effective purchasing option for these nodes?",
+    "stem": "A company's production Amazon ElastiCache for Redis OSS cluster runs 24 hours a day on the same node type. The cluster's size has been stable, and the company expects to run it for at least three more years.",
+    "prompt": "Which purchasing option will be MOST cost-effective for these nodes?",
     "options": [
       {
         "key": "A",
-        "text": "Move the cache to Redis on EC2 Spot Instances",
+        "text": "Move the cache to self-managed Redis on EC2 Spot Instances to get the largest discount.",
         "correct": false,
         "why": "Spot interruptions are unacceptable for a production cache, and self-managing Redis adds operational work."
       },
       {
         "key": "B",
-        "text": "Cover the nodes with a 3-year Compute Savings Plan",
+        "text": "Purchase a 3-year Compute Savings Plan that covers the cluster's hourly node cost.",
         "correct": false,
         "why": "Compute Savings Plans cover EC2, Fargate and Lambda, not ElastiCache nodes."
       },
       {
         "key": "C",
-        "text": "Switch the cluster to ElastiCache Serverless",
+        "text": "Migrate the cluster to ElastiCache Serverless so that the company pays only for the data and compute that it uses.",
         "correct": false,
-        "why": "Serverless bills for storage and compute units used; for a steady 24/7 cluster it usually costs more than reserved nodes."
+        "why": "Serverless suits variable usage. For a steady cluster running 24/7, it usually costs more than reserved nodes."
       },
       {
         "key": "D",
-        "text": "Purchase ElastiCache reserved nodes for the node type",
+        "text": "Purchase 3-year ElastiCache reserved nodes for the cluster's node type.",
         "correct": true,
-        "why": "Reserved nodes give a significant discount over On-Demand pricing for steady, long-running cache clusters."
+        "why": "Reserved nodes give a large discount compared with On-Demand pricing for steady, long-running clusters."
       }
     ],
     "explanation": {
@@ -416,32 +416,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An Amazon OpenSearch Service domain stores 90 days of logs on hot, SSD-backed data nodes. Engineers mostly search the last 7 days, but must occasionally query older logs. The hot storage footprint drives most of the domain's cost.",
-    "prompt": "Which change reduces cost while keeping older logs searchable?",
+    "stem": "An Amazon OpenSearch Service domain keeps 90 days of logs on hot, SSD-backed data nodes. Engineers mostly search the last 7 days but sometimes need to query older logs. The hot storage drives most of the domain's cost.",
+    "prompt": "Which solution will reduce cost while keeping older logs searchable?",
     "options": [
       {
         "key": "A",
-        "text": "Use ISM to move indexes older than 7 days to UltraWarm and cold",
+        "text": "Use Index State Management policies to move indexes older than 7 days to UltraWarm and then to cold storage.",
         "correct": true,
-        "why": "UltraWarm and cold storage use S3-backed storage at much lower cost per GB, and data remains queryable (cold storage after reattaching), so hot nodes can be downsized."
+        "why": "UltraWarm and cold storage are backed by S3 at a much lower price per GB, and the data stays searchable, so the hot nodes can be smaller."
       },
       {
         "key": "B",
-        "text": "Switch the hot nodes to larger instances with gp3 storage",
+        "text": "Change the hot data nodes to larger instance types with gp3 storage, and use fewer of them.",
         "correct": false,
-        "why": "This changes storage price somewhat but keeps all 90 days on expensive hot nodes."
+        "why": "This changes the storage price a little but keeps all 90 days on expensive hot storage."
       },
       {
         "key": "C",
-        "text": "Take daily snapshots and keep 7 days on the domain",
+        "text": "Take daily snapshots to Amazon S3, and keep only the last 7 days of indexes on the domain.",
         "correct": false,
-        "why": "Snapshotted indexes aren't searchable until restored, which is too slow for occasional queries."
+        "why": "Snapshotted indexes can't be searched until they're restored, which is too slow and laborious for regular queries."
       },
       {
         "key": "D",
-        "text": "Delete logs older than 7 days after exporting them to S3",
+        "text": "Export logs older than 7 days to Amazon S3, and then delete them from the domain.",
         "correct": false,
-        "why": "Exported logs in S3 are no longer searchable in OpenSearch without extra work."
+        "why": "Exported logs can't be searched in OpenSearch without extra work to load them back."
       }
     ],
     "explanation": {
@@ -466,32 +466,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A development Amazon Redshift provisioned cluster is used by engineers only during business hours on weekdays, but runs 24/7. The team prefers to keep the provisioned cluster rather than migrating to Serverless right now.",
-    "prompt": "Which action reduces its compute cost with the LEAST effort?",
+    "stem": "Engineers use a development Amazon Redshift provisioned cluster only during business hours on weekdays, but the cluster runs 24 hours a day. The team wants to keep the provisioned cluster for now instead of moving to Redshift Serverless.",
+    "prompt": "Which solution will reduce compute cost with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Enable concurrency scaling with a daily usage limit",
+        "text": "Turn on concurrency scaling for the cluster, with a daily usage limit to control its cost.",
         "correct": false,
-        "why": "Concurrency scaling can add cost and doesn't reduce idle time."
+        "why": "Concurrency scaling adds capacity for busy periods. It can add cost and doesn't reduce idle time."
       },
       {
         "key": "B",
-        "text": "Schedule pause and resume actions outside business hours",
+        "text": "Create scheduled actions that pause the cluster after business hours and resume it each weekday morning.",
         "correct": true,
-        "why": "While paused, you pay only for storage, not compute. Scheduled actions pause and resume automatically."
+        "why": "A paused cluster bills only for storage, and scheduled actions pause and resume it automatically."
       },
       {
         "key": "C",
-        "text": "Buy 3-year reserved nodes for the development cluster",
+        "text": "Purchase 3-year reserved nodes for the development cluster to lower its hourly price.",
         "correct": false,
-        "why": "Reservations bill every hour and aren't worth it for a cluster used about a third of the week."
+        "why": "Reserved nodes bill every hour, which doesn't pay off for a cluster used about a third of the week."
       },
       {
         "key": "D",
-        "text": "Resize the cluster to fewer nodes during the night",
+        "text": "Use elastic resize to shrink the cluster to fewer nodes each night, and grow it again in the morning.",
         "correct": false,
-        "why": "Elastic resize causes interruptions, still bills for the remaining nodes, and needs scripting; pausing removes compute cost entirely."
+        "why": "Resizing interrupts the cluster, still bills for the remaining nodes, and needs scripting. Pausing removes compute cost entirely."
       }
     ],
     "explanation": {
@@ -516,30 +516,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company runs dozens of nightly AWS Glue Spark ETL jobs that must finish by 8 AM. Start times and run durations are flexible as long as that deadline is met, and the team wants to reduce Glue costs.",
-    "prompt": "Which option is MOST appropriate?",
+    "stem": "A company runs dozens of nightly AWS Glue Spark ETL jobs that must finish by 8 AM. Start times and run durations are flexible as long as the deadline is met. The team wants to reduce Glue costs.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Combine all jobs into one large job with more DPUs",
+        "text": "Combine all the jobs into one large job with more DPUs so that they share the same workers.",
         "correct": false,
-        "why": "Bigger jobs don't lower the price per DPU-hour and make failures harder to isolate."
+        "why": "A bigger job doesn't lower the price per DPU-hour, and failures become harder to isolate."
       },
       {
         "key": "B",
-        "text": "Enable auto scaling of workers for every job",
+        "text": "Turn on auto scaling of workers for every job so that idle workers are released during each run.",
         "correct": false,
-        "why": "Auto scaling trims idle workers but still pays the standard price per DPU-hour."
+        "why": "Auto scaling trims idle workers, but every DPU-hour is still charged at the standard price."
       },
       {
         "key": "C",
-        "text": "Run the non-urgent jobs with the Glue Flex execution class",
+        "text": "Run the jobs with the AWS Glue Flex execution class.",
         "correct": true,
-        "why": "Flex runs jobs on spare capacity at a lower price per DPU-hour. It suits time-insensitive workloads that can tolerate variable start and run times."
+        "why": "Flex runs jobs on spare capacity at a lower price per DPU-hour, which suits jobs that can accept variable start and run times."
       },
       {
         "key": "D",
-        "text": "Run the jobs on an EMR cluster that stays up all day",
+        "text": "Move the jobs to an Amazon EMR cluster that runs all day so that the jobs don't wait for capacity.",
         "correct": false,
         "why": "An always-on EMR cluster bills around the clock for work that runs once a night."
       }
@@ -566,32 +566,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A team runs 300 Lambda functions, all set to 1,024 MB of memory by default. Some are CPU-heavy and slow, while others mostly wait on I/O. The team wants data-driven memory settings that minimize cost without hurting latency.",
-    "prompt": "Which approach should the team use?",
+    "stem": "A team runs 300 AWS Lambda functions, all set to the default 1,024 MB of memory. Some functions are CPU-heavy and slow, while others mostly wait on I/O. The team wants to choose each function's memory setting based on data so that cost is minimized without increasing latency.",
+    "prompt": "Which approach will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Set every function to the maximum memory of 10 GB",
+        "text": "Set every function to the maximum memory of 10,240 MB so that all functions get the most CPU.",
         "correct": false,
-        "why": "I/O-bound functions would cost more without getting faster."
+        "why": "I/O-bound functions would cost much more without running any faster."
       },
       {
         "key": "B",
-        "text": "Set every function to 128 MB and raise on timeout",
+        "text": "Set every function to 128 MB, and raise the memory of any function that starts timing out.",
         "correct": false,
-        "why": "CPU-bound functions would run much longer, often costing more and increasing latency."
+        "why": "CPU-heavy functions would run much longer, which often raises cost and always raises latency."
       },
       {
         "key": "C",
-        "text": "Use Lambda Power Tuning and Compute Optimizer recommendations",
-        "correct": false,
-        "why": "Provisioned concurrency adds hourly charges for pre-warmed environments and doesn't change memory settings."
+        "text": "Test the functions with the AWS Lambda Power Tuning tool, and review AWS Compute Optimizer recommendations.",
+        "correct": true,
+        "why": "Lambda cost is memory times duration. Power Tuning measures cost and speed at several memory sizes, and Compute Optimizer recommends sizes from actual usage."
       },
       {
         "key": "D",
-        "text": "Pick memory from each function's average CloudWatch duration",
-        "correct": true,
-        "why": "Duration alone doesn't show how cost and speed change at other memory sizes."
+        "text": "Choose each function's memory based on its average duration in Amazon CloudWatch at 1,024 MB.",
+        "correct": false,
+        "why": "Duration at one memory size doesn't show how cost and speed would change at other sizes."
       }
     ],
     "explanation": {
@@ -616,32 +616,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An image-thumbnail API began on Lambda when traffic was low and spiky. It now receives a steady 3,000 requests per second, 24/7, with each invocation running about 400 ms at 2 GB. The monthly Lambda bill has grown very large.",
-    "prompt": "Which option is MOST likely to reduce compute cost significantly?",
+    "stem": "An image thumbnail API started on AWS Lambda when traffic was low and spiky. It now receives a steady 3,000 requests per second, 24 hours a day, and each invocation runs for about 400 ms with 2 GB of memory. The monthly Lambda bill has become very large.",
+    "prompt": "Which solution is MOST likely to reduce compute cost significantly?",
     "options": [
       {
         "key": "A",
-        "text": "Run it as ECS or EKS containers with Compute Savings Plans",
+        "text": "Run the API as containers on Amazon ECS with auto scaling, covered by a Compute Savings Plan.",
         "correct": true,
-        "why": "At sustained high utilization, always-on containers with commitment discounts usually cost less than per-request Lambda pricing, while still scaling with Auto Scaling."
+        "why": "At steady high utilization, always-on containers with commitment discounts usually cost much less than per-request Lambda pricing."
       },
       {
         "key": "B",
-        "text": "Enable provisioned concurrency without a Savings Plan",
+        "text": "Configure provisioned concurrency for the function to match the steady rate of requests.",
         "correct": false,
-        "why": "Provisioned concurrency adds cost unless its utilization is high and it's covered by a Savings Plan. On its own, it doesn't guarantee savings."
+        "why": "Provisioned concurrency lowers the duration price, but without a Savings Plan the savings are small compared with moving to containers."
       },
       {
         "key": "C",
-        "text": "Increase Lambda memory to 10 GB to shorten each run",
+        "text": "Increase the function's memory to 10 GB so that each invocation finishes faster.",
         "correct": false,
-        "why": "Higher memory raises the price per millisecond. Unless duration falls proportionally, cost rises."
+        "why": "More memory raises the price per millisecond. Unless duration falls by as much, cost goes up."
       },
       {
         "key": "D",
-        "text": "Switch the functions to arm64 and keep them on Lambda",
+        "text": "Change the function's architecture to arm64, and keep the API on Lambda.",
         "correct": false,
-        "why": "arm64 trims the price per GB-second by about 20%, but at sustained high load, containers with commitments save far more."
+        "why": "arm64 lowers the Lambda price by about 20%, but at this steady load, containers with commitments save much more."
       }
     ],
     "explanation": {
@@ -667,32 +667,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A news site's EC2 web fleet serves both dynamic pages and about 70% of its traffic in static assets (images, CSS and JS) directly from instance disks. The fleet has 30 instances largely to handle static file traffic.",
-    "prompt": "Which change would MOST reduce infrastructure cost?",
+    "stem": "A news site's fleet of 30 Amazon EC2 instances serves dynamic pages and static assets such as images, CSS and JavaScript files from the instances' disks. About 70% of the traffic is for static assets, and the fleet is sized mainly to handle that traffic.",
+    "prompt": "Which solution will reduce infrastructure cost the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Put static files on an EFS file system mounted by all instances",
+        "text": "Store the static files on an Amazon EFS file system that all instances mount.",
         "correct": false,
-        "why": "EFS adds storage cost, and the instances still have to serve the traffic."
+        "why": "EFS adds storage cost, and the instances still have to serve all the static traffic."
       },
       {
         "key": "B",
-        "text": "Serve static assets from S3 via CloudFront; shrink the fleet",
+        "text": "Serve the static assets from Amazon S3 through Amazon CloudFront, and reduce the size of the EC2 fleet.",
         "correct": true,
-        "why": "Offloading static content to S3 and CloudFront removes most of the load from EC2, so far fewer instances are needed, while edge caching improves performance."
+        "why": "Moving static content to S3 and CloudFront takes most of the load off EC2, so far fewer instances are needed, and edge caching speeds up delivery."
       },
       {
         "key": "C",
-        "text": "Buy Reserved Instances for all 30 instances",
+        "text": "Purchase Reserved Instances for all 30 instances to lower their hourly price.",
         "correct": false,
         "why": "This discounts an oversized fleet instead of shrinking it."
       },
       {
         "key": "D",
-        "text": "Put an ElastiCache cluster in front of the static files",
+        "text": "Put an Amazon ElastiCache cluster in front of the instances to cache the static files.",
         "correct": false,
-        "why": "A cache adds cost and is meant for data, not file delivery; the instances would still serve the bytes."
+        "why": "ElastiCache caches data for applications, not file delivery, and the instances would still serve the bytes."
       }
     ],
     "explanation": {
@@ -717,32 +717,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A DynamoDB table in provisioned capacity mode runs a very steady baseline of 20,000 WCUs and 60,000 RCUs around the clock, with auto scaling handling small peaks. The table uses the Standard table class, and the workload will stay for years.",
-    "prompt": "How can the company reduce the cost of this baseline capacity?",
+    "stem": "An Amazon DynamoDB table in provisioned capacity mode runs a very steady baseline of 20,000 WCUs and 60,000 RCUs around the clock, and auto scaling handles small peaks. The table uses the DynamoDB Standard table class, and the workload will run for years.",
+    "prompt": "Which solution will reduce the cost of the baseline capacity the MOST?",
     "options": [
       {
         "key": "A",
-        "text": "Cover the table with a 3-year Compute Savings Plan",
+        "text": "Purchase a 3-year Compute Savings Plan that covers the table's hourly throughput cost.",
         "correct": false,
-        "why": "Compute Savings Plans don't apply to DynamoDB throughput."
+        "why": "Compute Savings Plans cover EC2, Fargate and Lambda. They don't apply to DynamoDB throughput."
       },
       {
         "key": "B",
-        "text": "Switch the table to on-demand capacity mode",
+        "text": "Switch the table to on-demand capacity mode so that the company pays only for the requests it makes.",
         "correct": false,
-        "why": "On-demand usually costs more per request for steady, predictable throughput."
+        "why": "On-demand mode usually costs more than provisioned capacity for steady, predictable throughput."
       },
       {
         "key": "C",
-        "text": "Buy DynamoDB reserved capacity for the steady baseline",
+        "text": "Purchase DynamoDB reserved capacity for the steady baseline of reads and writes.",
         "correct": true,
-        "why": "Reserved capacity gives a significant discount on provisioned throughput for Standard-class tables in exchange for an upfront commitment."
+        "why": "Reserved capacity gives a large discount on provisioned throughput for Standard-class tables in return for a 1-year or 3-year commitment."
       },
       {
         "key": "D",
-        "text": "Change the table class to Standard-Infrequent Access",
+        "text": "Change the table class to DynamoDB Standard-Infrequent Access to lower the table's prices.",
         "correct": false,
-        "why": "Standard-IA lowers storage prices but raises throughput prices, and reserved capacity isn't available for IA tables."
+        "why": "Standard-IA lowers storage prices but raises throughput prices, which is the wrong trade-off for a throughput-heavy table."
       }
     ],
     "explanation": {
@@ -767,32 +767,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Every night, a reporting job scans an entire 8 TB DynamoDB table to build analytics reports, consuming large amounts of read capacity and sometimes throttling production traffic.",
-    "prompt": "Which approach reduces cost and removes the impact on production?",
+    "stem": "Every night, a reporting job scans an entire 8 TB Amazon DynamoDB table to build analytics reports. The scan consumes large amounts of read capacity and sometimes throttles production traffic. The reports can use data that's up to a day old.",
+    "prompt": "Which solution will reduce cost and remove the impact on production traffic?",
     "options": [
       {
         "key": "A",
-        "text": "Run the scan with a rate limiter through the whole day",
+        "text": "Rate-limit the reporting scan so that it runs slowly throughout the day instead of all at once.",
         "correct": false,
-        "why": "This spreads the impact but still consumes capacity."
+        "why": "This spreads out the impact, but the scan still consumes the same amount of read capacity."
       },
       {
         "key": "B",
-        "text": "Increase provisioned read capacity for the job's duration",
+        "text": "Increase the table's provisioned read capacity while the reporting job runs, and lower it afterward.",
         "correct": false,
-        "why": "This pays for more capacity and still loads the table."
+        "why": "This pays for extra capacity every night, and the scan still loads the production table."
       },
       {
         "key": "C",
-        "text": "Read from a DynamoDB global table replica in another Region",
+        "text": "Add a global table replica in another Region, and run the nightly scan against the replica.",
         "correct": false,
-        "why": "A replica adds replicated write and storage costs in a second Region, and the scan still consumes capacity there."
+        "why": "A replica adds replicated write and storage costs in a second Region, and the scan still consumes read capacity there."
       },
       {
         "key": "D",
-        "text": "Export the table to S3 and query the export with Athena",
+        "text": "Export the table to Amazon S3 each night, and run the reports on the export with Amazon Athena.",
         "correct": true,
-        "why": "Exports to S3 don't consume table read capacity or affect performance, and Athena queries the data in S3 cheaply."
+        "why": "Exports to S3 don't consume the table's read capacity or affect its performance, and Athena queries the exported data cheaply."
       }
     ],
     "explanation": {
@@ -817,32 +817,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company moved its main Aurora PostgreSQL database to Aurora Serverless v2 for flexibility. After six months, metrics show capacity is consistently near 64 ACUs, 24/7, with little variation, and costs are higher than expected.",
-    "prompt": "What should the solutions architect recommend to reduce cost?",
+    "stem": "A company moved its main Amazon Aurora PostgreSQL database to Aurora Serverless v2 for flexibility. After six months, metrics show that capacity stays near 64 ACUs around the clock with little variation, and costs are higher than expected.",
+    "prompt": "Which solution will reduce cost without hurting performance?",
     "options": [
       {
         "key": "A",
-        "text": "Move the writer to provisioned Aurora with Reserved Instances",
+        "text": "Move the writer to a provisioned Aurora instance sized for the steady load, and purchase Reserved Instances for it.",
         "correct": true,
-        "why": "For steady, predictable load, provisioned instances with RIs are usually cheaper than paying per ACU-hour for constant capacity."
+        "why": "For steady, predictable load, provisioned instances with Reserved Instances are usually cheaper than paying per ACU-hour for constant capacity."
       },
       {
         "key": "B",
-        "text": "Lower the maximum ACUs to 32 to cap the cost",
+        "text": "Lower the cluster's maximum capacity setting to 32 ACUs so that the cost can't go above that level.",
         "correct": false,
-        "why": "A lower cap would throttle the database below its steady 64-ACU need."
+        "why": "A lower maximum would starve the database below the 64 ACUs it needs, which hurts performance."
       },
       {
         "key": "C",
-        "text": "Add Serverless v2 readers and send more queries to them",
+        "text": "Add Aurora Serverless v2 readers to the cluster, and send more of the queries to them.",
         "correct": false,
-        "why": "Extra Serverless v2 readers add ACU-hours of capacity and don't make the steady writer load any cheaper."
+        "why": "Extra readers add ACU-hours of their own and don't make the writer's steady load any cheaper."
       },
       {
         "key": "D",
-        "text": "Turn on Aurora I/O-Optimized for the cluster",
+        "text": "Change the cluster's storage configuration to Aurora I/O-Optimized to make its pricing predictable.",
         "correct": false,
-        "why": "I/O-Optimized helps when I/O charges dominate; here the cost is steady compute billed per ACU-hour."
+        "why": "I/O-Optimized helps when I/O charges dominate the bill. Here the cost is steady compute billed per ACU-hour."
       }
     ],
     "explanation": {
@@ -869,36 +869,36 @@
     "difficulty": "easy",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A company's development and QA environments each run an RDS for PostgreSQL Multi-AZ deployment on db.r6g.2xlarge instances, identical to production. Utilization in these environments is under 10%, and short outages are acceptable.",
-    "prompt": "Which TWO actions reduce cost the MOST for these environments? (Select TWO.)",
+    "stem": "A company's development and QA environments each run an Amazon RDS for PostgreSQL Multi-AZ deployment on db.r6g.2xlarge instances, identical to production. Utilization in these environments is under 10%, and short outages are acceptable.",
+    "prompt": "Which combination of actions will reduce cost the MOST for these environments? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Enable Performance Insights long-term retention.",
+        "text": "Turn on long-term retention for Performance Insights so that the team can find the slowest queries.",
         "correct": false,
-        "why": "Longer Performance Insights retention is an added paid feature, and it does nothing to shrink instance costs."
+        "why": "Longer Performance Insights retention is an extra paid feature, and it doesn't shrink instance costs."
       },
       {
         "key": "B",
-        "text": "Use Single-AZ deployments for development and QA.",
+        "text": "Change the development and QA databases to Single-AZ deployments.",
         "correct": true,
-        "why": "Multi-AZ roughly doubles instance cost for a standby, and non-production environments that tolerate brief outages rarely need it."
+        "why": "Multi-AZ roughly doubles instance cost for the standby, and non-production environments that can accept short outages rarely need it."
       },
       {
         "key": "C",
-        "text": "Right-size to smaller instance classes (or Aurora Serverless v2) that match the actual low utilization.",
+        "text": "Move the databases to smaller instance classes, or to Aurora Serverless v2, to match their low utilization.",
         "correct": true,
         "why": "Under 10% utilization means the instances are heavily oversized, so smaller classes or serverless capacity cut cost significantly."
       },
       {
         "key": "D",
-        "text": "Add read replicas for QA.",
+        "text": "Add a read replica to the QA database so that test queries are spread across two instances.",
         "correct": false,
-        "why": "Read replicas add more database instances to pay for, and QA has no read scaling need."
+        "why": "A read replica is another instance to pay for, and QA has no need to scale reads."
       },
       {
         "key": "E",
-        "text": "Buy 3-year Reserved Instances matching production.",
+        "text": "Purchase 3-year Reserved Instances for the same instance classes that production uses.",
         "correct": false,
         "why": "This locks in oversized capacity for environments that should shrink."
       }
@@ -925,32 +925,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company keeps daily AWS Backup recovery points of its EFS file systems and DynamoDB tables for 7 years for compliance. Recovery points older than 3 months are almost never restored, but backup storage costs keep climbing.",
-    "prompt": "Which change reduces backup storage cost while meeting retention requirements?",
+    "stem": "For compliance, a company keeps daily AWS Backup recovery points of its Amazon EFS file systems and DynamoDB tables for 7 years. Recovery points older than 3 months are almost never restored, and a restore that takes several hours is acceptable for them. Backup storage costs keep rising.",
+    "prompt": "Which solution will reduce backup storage cost while meeting the retention requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Delete backups older than 3 months, keeping monthly ones",
+        "text": "Delete daily recovery points older than 3 months, and keep one recovery point from each month instead.",
         "correct": false,
-        "why": "Keeping only some recovery points breaks the 7-year daily retention required for compliance."
+        "why": "Keeping only monthly recovery points breaks the requirement to keep daily backups for 7 years."
       },
       {
         "key": "B",
-        "text": "Lifecycle recovery points to cold storage after 90 days",
+        "text": "Add a lifecycle rule to the backup plan that moves recovery points to cold storage after 90 days.",
         "correct": true,
-        "why": "AWS Backup cold storage is much cheaper for long-term retention of rarely restored backups, and the lifecycle automates the transition."
+        "why": "AWS Backup cold storage costs much less for long-term retention of rarely restored backups, and the lifecycle rule moves them automatically."
       },
       {
         "key": "C",
-        "text": "Export the backups to S3 Standard-IA buckets yourself",
+        "text": "Write a script that exports recovery points older than 90 days to an S3 bucket in S3 Standard-IA.",
         "correct": false,
-        "why": "Recovery points can't simply be exported to S3 for later restore; this would be custom and unsupported."
+        "why": "Recovery points can't simply be exported to S3 and restored later. This would be custom and unsupported."
       },
       {
         "key": "D",
-        "text": "Copy all backups to a vault in a second Region",
+        "text": "Copy all recovery points to a backup vault in a second Region, and shorten retention in the first vault.",
         "correct": false,
-        "why": "This doubles storage costs, unless it's required for DR."
+        "why": "Cross-Region copies add storage and transfer costs and don't reduce the total stored for 7 years."
       }
     ],
     "explanation": {
@@ -975,32 +975,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A team keeps 365 daily EBS snapshots of a 2 TB volume and wants to delete all but the last 30 to save money. A team member worries that deleting old snapshots will corrupt the newer ones, because snapshots are incremental.",
-    "prompt": "What happens when older snapshots are deleted?",
+    "stem": "A team keeps 365 daily Amazon EBS snapshots of a 2 TB volume and wants to delete all but the last 30 to save money. A team member worries that, because snapshots are incremental, deleting the older ones will break the newer ones.",
+    "prompt": "What happens when the older snapshots are deleted?",
     "options": [
       {
         "key": "A",
-        "text": "Nothing is freed, since all blocks are kept until the last delete",
+        "text": "Little storage is freed, because the newer snapshots still reference almost every block that the older ones stored.",
         "correct": false,
-        "why": "Blocks no longer referenced by any snapshot are removed, which does reduce storage cost."
+        "why": "Blocks that no remaining snapshot references are removed, and for a changing volume that's often a large amount of data."
       },
       {
         "key": "B",
-        "text": "Newer snapshots break, because they depend on the first one",
+        "text": "The newer snapshots become unusable, because each one depends on the first full snapshot in the chain.",
         "correct": false,
-        "why": "EBS preserves referenced blocks, so newer snapshots don't break."
+        "why": "EBS keeps any block that a remaining snapshot still needs, so newer snapshots don't break."
       },
       {
         "key": "C",
-        "text": "Only unreferenced blocks go; the rest stay complete and restorable",
+        "text": "Only blocks that no remaining snapshot needs are removed, and every remaining snapshot can still be fully restored.",
         "correct": true,
-        "why": "EBS tracks block references between snapshots. Deleting a snapshot keeps blocks still needed by others, so every remaining snapshot remains a full point-in-time copy."
+        "why": "EBS tracks which blocks each snapshot references. Deleting a snapshot keeps blocks that others need, so each remaining snapshot is still a complete copy."
       },
       {
         "key": "D",
-        "text": "Snapshots must be deleted in the order they were created",
+        "text": "The snapshots must be deleted in the order they were created, starting with the oldest, to avoid data loss.",
         "correct": false,
-        "why": "Any snapshot can be deleted independently."
+        "why": "Any snapshot can be deleted independently, in any order."
       }
     ],
     "explanation": {
@@ -1025,32 +1025,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company runs 25 small internal web applications, each behind its own Application Load Balancer. Each receives little traffic, yet each ALB incurs a fixed hourly charge plus capacity units.",
-    "prompt": "Which change reduces load balancer costs with minimal impact?",
+    "stem": "A company runs 25 small internal web applications, each behind its own Application Load Balancer. Each application receives little traffic, but every ALB has a fixed hourly charge in addition to its capacity unit charges. The applications use host-based URLs such as app1.internal.example.com.",
+    "prompt": "Which solution will reduce load balancer costs with the LEAST impact on the applications?",
     "options": [
       {
         "key": "A",
-        "text": "Replace each ALB with a Network Load Balancer",
+        "text": "Replace each Application Load Balancer with a Network Load Balancer that forwards traffic to the same targets.",
         "correct": false,
-        "why": "NLBs also carry hourly charges, and they lose layer-7 routing."
+        "why": "NLBs also bill hourly per load balancer, and they don't support host-based routing at layer 7."
       },
       {
         "key": "B",
-        "text": "Put CloudFront in front of each ALB to reduce LCUs",
+        "text": "Put an Amazon CloudFront distribution in front of each ALB so that fewer requests reach the load balancers.",
         "correct": false,
-        "why": "CloudFront adds its own cost and doesn't remove the fixed hourly charge for 25 ALBs."
+        "why": "CloudFront adds its own costs and doesn't remove the fixed hourly charge for 25 ALBs."
       },
       {
         "key": "C",
-        "text": "Use one NLB per app with instance targets",
+        "text": "Keep each ALB, and turn off cross-zone load balancing to lower its capacity unit charges.",
         "correct": false,
-        "why": "NLBs also bill hourly per load balancer, and they lose layer-7 routing."
+        "why": "This doesn't change the fixed hourly charge for each ALB, which is the main cost for low-traffic applications."
       },
       {
         "key": "D",
-        "text": "Consolidate apps behind one ALB with host-based rules",
+        "text": "Move all the applications behind one ALB that uses host-based listener rules to route to each application's target group.",
         "correct": true,
-        "why": "One ALB can route to many applications by host header or path. Consolidating removes most per-ALB hourly charges while keeping the applications isolated at the target group level."
+        "why": "One ALB can route to many applications by host header. This removes most per-ALB hourly charges, and each application keeps its own target group."
       }
     ],
     "explanation": {
@@ -1076,32 +1076,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company runs 40 small, low-utilization services, each on its own dedicated EC2 instance averaging 5% CPU. It is containerizing them and running them on a shared Amazon ECS cluster on EC2.",
-    "prompt": "Which ECS configuration maximizes cost savings from consolidation?",
+    "stem": "A company runs 40 small, low-utilization services, each on its own EC2 instance that averages 5% CPU. The company is containerizing the services and moving them to a shared Amazon ECS cluster on EC2 instances.",
+    "prompt": "Which ECS configuration will maximize the cost savings from consolidation?",
     "options": [
       {
         "key": "A",
-        "text": "Binpack placement with capacity provider managed scaling",
+        "text": "Use the binpack task placement strategy, and a capacity provider with managed scaling.",
         "correct": true,
-        "why": "Binpack placement fills instances before using new ones, and managed scaling removes idle instances, which minimizes the number of instances paid for."
+        "why": "Binpack fills each instance before using another, and managed scaling removes empty instances, so the fewest instances are paid for."
       },
       {
         "key": "B",
-        "text": "Spread placement across instances and Availability Zones",
+        "text": "Use the spread task placement strategy across instances and Availability Zones, with a capacity provider.",
         "correct": false,
-        "why": "Spreading tasks improves availability but uses more instances."
+        "why": "Spreading tasks improves availability, but it places tasks on more instances than needed."
       },
       {
         "key": "C",
-        "text": "Random placement across a fixed-size cluster",
+        "text": "Use the random task placement strategy on a cluster with a fixed number of instances.",
         "correct": false,
-        "why": "Random placement leaves capacity fragmented, and a fixed cluster pays for idle instances."
+        "why": "Random placement leaves capacity fragmented, and a fixed-size cluster pays for idle instances."
       },
       {
         "key": "D",
-        "text": "The largest instance types with a fixed instance count",
+        "text": "Use the largest available instance types, and keep a fixed number of them in the cluster.",
         "correct": false,
-        "why": "Fixed large capacity wastes money when demand is low."
+        "why": "Fixed large capacity wastes money whenever demand is low."
       }
     ],
     "explanation": {
@@ -1127,32 +1127,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company runs dozens of RDS for PostgreSQL, ElastiCache and OpenSearch Service clusters on x86-based instance classes. It wants a broad price-performance improvement with minimal application changes.",
-    "prompt": "What should the solutions architect recommend?",
+    "stem": "A company runs dozens of Amazon RDS for PostgreSQL, Amazon ElastiCache and Amazon OpenSearch Service clusters on x86-based instance classes. It wants a broad improvement in price performance with minimal application changes and without reducing resilience.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Move to the latest generation of x86 instance classes",
+        "text": "Move the clusters to the latest generation of x86-based instance classes.",
         "correct": false,
-        "why": "Newer x86 generations help a little, but Graviton gives a larger price-performance gain for managed engines."
+        "why": "Newer x86 generations help a little, but Graviton classes usually give a larger price-performance gain."
       },
       {
         "key": "B",
-        "text": "Move the clusters to Graviton-based instance classes",
+        "text": "Move the clusters to equivalent AWS Graviton-based instance classes.",
         "correct": true,
-        "why": "Managed services on Graviton typically offer better price performance, and because AWS manages the engine software, applications need no code changes to switch."
+        "why": "Managed services on Graviton typically give better price performance, and because AWS manages the engines, applications need no code changes."
       },
       {
         "key": "C",
-        "text": "Turn off Multi-AZ on every cluster to halve instances",
+        "text": "Turn off Multi-AZ on every cluster so that only half as many instances are running.",
         "correct": false,
-        "why": "This reduces cost but sacrifices production resilience."
+        "why": "This lowers cost but reduces resilience, which the company doesn't want."
       },
       {
         "key": "D",
-        "text": "Buy Reserved Instances for the current x86 classes",
+        "text": "Purchase Reserved Instances and reserved nodes for the current x86-based instance classes.",
         "correct": false,
-        "why": "RIs discount the current classes but don't improve price performance, and they lock you in."
+        "why": "Reservations discount the current classes, but they don't improve price performance, and they lock in the old classes."
       }
     ],
     "explanation": {
@@ -1177,32 +1177,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company pays substantial Microsoft SQL Server Enterprise license fees for an RDS for SQL Server database that backs an in-house application written in T-SQL. It wants to reduce licensing costs without rewriting most of the application's queries.",
-    "prompt": "Which option BEST addresses this?",
+    "stem": "A company runs an in-house application on Amazon RDS for SQL Server Enterprise edition. The application's queries and stored procedures are written in T-SQL. SQL Server license fees are now the largest part of the database bill. The company wants to cut licensing costs as much as possible without rewriting most of the application's queries.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Switch to SQL Server Standard edition on RDS",
+        "text": "Change the RDS DB instance from SQL Server Enterprise edition to Standard edition, after confirming that the application uses no Enterprise-only features.",
         "correct": false,
-        "why": "Standard edition costs less, but it still carries SQL Server licensing and may lack Enterprise features the app uses."
+        "why": "Standard edition costs less, but the instance still carries SQL Server license fees, so the savings are smaller than removing SQL Server."
       },
       {
         "key": "B",
-        "text": "Move the data to Amazon DynamoDB unchanged",
+        "text": "Migrate the data to Amazon DynamoDB with AWS Database Migration Service, and keep the existing queries behind a translation layer.",
         "correct": false,
-        "why": "DynamoDB doesn't support T-SQL, so the application would need a major rewrite."
+        "why": "DynamoDB doesn't understand T-SQL or relational queries, so the application's data access would have to be rewritten."
       },
       {
         "key": "C",
-        "text": "Migrate to Aurora PostgreSQL with Babelfish for T-SQL",
+        "text": "Migrate the database to Aurora PostgreSQL with Babelfish turned on, and point the application at the Babelfish SQL Server-compatible endpoint.",
         "correct": true,
-        "why": "Babelfish lets Aurora PostgreSQL accept T-SQL and SQL Server client connections, which removes SQL Server license costs while reducing migration effort."
+        "why": "Babelfish lets Aurora PostgreSQL accept T-SQL and SQL Server client connections, so most queries keep working and no SQL Server licenses are needed."
       },
       {
         "key": "D",
-        "text": "Move to SQL Server Enterprise on larger EC2 instances",
+        "text": "Move the database to SQL Server Enterprise on Amazon EC2 Dedicated Hosts, and bring the company's own licenses instead of paying for license-included instances.",
         "correct": false,
-        "why": "Self-managing SQL Server on EC2 keeps the license cost and adds operational work."
+        "why": "Bring-your-own-license helps only if the company already owns eligible licenses, and it still pays SQL Server licensing while taking on database management."
       }
     ],
     "explanation": {
@@ -1227,32 +1227,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Months ago, a team created On-Demand Capacity Reservations for 50 m6i.xlarge instances for a product launch. The launch ended, and the instances were terminated, but the monthly bill still shows charges for m6i.xlarge capacity.",
-    "prompt": "What is the MOST likely cause?",
+    "stem": "Months ago, a team created On-Demand Capacity Reservations for 50 m6i.xlarge instances for a product launch. The launch ended and the instances were terminated, but the monthly bill still shows charges for m6i.xlarge capacity in that Availability Zone.",
+    "prompt": "What is the MOST likely cause of these charges?",
     "options": [
       {
         "key": "A",
-        "text": "Terminated instances keep billing for 30 days",
+        "text": "Terminated EC2 instances continue to bill for 30 days after termination in case they need to be restored.",
         "correct": false,
-        "why": "EC2 billing stops when instances terminate."
+        "why": "EC2 billing stops when an instance is terminated."
       },
       {
         "key": "B",
-        "text": "A Savings Plan still charges for the terminated instances",
+        "text": "A Savings Plan purchased for the launch is still charging the hourly rate for the terminated instances.",
         "correct": false,
-        "why": "Savings Plans charge the committed hourly amount, not per terminated instance, and aren't mentioned here."
+        "why": "Savings Plans charge a committed hourly amount, not usage of specific instances, and they'd appear as a Savings Plan charge."
       },
       {
         "key": "C",
-        "text": "EBS snapshots of the instances bill as instance hours",
+        "text": "EBS snapshots of the terminated instances are billed at the instances' hourly rate until they're deleted.",
         "correct": false,
-        "why": "Snapshots are billed as storage, not instance capacity."
+        "why": "Snapshots are billed as storage per GB, not as instance capacity."
       },
       {
         "key": "D",
-        "text": "The Capacity Reservations are active and must be cancelled",
+        "text": "The Capacity Reservations are still active, and they bill until they're cancelled or reach their end date.",
         "correct": true,
-        "why": "Capacity Reservations charge for reserved capacity until cancelled or expired, even when unused."
+        "why": "Capacity Reservations charge for the reserved capacity whether or not instances use it, until they're cancelled or expire."
       }
     ],
     "explanation": {
@@ -1277,32 +1277,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A CI pipeline pushes a new container image to Amazon ECR on every commit. After two years, the repositories hold hundreds of thousands of old images, and ECR storage costs are growing, although only the last few versions of each service are ever deployed.",
-    "prompt": "What is the SIMPLEST way to control this cost?",
+    "stem": "A CI pipeline pushes a new container image to Amazon ECR on every commit. After two years, the repositories hold hundreds of thousands of old images, and ECR storage costs keep growing. Only the last few versions of each service are ever deployed.",
+    "prompt": "Which solution will control this cost with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "Add ECR lifecycle policies to expire old images",
+        "text": "Add ECR lifecycle policies that expire images beyond the most recent versions of each service.",
         "correct": true,
-        "why": "Lifecycle policies automatically clean up images by age or count, keeping storage limited to what's needed."
+        "why": "Lifecycle policies clean up images automatically by age or count, so storage holds only what's needed."
       },
       {
         "key": "B",
-        "text": "Enable ECR enhanced scanning on every repository",
+        "text": "Turn on ECR enhanced scanning for every repository to find images that are no longer used.",
         "correct": false,
-        "why": "Scanning improves security but doesn't reduce storage."
+        "why": "Scanning finds vulnerabilities. It doesn't identify unused images or reduce storage."
       },
       {
         "key": "C",
-        "text": "Enable pull-through cache for the base images",
+        "text": "Set up pull-through cache rules for the base images that the pipeline uses in its builds.",
         "correct": false,
-        "why": "Pull-through cache reduces upstream pulls; it doesn't delete old images your pipeline pushed."
+        "why": "Pull-through cache reduces pulls from upstream registries. It doesn't delete the images the pipeline pushed."
       },
       {
         "key": "D",
-        "text": "Delete and recreate the repositories every month",
+        "text": "Delete and recreate the repositories every month, and have the pipeline push fresh images afterward.",
         "correct": false,
-        "why": "This is disruptive and risks deleting images still in use."
+        "why": "This is disruptive and risks deleting images that are still deployed."
       }
     ],
     "explanation": {
@@ -1327,32 +1327,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company is choosing a Region for a new batch analytics platform that processes internal data overnight. There are no latency requirements, and compliance allows any Region within the United States.",
-    "prompt": "Which factor should MOST influence the Region choice from a cost perspective?",
+    "stem": "A company is choosing an AWS Region for a new batch analytics platform that processes internal data overnight. There are no latency requirements, all the needed services are available in every candidate Region, and compliance allows any Region in the United States.",
+    "prompt": "Which approach will minimize cost?",
     "options": [
       {
         "key": "A",
-        "text": "The Region closest to the company's headquarters",
+        "text": "Choose the Region closest to the company's headquarters so that analysts get the fastest access to results.",
         "correct": false,
-        "why": "Latency doesn't matter for overnight batch jobs, so proximity isn't a cost factor."
+        "why": "Latency doesn't matter for overnight batch jobs, so being close doesn't lower cost."
       },
       {
         "key": "B",
-        "text": "The lowest-cost US Region, with data and compute together",
+        "text": "Choose the lowest-cost US Region for the services used, and keep the data and compute in that Region.",
         "correct": true,
-        "why": "Prices vary by Region. With no latency requirement, a lower-cost US Region, with data and compute co-located, minimizes cost."
+        "why": "Prices vary by Region. With no latency requirement, the cheapest US Region, with data and compute together, minimizes cost."
       },
       {
         "key": "C",
-        "text": "The newest US Region, with the latest instance types",
+        "text": "Choose the newest US Region because it's likely to offer the latest instance types at lower prices.",
         "correct": false,
-        "why": "Newness doesn't imply lower cost and may mean fewer services."
+        "why": "A newer Region isn't necessarily cheaper and may offer fewer services."
       },
       {
         "key": "D",
-        "text": "An even spread across all US Regions for resilience",
+        "text": "Spread the platform evenly across all US Regions so that no single Region carries all the cost.",
         "correct": false,
-        "why": "This adds inter-Region data transfer and complexity without benefit."
+        "why": "This adds inter-Region data transfer and complexity without any cost benefit."
       }
     ],
     "explanation": {
@@ -1379,32 +1379,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A FinOps team needs line-item, resource-level billing data across all accounts, refreshed daily, to build custom dashboards such as cost per customer, per application and per environment, beyond what Cost Explorer's views provide.",
-    "prompt": "Which solution provides this?",
+    "stem": "A FinOps team needs line-item, resource-level billing data across all accounts, refreshed daily, to build custom dashboards such as cost per customer, per application and per environment. The team has outgrown the standard views in AWS Cost Explorer.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Cost Explorer reports saved and shared per team",
+        "text": "Save and share Cost Explorer reports for each team with filters for each application and environment.",
         "correct": false,
-        "why": "Cost Explorer's views are what the team has outgrown; they don't provide line-item, resource-level data for custom dashboards."
+        "why": "These are the Cost Explorer views the team has outgrown, and they don't provide line-item, resource-level data."
       },
       {
         "key": "B",
-        "text": "AWS Budgets reports emailed daily to the team",
+        "text": "Create AWS Budgets reports for each application, and email them to the team every day.",
         "correct": false,
-        "why": "Budgets send threshold alerts, not detailed line-item data for custom analysis."
+        "why": "Budgets reports track spending against budgets. They don't provide detailed line items for custom analysis."
       },
       {
         "key": "C",
-        "text": "Data Exports (CUR 2.0) to S3, Athena and QuickSight",
+        "text": "Use AWS Data Exports to deliver CUR 2.0 data to Amazon S3, and analyze it with Amazon Athena and Amazon QuickSight.",
         "correct": true,
-        "why": "CUR 2.0 through Data Exports provides the most granular billing data (including resource IDs and tags), which Athena and QuickSight can analyze flexibly."
+        "why": "CUR 2.0 gives the most detailed billing data, including resource IDs and tags, which Athena and QuickSight can analyze any way the team needs."
       },
       {
         "key": "D",
-        "text": "CloudTrail logs analyzed with CloudTrail Lake",
+        "text": "Create an AWS CloudTrail Lake event data store, and query it to work out what each application costs.",
         "correct": false,
-        "why": "CloudTrail records API activity, not billing line items."
+        "why": "CloudTrail records API activity, not billing line items or costs."
       }
     ],
     "explanation": {
@@ -1429,32 +1429,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Finance wants AWS costs reported by business unit. Some units map to whole accounts, others to specific tags, and shared services should be split proportionally. Rebuilding this mapping in every report is error-prone.",
-    "prompt": "Which feature helps define these mappings once and use them across Cost Explorer, Budgets and cost exports?",
+    "stem": "Finance wants AWS costs reported by business unit. Some units map to whole accounts, others to specific tags, and the cost of shared services must be split among the units proportionally. Rebuilding this mapping in every report is error-prone.",
+    "prompt": "Which solution will let the company define these mappings once and use them in Cost Explorer, AWS Budgets and cost exports?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Organizations OUs for each business unit",
+        "text": "Reorganize the accounts into AWS Organizations OUs that match each business unit.",
         "correct": false,
-        "why": "OUs group accounts but can't map tags or split shared costs, and rebuilding the OU structure is disruptive."
+        "why": "OUs group accounts, but they can't map tags or split shared costs, and restructuring OUs is disruptive."
       },
       {
         "key": "B",
-        "text": "Cost allocation tags on every resource",
+        "text": "Activate cost allocation tags for every resource, and require a BusinessUnit tag on all new resources.",
         "correct": false,
-        "why": "Tags help, but they don't map whole accounts, split shared costs, or apply one consistent definition across tools."
+        "why": "Tags help, but they don't map whole accounts or split shared costs under one consistent definition."
       },
       {
         "key": "C",
-        "text": "AWS Budgets filtered per business unit",
+        "text": "Create an AWS Budgets budget for each business unit with filters for its accounts and tags.",
         "correct": false,
-        "why": "Each budget needs its own filter, which is the error-prone rebuilding the team wants to avoid."
+        "why": "Each budget needs its own filters, which is the error-prone rebuilding the team wants to avoid."
       },
       {
         "key": "D",
-        "text": "AWS Cost Categories with rules and split charges",
+        "text": "Create AWS Cost Categories with rules for accounts and tags, and split charges for shared services.",
         "correct": true,
-        "why": "Cost Categories apply consistent business mappings to costs, including split charges, and appear as a dimension in Cost Explorer, Budgets and Data Exports."
+        "why": "Cost Categories apply one set of business mappings, including split charges, and appear in Cost Explorer, Budgets and Data Exports."
       }
     ],
     "explanation": {
@@ -1480,38 +1480,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A company's 3 PB S3 data lake stores raw JSON logs uncompressed in S3 Standard. Access patterns vary by dataset and are hard to predict. Athena is used for analysis, and both storage and query costs are rising.",
-    "prompt": "Which TWO changes will reduce BOTH storage and query costs the MOST? (Select TWO.)",
+    "stem": "A company's 3 PB data lake in Amazon S3 stores raw JSON logs uncompressed in S3 Standard. Access patterns vary by dataset and are hard to predict. Analysts query the data with Amazon Athena, and both storage and query costs are rising.",
+    "prompt": "Which combination of changes will reduce storage and query costs the MOST? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Replicate the data to three additional Regions.",
+        "text": "Replicate the data lake to three more Regions so that analysts query the copy closest to them.",
         "correct": false,
         "why": "This multiplies storage and transfer costs."
       },
       {
         "key": "B",
-        "text": "Convert data to compressed columnar formats (Parquet or ORC) with partitioning.",
+        "text": "Convert the data to a compressed columnar format such as Apache Parquet, and partition it.",
         "correct": true,
-        "why": "Compression shrinks stored bytes, and columnar formats plus partitions reduce the data Athena scans per query."
+        "why": "Compression shrinks the stored bytes, and columnar formats and partitions reduce the data that Athena scans per query."
       },
       {
         "key": "C",
-        "text": "Enable S3 Transfer Acceleration on the bucket.",
+        "text": "Turn on S3 Transfer Acceleration for the bucket so that Athena reads the data faster.",
         "correct": false,
-        "why": "It affects transfer speed, not storage or query cost."
+        "why": "Transfer Acceleration affects transfer speed over long distances. It doesn't change storage or query cost."
       },
       {
         "key": "D",
-        "text": "Store the data in S3 Intelligent-Tiering so that objects move automatically to cheaper tiers as access drops.",
+        "text": "Store the data in S3 Intelligent-Tiering so that objects move to cheaper tiers automatically as access drops.",
         "correct": true,
-        "why": "Intelligent-Tiering reduces storage cost for unpredictable access without retrieval fees or manual lifecycle tuning."
+        "why": "Intelligent-Tiering lowers storage cost for unpredictable access without retrieval fees or manual lifecycle tuning."
       },
       {
         "key": "E",
-        "text": "Copy the data to Amazon EBS volumes for faster queries.",
+        "text": "Copy the data to Amazon EBS volumes attached to the query engine for faster scans.",
         "correct": false,
-        "why": "EBS is more expensive and Athena can't query EBS directly."
+        "why": "EBS costs more per GB than S3, and Athena can't query EBS volumes."
       }
     ],
     "explanation": {

@@ -11,32 +11,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A logistics company runs a steady, 24/7 compute footprint that costs roughly $40 per hour. Over the next three years, the company plans to move some workloads from EC2 to AWS Fargate and AWS Lambda, change instance families as new generations launch, and possibly shift some workloads to another Region.",
-    "prompt": "Which purchasing option provides significant savings while preserving this flexibility?",
+    "stem": "A logistics company runs a steady compute footprint around the clock that costs about $40 per hour. Over the next three years, the company plans to move some workloads from Amazon EC2 to AWS Fargate and AWS Lambda, adopt new EC2 instance families as they launch, and possibly move some workloads to another AWS Region. The finance team wants a significant discount on this steady usage.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Compute Savings Plans",
+        "text": "Purchase a 3-year Compute Savings Plan with an hourly commitment that matches the steady baseline of compute spend.",
         "correct": true,
-        "why": "Compute Savings Plans apply automatically to EC2 usage regardless of family, size, AZ, Region, OS or tenancy, and also to Fargate and Lambda, in exchange for an hourly spend commitment."
+        "why": "Compute Savings Plans apply automatically to EC2 usage of any family, size, AZ, Region, OS or tenancy, and also to Fargate and Lambda, in exchange for an hourly spend commitment."
       },
       {
         "key": "B",
-        "text": "Standard Reserved Instances",
+        "text": "Purchase 3-year Standard Reserved Instances for the current instance families in the current Region, and sell any unused ones on the Reserved Instance Marketplace.",
         "correct": false,
-        "why": "Standard RIs are tied to instance attributes such as family and Region (with limited size flexibility) and don't apply to Fargate or Lambda."
+        "why": "Standard RIs are tied to an instance family and Region, don't apply to Fargate or Lambda, and selling unused RIs on the Marketplace isn't guaranteed."
       },
       {
         "key": "C",
-        "text": "EC2 Instance Savings Plans",
+        "text": "Purchase a 3-year EC2 Instance Savings Plan for the current instance family in the current Region at the same hourly commitment.",
         "correct": false,
-        "why": "EC2 Instance Savings Plans give the deepest Savings Plan discount but lock the commitment to one instance family in one Region. They don't cover Fargate or Lambda."
+        "why": "EC2 Instance Savings Plans give a deeper discount but lock the commitment to one instance family in one Region, and they don't cover Fargate or Lambda."
       },
       {
         "key": "D",
-        "text": "Spot Instances for all workloads",
+        "text": "Run every workload on Spot Instances diversified across instance types, and fall back to On-Demand Instances when Spot capacity is unavailable.",
         "correct": false,
-        "why": "Spot can be interrupted with two minutes' notice. It is unsuitable as the sole option for a steady 24/7 footprint that must stay up."
+        "why": "Spot can be interrupted with a two-minute warning, so it doesn't suit a steady footprint that must stay up, and the On-Demand fallback is full price."
       }
     ],
     "explanation": {
@@ -63,32 +63,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A pharmaceutical research team runs thousands of independent molecular-simulation jobs each week. Each job takes 20-40 minutes, writes checkpoints to Amazon S3, and can be restarted from its last checkpoint if interrupted. There is no fixed deadline for any single job, and the team wants to minimize compute cost.",
-    "prompt": "Which EC2 purchasing option is MOST cost-effective for this workload?",
+    "stem": "A pharmaceutical research team runs thousands of independent molecular simulation jobs on Amazon EC2 each week. Each job takes 20–40 minutes, writes checkpoints to Amazon S3, and can restart from its last checkpoint if it's interrupted. No single job has a fixed deadline, and the team wants to keep compute costs as low as possible.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "On-Demand Instances in an Auto Scaling group",
+        "text": "Run the jobs on On-Demand Instances in an Auto Scaling group that scales with the number of jobs waiting in the queue.",
         "correct": false,
-        "why": "On-Demand is flexible but the most expensive per hour. You pay for guaranteed capacity the workload doesn't need."
+        "why": "On-Demand is flexible but the most expensive per hour, and it pays for guaranteed capacity that these restartable jobs don't need."
       },
       {
         "key": "B",
-        "text": "Spot Instances across several instance types",
+        "text": "Run the jobs on Spot Instances in an Auto Scaling group that uses several instance types and the price-capacity-optimized allocation strategy.",
         "correct": true,
-        "why": "Spot gives up to 90% off On-Demand for spare capacity. The jobs are fault-tolerant, checkpointed and flexible on timing, which is the ideal Spot profile, and diversifying instance types improves capacity availability."
+        "why": "Spot offers up to 90% off On-Demand. The jobs are checkpointed and flexible on timing, the ideal Spot profile, and several instance types improve the chance of getting capacity."
       },
       {
         "key": "C",
-        "text": "Dedicated Hosts sized for the peak job count",
+        "text": "Run the jobs on a fleet of EC2 Dedicated Hosts sized for the peak number of jobs, and share the hosts across the team's accounts.",
         "correct": false,
-        "why": "Dedicated Hosts are for licensing or compliance needs that require a physical server. They are among the most expensive options."
+        "why": "Dedicated Hosts are for licensing or compliance needs that require a physical server. They're among the most expensive options and sit idle between peaks."
       },
       {
         "key": "D",
-        "text": "3-year All Upfront Reserved Instances for the fleet",
+        "text": "Purchase 3-year All Upfront Reserved Instances for the peak fleet size, and run all the jobs on the reserved capacity.",
         "correct": false,
-        "why": "RIs suit steady, predictable baseline usage. Committing for three years to a bursty, flexible batch workload risks paying for unused capacity."
+        "why": "Reserved Instances suit a steady baseline. For a bursty batch workload, a 3-year commitment sized for the peak pays for unused capacity most of the time."
       }
     ],
     "explanation": {
@@ -114,32 +114,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A data platform team stores 800 TB of datasets in Amazon S3 Standard. Some datasets are queried daily for weeks and then not touched for months, while others are rarely accessed but unpredictably become hot again. The team cannot predict access patterns and wants to reduce storage costs without adding retrieval fees or operational work.",
-    "prompt": "Which storage class should the team use?",
+    "stem": "A data platform team stores 800 TB of datasets in Amazon S3 Standard. Some datasets are queried daily for a few weeks and then not touched for months, while others are rarely read but can suddenly become popular again. The team can't predict which datasets will be accessed, and wants to reduce storage costs without adding retrieval fees or ongoing operational work.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Standard-Infrequent Access",
+        "text": "Add an S3 Lifecycle rule that moves objects to S3 Standard-Infrequent Access 30 days after they're created.",
         "correct": false,
-        "why": "Standard-IA has a lower storage price but charges per-GB retrieval fees and has a 30-day minimum. Data that becomes hot again could cost more than it saves."
+        "why": "Standard-IA has a lower storage price but charges per-GB retrieval fees, so datasets that become popular again can cost more than they save."
       },
       {
         "key": "B",
-        "text": "S3 Glacier Deep Archive",
+        "text": "Add an S3 Lifecycle rule that moves objects to S3 Glacier Deep Archive 90 days after they're created, and restore them on request.",
         "correct": false,
-        "why": "Deep Archive is the cheapest storage, but retrievals take up to 12 hours or more, which is unacceptable for data that becomes hot unpredictably."
+        "why": "Deep Archive is the cheapest storage, but restores take hours and carry retrieval fees, which doesn't work for data that becomes popular without warning."
       },
       {
         "key": "C",
-        "text": "S3 Intelligent-Tiering",
+        "text": "Move the objects to S3 Intelligent-Tiering, which moves each object between access tiers based on how often it's actually accessed.",
         "correct": true,
-        "why": "Intelligent-Tiering automatically moves each object between access tiers based on its actual access pattern, with no retrieval fees and no operational effort. It is built for unknown or changing access patterns."
+        "why": "Intelligent-Tiering moves each object between tiers automatically based on its real access pattern, with no retrieval fees and no rules to manage. It's built for unknown or changing access patterns."
       },
       {
         "key": "D",
-        "text": "S3 One Zone-Infrequent Access",
+        "text": "Add an S3 Lifecycle rule that moves objects to S3 One Zone-Infrequent Access 30 days after they're created.",
         "correct": false,
-        "why": "One Zone-IA stores data in a single AZ with retrieval fees. It is less resilient and still penalizes unpredictable re-access."
+        "why": "One Zone-IA stores data in a single AZ and still charges retrieval fees, so it's less resilient and still penalizes data that becomes popular again."
       }
     ],
     "explanation": {
@@ -166,32 +166,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An insurance company must retain scanned claim documents for 10 years to satisfy regulators. After the first 90 days the documents are almost never accessed. If an auditor requests a document, the company has two business days to produce it.",
-    "prompt": "Which is the MOST cost-effective storage solution for documents older than 90 days?",
+    "stem": "An insurance company must keep scanned claim documents in Amazon S3 for 10 years to satisfy regulators. After the first 90 days, the documents are almost never accessed. When an auditor requests a document, the company has two business days to produce it.",
+    "prompt": "Which storage solution for documents older than 90 days is MOST cost-effective?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Glacier Instant Retrieval",
+        "text": "Use an S3 Lifecycle rule to move the documents to S3 Glacier Instant Retrieval after 90 days.",
         "correct": false,
-        "why": "Instant Retrieval gives millisecond access, a capability the company is paying for but doesn't need given a two-day window. Its storage price is higher than Deep Archive."
+        "why": "Instant Retrieval gives millisecond access that a two-day deadline doesn't need, and its storage price is much higher than Deep Archive's."
       },
       {
         "key": "B",
-        "text": "S3 Standard-Infrequent Access",
+        "text": "Use an S3 Lifecycle rule to move the documents to S3 Standard-Infrequent Access after 90 days.",
         "correct": false,
-        "why": "Standard-IA gives millisecond access at a much higher storage price than any Glacier class. That is poor value for 10-year archives."
+        "why": "Standard-IA gives millisecond access at a far higher storage price than any Glacier class, which is poor value for 10-year archives."
       },
       {
         "key": "C",
-        "text": "S3 Glacier Flexible Retrieval",
+        "text": "Use an S3 Lifecycle rule to move the documents to S3 Glacier Flexible Retrieval after 90 days.",
         "correct": false,
-        "why": "Flexible Retrieval (minutes to hours) is cheaper than Instant but still more expensive to store than Deep Archive, and the faster retrieval isn't needed."
+        "why": "Flexible Retrieval restores in minutes to hours but costs more to store than Deep Archive, and the faster restores aren't needed."
       },
       {
         "key": "D",
-        "text": "S3 Glacier Deep Archive",
+        "text": "Use an S3 Lifecycle rule to move the documents to S3 Glacier Deep Archive after 90 days.",
         "correct": true,
-        "why": "Deep Archive is S3's lowest-cost storage class. Standard retrievals complete within 12 hours and bulk within 48 hours, well within a two-business-day SLA."
+        "why": "Deep Archive is S3's lowest-cost storage class. Standard restores finish within 12 hours and bulk restores within 48 hours, well within two business days."
       }
     ],
     "explanation": {
@@ -218,32 +218,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A SaaS company writes application logs to Amazon S3 Standard. Engineers query logs frequently during the first 30 days for troubleshooting, occasionally between 30 and 365 days for trend analysis (they need them within milliseconds when they do), and the logs can be deleted after one year.",
-    "prompt": "Which solution is the MOST cost-effective?",
+    "stem": "A SaaS company writes application logs to Amazon S3 Standard. Engineers query the logs often during the first 30 days for troubleshooting. Between 30 days and one year, they query them occasionally for trend analysis and need results within milliseconds. Logs can be deleted after one year.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Create an S3 Lifecycle rule to transition objects to S3 Standard-IA after 30 days and expire them after 365 days.",
+        "text": "Create an S3 Lifecycle rule that moves objects to S3 Standard-Infrequent Access after 30 days and expires them after 365 days.",
         "correct": true,
-        "why": "This matches the known pattern exactly: Standard for the hot period, Standard-IA (millisecond access, cheaper storage) for occasional access, and automatic deletion at one year."
+        "why": "This matches the pattern: Standard while logs are hot, Standard-IA (millisecond access, cheaper storage) for occasional queries, and automatic deletion at one year."
       },
       {
         "key": "B",
-        "text": "Keep all logs in S3 Standard and have engineers delete old logs manually each month.",
+        "text": "Keep all logs in S3 Standard, and have the engineers delete logs older than one year by hand at the end of each month.",
         "correct": false,
-        "why": "This misses the storage savings of IA and relies on manual effort that is easily forgotten."
+        "why": "This misses the storage savings of Standard-IA and depends on a manual task that's easy to forget."
       },
       {
         "key": "C",
-        "text": "Create an S3 Lifecycle rule to transition objects to S3 Glacier Deep Archive after 30 days and expire them after 365 days.",
+        "text": "Create an S3 Lifecycle rule that moves objects to S3 Glacier Deep Archive after 30 days and expires them after 365 days.",
         "correct": false,
-        "why": "Deep Archive retrievals take hours, which violates the millisecond access requirement for trend analysis."
+        "why": "Deep Archive restores take hours, which breaks the requirement for millisecond access during trend analysis."
       },
       {
         "key": "D",
-        "text": "Create an S3 Lifecycle rule to transition objects to S3 One Zone-IA after 7 days.",
+        "text": "Create an S3 Lifecycle rule that moves objects to S3 One Zone-Infrequent Access after 7 days and expires them after 365 days.",
         "correct": false,
-        "why": "Lifecycle transitions to Standard-IA or One Zone-IA require objects to be at least 30 days old. The logs are also still frequently accessed at day 7."
+        "why": "Lifecycle rules can't move objects to an Infrequent Access class until they're 30 days old, and the logs are still queried often at day 7."
       }
     ],
     "explanation": {
@@ -270,32 +270,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's cost report shows that NAT gateway data processing charges are its third-largest AWS expense. Investigation reveals that most of the traffic is from application servers in private subnets reading and writing to Amazon DynamoDB tables in the same Region.",
-    "prompt": "What is the MOST cost-effective way to reduce these charges?",
+    "stem": "A company's cost report shows that NAT gateway data processing charges are its third-largest AWS expense. An investigation finds that most of the traffic comes from application servers in private subnets reading from and writing to Amazon DynamoDB tables in the same AWS Region.",
+    "prompt": "Which solution will reduce these charges MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Create a DynamoDB interface VPC endpoint in each subnet",
+        "text": "Create an interface VPC endpoint for DynamoDB in each private subnet, and configure the application to use the endpoint's DNS name.",
         "correct": false,
-        "why": "Interface endpoints for DynamoDB also bypass NAT but carry hourly and per-GB charges. When the traffic originates inside the VPC, the free gateway endpoint is the cheaper option."
+        "why": "Interface endpoints also bypass the NAT gateway, but they carry hourly and per-GB charges. For traffic from inside the VPC, the free gateway endpoint is cheaper."
       },
       {
         "key": "B",
-        "text": "Create a DynamoDB gateway endpoint in the route tables",
+        "text": "Create a gateway VPC endpoint for DynamoDB, and associate it with the route tables of the private subnets.",
         "correct": true,
-        "why": "Gateway endpoints for DynamoDB (and S3) are free. Traffic to DynamoDB is routed privately through the endpoint instead of through the NAT gateway, eliminating those per-GB NAT charges."
+        "why": "Gateway endpoints for DynamoDB and S3 have no charge. Traffic to DynamoDB goes through the endpoint instead of the NAT gateway, which removes those per-GB NAT charges."
       },
       {
         "key": "C",
-        "text": "Replace the NAT gateway with smaller NAT instances",
+        "text": "Replace the NAT gateway with smaller NAT instances in each Availability Zone, and update the private route tables.",
         "correct": false,
-        "why": "NAT instances avoid the per-GB processing fee but add instance costs, bandwidth limits, patching and HA work. The traffic still takes an unnecessary path."
+        "why": "NAT instances avoid the per-GB processing fee but add instance costs, bandwidth limits, patching and high availability work, and the traffic still takes an unnecessary path."
       },
       {
         "key": "D",
-        "text": "Move the app servers to public subnets with public IPs",
+        "text": "Move the application servers to public subnets, and give each one a public IPv4 address to reach DynamoDB directly.",
         "correct": false,
-        "why": "This avoids NAT but exposes the servers to the internet and adds public IPv4 address charges. It trades cost for a worse security posture."
+        "why": "This avoids the NAT gateway but exposes the servers to the internet and adds public IPv4 address charges, trading cost for a weaker security posture."
       }
     ],
     "explanation": {
@@ -322,32 +322,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A nonprofit is launching a volunteer sign-up API. Traffic is expected to be very low (a few thousand requests per day) with occasional unpredictable spikes around fundraising events. The organization has no operations staff and wants the lowest possible cost when the API is idle.",
-    "prompt": "Which architecture is MOST cost-effective?",
+    "stem": "A nonprofit organization is launching a volunteer sign-up API. Traffic will be very low, a few thousand requests each day, with occasional unpredictable spikes around fundraising events. The organization has no operations staff and wants to pay as little as possible while the API is idle.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon ECS on EC2 with an Auto Scaling group of at least two instances and Amazon Aurora provisioned",
+        "text": "Run the API on Amazon ECS on EC2 with an Auto Scaling group of at least two instances, and store data in a provisioned Amazon Aurora cluster.",
         "correct": false,
-        "why": "Container hosts and a provisioned Aurora cluster carry fixed hourly costs and operational work, which is overkill for this traffic."
+        "why": "The container hosts and provisioned Aurora cluster bill every hour even with no traffic, and they need operational work the organization can't provide."
       },
       {
         "key": "B",
-        "text": "Two t3.small EC2 instances behind an Application Load Balancer with Amazon RDS for MySQL",
+        "text": "Run the API on two t3.small EC2 instances behind an Application Load Balancer, and store data in Amazon RDS for MySQL.",
         "correct": false,
-        "why": "The instances, ALB and RDS all bill hourly even with zero traffic, and they need patching and scaling. That is expensive at idle and needs operations staff."
+        "why": "The instances, load balancer and database all bill every hour even when idle, and they need patching and scaling."
       },
       {
         "key": "C",
-        "text": "Amazon API Gateway, AWS Lambda, and Amazon DynamoDB with on-demand capacity",
+        "text": "Build the API with Amazon API Gateway and AWS Lambda, and store data in Amazon DynamoDB with on-demand capacity.",
         "correct": true,
-        "why": "All three bill per request and are fully managed. At a few thousand requests a day, the cost is small (often within free-tier allowances), and each component scales automatically for spikes."
+        "why": "All three are fully managed and bill per request, so idle time costs almost nothing, and each scales automatically for fundraising spikes."
       },
       {
         "key": "D",
-        "text": "Amazon Lightsail instance with a self-managed database on the same instance",
+        "text": "Run the API and a self-managed database on one Amazon Lightsail instance, and take manual snapshots each week.",
         "correct": false,
-        "why": "Cheap, but it has a fixed monthly cost, no automatic scaling for spikes, a single point of failure, and self-managed patching and backups."
+        "why": "Lightsail is cheap, but it has a fixed monthly cost, doesn't scale for spikes, is a single point of failure, and needs self-managed patching and backups."
       }
     ],
     "explanation": {
@@ -378,32 +378,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A retailer migrated 300 on-premises servers to Amazon EC2 using a like-for-like sizing approach. Six months later, the finance team suspects many instances are over-provisioned. The company wants data-driven recommendations for better instance types and sizes based on actual utilization, with minimal effort.",
-    "prompt": "Which AWS service should the company use?",
+    "stem": "A retailer migrated 300 on-premises servers to Amazon EC2, keeping the same CPU and memory sizes they had on premises. Six months later, the finance team suspects that many instances are larger than they need to be. The company wants recommendations for better instance types and sizes based on actual utilization, with minimal effort.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Pricing Calculator",
+        "text": "Rebuild each workload in the AWS Pricing Calculator with smaller instance types, and compare the estimates with the current bill.",
         "correct": false,
-        "why": "Pricing Calculator estimates the cost of architectures you design. It doesn't look at your actual usage."
+        "why": "Pricing Calculator estimates the cost of designs you enter. It doesn't look at actual utilization, so choosing the smaller sizes is guesswork."
       },
       {
         "key": "B",
-        "text": "AWS Budgets",
+        "text": "Create AWS Budgets for each application team, with alerts when actual EC2 spend goes over the planned amount for the month.",
         "correct": false,
-        "why": "Budgets alerts you when spend or usage crosses thresholds. It doesn't analyse utilization or recommend instance changes."
+        "why": "Budgets alerts on spend thresholds. It doesn't analyze utilization or recommend instance types."
       },
       {
         "key": "C",
-        "text": "Amazon Inspector",
+        "text": "Export CloudWatch CPU metrics for every instance to Amazon S3, and analyze them with Amazon Athena queries each month.",
         "correct": false,
-        "why": "Inspector scans for software vulnerabilities, which is security rather than cost optimization."
+        "why": "This can work, but it's custom analysis to build and maintain, and CPU alone misses memory and other factors."
       },
       {
         "key": "D",
-        "text": "AWS Compute Optimizer",
+        "text": "Opt in to AWS Compute Optimizer, and review its EC2 instance recommendations, which include estimated savings and performance risk.",
         "correct": true,
-        "why": "Compute Optimizer analyses CloudWatch utilization metrics with machine learning and recommends optimal EC2 instance types and sizes (and settings for EBS, Lambda, ECS on Fargate and Auto Scaling groups), with estimated savings and performance risk."
+        "why": "Compute Optimizer analyzes CloudWatch utilization with machine learning and recommends instance types and sizes, with estimated savings and performance risk, at no extra work."
       }
     ],
     "explanation": {
@@ -430,30 +430,30 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A university gives each research group its own AWS account with a fixed monthly allowance of $2,000. Group leaders want an email alert when their forecasted spend for the month is expected to exceed the allowance, so they can act before the money runs out.",
-    "prompt": "Which solution meets this requirement with the LEAST effort?",
+    "stem": "A university gives each research group its own AWS account with a fixed allowance of $2,000 each month. Group leaders want an email when their forecasted spend for the month is expected to go over the allowance, so they can act before the money runs out.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Budgets cost budget with a forecasted-spend email alert",
+        "text": "Create a monthly AWS Budgets cost budget of $2,000 in each account, with an email alert when forecasted spend exceeds 100%.",
         "correct": true,
-        "why": "AWS Budgets natively supports alerts on both actual and forecasted cost thresholds, with email or SNS notifications. It is configuration only, with no code."
+        "why": "AWS Budgets supports alerts on both actual and forecasted cost, with email or SNS notifications. It's configuration only, with no code to maintain."
       },
       {
         "key": "B",
-        "text": "A CloudWatch billing alarm on EstimatedCharges per account",
+        "text": "Create an Amazon CloudWatch billing alarm on the EstimatedCharges metric in each account, with a threshold of $2,000.",
         "correct": false,
-        "why": "Billing alarms fire on actual accumulated charges, not forecasts, so leaders would be alerted only after the allowance is already spent."
+        "why": "Billing alarms fire on charges already accrued, not forecasts, so leaders would hear only after the allowance is spent."
       },
       {
         "key": "C",
-        "text": "Cost Explorer forecasts that group leaders review each day",
+        "text": "Give group leaders access to AWS Cost Explorer, and ask them to check the month-end forecast every morning.",
         "correct": false,
-        "why": "Cost Explorer shows spend and forecasts but doesn't send threshold alerts, and relying on manual daily checks is error-prone."
+        "why": "Cost Explorer shows forecasts but doesn't send threshold alerts, and daily manual checks are easy to skip."
       },
       {
         "key": "D",
-        "text": "A daily Lambda function that emails a Cost Explorer report",
+        "text": "Schedule an AWS Lambda function each day that reads the Cost Explorer forecast and emails group leaders through Amazon SES.",
         "correct": false,
         "why": "This works but is custom code to build and maintain for something Budgets does out of the box."
       }
@@ -483,38 +483,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A software company runs 150 On-Demand EC2 instances for development and QA. The environments are used only on weekdays from 8 AM to 8 PM, but they currently run 24/7. CloudWatch shows most instances average under 10% CPU utilization during working hours.",
+    "stem": "A software company runs 150 On-Demand EC2 instances for development and QA. The environments are used only on weekdays from 8 AM to 8 PM, but the instances run 24 hours a day, 7 days a week. CloudWatch shows that most instances average under 10% CPU utilization even during working hours.",
     "prompt": "Which combination of actions will reduce costs the MOST with the least impact on developers? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Change all EBS volumes to Provisioned IOPS io2.",
+        "text": "Change all the instances' EBS volumes to Provisioned IOPS SSD (io2) volumes so that builds and tests finish faster.",
         "correct": false,
-        "why": "io2 costs more than gp3, and these low-utilization dev instances have no need for provisioned IOPS."
+        "why": "io2 costs more than gp3, and these lightly used instances have no need for provisioned IOPS."
       },
       {
         "key": "B",
-        "text": "Move the instances to Dedicated Hosts.",
+        "text": "Move the instances to EC2 Dedicated Hosts, and pack several development environments onto each host.",
         "correct": false,
-        "why": "Dedicated Hosts increase cost and are used for licensing or compliance needs, not savings."
+        "why": "Dedicated Hosts are for licensing or compliance needs. Paying for whole hosts doesn't lower cost for these workloads."
       },
       {
         "key": "C",
-        "text": "Rightsize the instances to smaller types based on AWS Compute Optimizer recommendations.",
+        "text": "Rightsize the instances to smaller instance types, based on recommendations from AWS Compute Optimizer.",
         "correct": true,
-        "why": "Consistently low utilization means the instances are over-provisioned. Smaller instances cut the hourly rate for the hours they do run."
+        "why": "Consistently low utilization means the instances are larger than needed. Smaller types cut the hourly rate for every hour they do run."
       },
       {
         "key": "D",
-        "text": "Purchase 3-year All Upfront Standard Reserved Instances for all 150 instances.",
+        "text": "Purchase 3-year All Upfront Standard Reserved Instances that cover all 150 instances at their current sizes.",
         "correct": false,
-        "why": "RIs bill for every hour of the term whether instances run or not. For instances needed only about 36% of the week, that means paying for idle time, and it locks in the current oversized types."
+        "why": "Reserved Instances bill every hour of the term. For instances needed only about 36% of the week, that pays for idle time and locks in the oversized types."
       },
       {
         "key": "E",
-        "text": "Automatically stop the instances outside working hours and on weekends using the Instance Scheduler on AWS solution (or EventBridge Scheduler).",
+        "text": "Stop the instances automatically outside working hours and at weekends with the Instance Scheduler on AWS solution.",
         "correct": true,
-        "why": "Running 60 of 168 hours a week reduces running time by about 64%. Stopped EBS-backed instances incur no compute charges (EBS storage is still billed)."
+        "why": "Running 60 of 168 hours a week cuts running time by about 64%. Stopped EBS-backed instances have no compute charges, though EBS storage is still billed."
       }
     ],
     "explanation": {

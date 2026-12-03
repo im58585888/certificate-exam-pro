@@ -10,32 +10,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A recipe-sharing app wants users to sign in with their existing Google or Apple accounts instead of creating new passwords. The app's backend APIs should receive standard JWT tokens identifying the user.",
-    "prompt": "Which solution requires the LEAST custom development?",
+    "stem": "A recipe sharing app wants users to sign in with their existing Google or Apple accounts instead of creating new passwords. The app's backend APIs must receive standard JWTs that identify the user.",
+    "prompt": "Which solution will meet these requirements with the LEAST custom development?",
     "options": [
       {
         "key": "A",
-        "text": "A Cognito user pool with Google and Apple as identity providers",
+        "text": "Use a Cognito user pool with Google and Apple as identity providers.",
         "correct": true,
-        "why": "Cognito user pools natively federate with social IdPs through OAuth 2.0 and OIDC, manage user profiles, and issue standard JWTs that APIs can validate."
+        "why": "User pools federate with social providers natively and issue standard JWTs that APIs can validate."
       },
       {
         "key": "B",
-        "text": "IAM Identity Center with Google as an external identity provider",
+        "text": "Use IAM Identity Center with Google as an external identity provider.",
         "correct": false,
-        "why": "Identity Center is for workforce access to AWS accounts and apps, not consumer sign-in for a mobile app."
+        "why": "Identity Center is for workforce access to AWS accounts and apps, not consumer sign-in."
       },
       {
         "key": "C",
-        "text": "A custom OAuth server on EC2 for social sign-in",
+        "text": "Run a custom OAuth server on EC2 that handles social sign-in.",
         "correct": false,
-        "why": "Building and securing your own identity provider takes significant, risky effort."
+        "why": "Building and securing your own identity provider is a large, risky effort."
       },
       {
         "key": "D",
-        "text": "A Cognito identity pool with direct Google and Apple logins",
+        "text": "Use a Cognito identity pool with Google and Apple sign-in directly.",
         "correct": false,
-        "why": "Identity pools issue AWS credentials, not user pool JWTs for the backend APIs, and need more custom handling."
+        "why": "Identity pools issue AWS credentials, not user pool JWTs for the backend APIs."
       }
     ],
     "explanation": {
@@ -61,32 +61,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "On-premises servers run batch jobs that upload results to Amazon S3. They currently use IAM user access keys stored in configuration files. The company already operates an internal PKI that issues X.509 certificates to these servers, and wants to eliminate long-term AWS credentials.",
-    "prompt": "Which solution meets this requirement?",
+    "stem": "On-premises servers run batch jobs that upload results to Amazon S3. They use IAM user access keys stored in configuration files. The company already runs an internal PKI that issues X.509 certificates to these servers, and it wants to remove long-term AWS credentials.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "EC2 instance profiles attached to the on-premises servers",
+        "text": "Attach EC2 instance profiles to the on-premises servers.",
         "correct": false,
-        "why": "Instance profiles only work for EC2 instances in AWS."
+        "why": "Instance profiles work only for EC2 instances in AWS."
       },
       {
         "key": "B",
-        "text": "IAM Roles Anywhere with a trust anchor for the company CA",
+        "text": "Use IAM Roles Anywhere with a trust anchor for the company's CA.",
         "correct": true,
-        "why": "IAM Roles Anywhere lets workloads outside AWS obtain temporary credentials by authenticating with certificates from a trusted CA, which removes long-term access keys."
+        "why": "Workloads outside AWS get temporary credentials by authenticating with certificates from the trusted CA."
       },
       {
         "key": "C",
-        "text": "Rotate the access keys every 30 days with automation",
+        "text": "Rotate the access keys every 30 days with an automated script.",
         "correct": false,
-        "why": "Rotation reduces the exposure window but still leaves long-term keys on disk."
+        "why": "Rotation shortens exposure, but long-term keys stay on disk."
       },
       {
         "key": "D",
-        "text": "Store the access keys in Secrets Manager with rotation",
+        "text": "Store the access keys in AWS Secrets Manager with rotation turned on.",
         "correct": false,
-        "why": "The servers still need credentials to reach Secrets Manager, so long-term keys remain."
+        "why": "The servers still need credentials to call Secrets Manager, so long-term keys remain."
       }
     ],
     "explanation": {
@@ -112,30 +112,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An Amazon EKS cluster runs many microservices on shared worker nodes. Currently all pods inherit the node's IAM role, which has permissions for every service. Each microservice should get only its own AWS permissions.",
+    "stem": "An Amazon EKS cluster runs many microservices on shared worker nodes. All pods inherit the node's IAM role, which has permissions for every service. Each microservice must get only its own AWS permissions.",
     "prompt": "What should the solutions architect implement?",
     "options": [
       {
         "key": "A",
-        "text": "Access keys for each service stored in Kubernetes secrets",
+        "text": "Store access keys for each service in Kubernetes secrets.",
         "correct": false,
-        "why": "Long-term keys in secrets are harder to rotate and can leak."
+        "why": "Long-term keys in secrets are hard to rotate and can leak."
       },
       {
         "key": "B",
-        "text": "A node group per microservice, each with its own role",
+        "text": "Create a node group for each microservice, each with its own node role.",
         "correct": false,
-        "why": "This wastes capacity and complicates operations. Pod-level roles are the native solution."
+        "why": "This wastes capacity and complicates operations when pod-level roles exist."
       },
       {
         "key": "C",
-        "text": "EKS Pod Identity or IRSA, one role per service account",
+        "text": "Use EKS Pod Identity or IRSA to give each service account its own role.",
         "correct": true,
-        "why": "Pod-level IAM gives each pod temporary credentials for its own role, so least privilege holds even on shared nodes."
+        "why": "Each pod gets temporary credentials for its own role, so least privilege holds on shared nodes."
       },
       {
         "key": "D",
-        "text": "Kubernetes network policies limiting each pod's traffic",
+        "text": "Add Kubernetes network policies that limit each pod's traffic.",
         "correct": false,
         "why": "Network policies control pod traffic, not AWS API permissions."
       }
@@ -162,32 +162,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A team wants to expose a Lambda function over HTTPS for internal services in other AWS accounts to call. The endpoint must reject any request that isn't signed with valid AWS credentials, and the team doesn't need API Gateway features such as usage plans or request transformation.",
-    "prompt": "Which is the SIMPLEST solution?",
+    "stem": "A team wants to expose a Lambda function over HTTPS so that internal services in other AWS accounts can call it. The endpoint must reject any request that isn't signed with valid AWS credentials, and the team doesn't need API Gateway features such as usage plans or request transformation.",
+    "prompt": "Which solution is the SIMPLEST?",
     "options": [
       {
         "key": "A",
-        "text": "API Gateway with IAM authorization and a Lambda proxy",
+        "text": "Put an API Gateway REST API with IAM authorization in front of the function.",
         "correct": false,
-        "why": "This works, but API Gateway adds a service the team doesn't need, so it isn't the simplest."
+        "why": "This works, but it adds a service whose features the team doesn't need."
       },
       {
         "key": "B",
-        "text": "An internet-facing ALB with Lambda targets and no auth",
+        "text": "Put an internet-facing Application Load Balancer in front of the function.",
         "correct": false,
-        "why": "This adds components and doesn't enforce AWS credential authentication."
+        "why": "This adds components and doesn't check AWS credentials."
       },
       {
         "key": "C",
-        "text": "A function URL with AuthType NONE and a secret header",
+        "text": "Create a function URL with AuthType NONE, and check a secret header in code.",
         "correct": false,
-        "why": "A shared secret in a header isn't AWS signature authentication and is easy to leak."
+        "why": "A shared secret header isn't AWS signature authentication and is easy to leak."
       },
       {
         "key": "D",
-        "text": "A function URL with AuthType AWS_IAM and a resource policy",
+        "text": "Create a function URL with AuthType AWS_IAM and a resource-based policy.",
         "correct": true,
-        "why": "Function URLs give a dedicated HTTPS endpoint. With AWS_IAM auth, only SigV4-signed requests from authorized principals are accepted."
+        "why": "Function URLs give an HTTPS endpoint, and AWS_IAM accepts only signed requests from allowed principals."
       }
     ],
     "explanation": {
@@ -213,32 +213,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A security engineer created a customer managed KMS key with a custom key policy listing only two administrator roles. Later, an IAM policy granted a new application role kms:Decrypt on that key, but the application still gets AccessDenied.",
+    "stem": "A security engineer created a customer managed KMS key with a custom key policy that lists only two administrator roles. Later, an IAM policy gave a new application role kms:Decrypt on the key, but the application still receives AccessDenied errors.",
     "prompt": "What is the MOST likely cause?",
     "options": [
       {
         "key": "A",
-        "text": "The key policy doesn't let IAM policies grant access to the key",
+        "text": "The key policy doesn't let IAM policies grant access to the key.",
         "correct": true,
-        "why": "For KMS, the key policy is the primary access control. Unless it delegates to the account, IAM policies have no effect for that key."
+        "why": "The key policy is the primary control for a KMS key. Unless it delegates to the account, IAM policies have no effect."
       },
       {
         "key": "B",
-        "text": "The application must use the AWS managed key instead",
+        "text": "The application must use the AWS managed key for the service instead.",
         "correct": false,
-        "why": "Customer managed keys work fine once the key policy allows access."
+        "why": "Customer managed keys work once the key policy allows access."
       },
       {
         "key": "C",
-        "text": "The app role needs kms:GenerateDataKey as well as Decrypt",
+        "text": "The application role also needs kms:GenerateDataKey to decrypt data.",
         "correct": false,
-        "why": "GenerateDataKey is needed to encrypt; the role can't even decrypt, which points to the key policy."
+        "why": "GenerateDataKey is for encrypting. A role that can't decrypt at all points to the key policy."
       },
       {
         "key": "D",
-        "text": "Automatic key rotation blocks new principals from the key",
+        "text": "Automatic key rotation prevents newly added principals from using the existing key.",
         "correct": false,
-        "why": "Rotation only replaces the key's backing material. Who may use the key is still decided by the key policy."
+        "why": "Rotation replaces key material. The key policy still decides who can use the key."
       }
     ],
     "explanation": {
@@ -263,32 +263,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company wants a KMS key used to encrypt S3 objects to be usable by the analytics role only when requests come through Amazon S3. The role must not be able to call kms:Decrypt directly on arbitrary ciphertext using the key.",
-    "prompt": "How can this be enforced?",
+    "stem": "A company wants a KMS key that encrypts S3 objects to be usable by an analytics role only for requests that come through Amazon S3. The role must not be able to call kms:Decrypt directly on any ciphertext encrypted with the key.",
+    "prompt": "Which solution will enforce this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Allow kms:Decrypt only with an encryption context for S3",
+        "text": "Allow kms:Decrypt only when the request includes an S3 encryption context.",
         "correct": false,
-        "why": "Encryption context helps, but a principal holding ciphertext can supply the matching context directly; ViaService enforces the S3 path."
+        "why": "A principal with the ciphertext can supply the matching context directly, so this doesn't enforce the S3 path."
       },
       {
         "key": "B",
-        "text": "Allow kms:Decrypt only when kms:ViaService is S3",
+        "text": "Allow kms:Decrypt only when the kms:ViaService condition is the S3 service.",
         "correct": true,
-        "why": "kms:ViaService restricts key use to requests made on the principal's behalf by specified AWS services, blocking direct KMS API use."
+        "why": "kms:ViaService limits key use to requests that a named AWS service makes for the principal, which blocks direct calls."
       },
       {
         "key": "C",
-        "text": "Use a KMS VPC endpoint with an endpoint policy",
+        "text": "Require all KMS calls to go through a KMS VPC endpoint with an endpoint policy.",
         "correct": false,
-        "why": "Endpoint policies govern the network path, not which AWS service the request comes through."
+        "why": "Endpoint policies control the network path, not which AWS service the request comes through."
       },
       {
         "key": "D",
-        "text": "Use the AWS managed key for S3 (aws/s3) instead",
+        "text": "Use the AWS managed key for S3 instead of the customer managed key.",
         "correct": false,
-        "why": "AWS managed keys can't be restricted with custom conditions. They're usable through their service by anyone with service access."
+        "why": "AWS managed keys can't take custom conditions, so the company loses control."
       }
     ],
     "explanation": {
@@ -313,32 +313,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A healthcare application uses an ALB that terminates HTTPS from clients and forwards plain HTTP to EC2 targets. A new HIPAA-driven policy requires traffic to be encrypted all the way to the instances, while still allowing the ALB to route by URL path.",
+    "stem": "A healthcare application uses an Application Load Balancer that terminates HTTPS from clients and forwards plain HTTP to EC2 targets. A new policy requires traffic to be encrypted all the way to the instances, and the load balancer must still route requests by URL path.",
     "prompt": "What should the solutions architect configure?",
     "options": [
       {
         "key": "A",
-        "text": "Switch to an NLB with TCP passthrough to the instances",
+        "text": "Replace the load balancer with a Network Load Balancer that passes TCP through.",
         "correct": false,
         "why": "Passthrough encrypts end to end, but the load balancer can no longer route by URL path."
       },
       {
         "key": "B",
-        "text": "Enable EBS encryption on the instances' volumes",
+        "text": "Turn on EBS encryption for the instances' volumes.",
         "correct": false,
-        "why": "This is encryption at rest and doesn't protect network traffic."
+        "why": "This is encryption at rest. It doesn't protect network traffic."
       },
       {
         "key": "C",
-        "text": "An HTTPS target group, with certificates on the instances",
+        "text": "Use an HTTPS target group, and install certificates on the instances.",
         "correct": true,
-        "why": "The ALB still terminates the client TLS session (enabling path routing), then opens new TLS connections to the targets, which gives encryption in transit end to end."
+        "why": "The load balancer still terminates client TLS for path routing, then opens new TLS connections to the targets."
       },
       {
         "key": "D",
-        "text": "Put the instances in private subnets behind the ALB",
+        "text": "Move the instances to private subnets behind the load balancer.",
         "correct": false,
-        "why": "Private subnets reduce exposure, but traffic between the ALB and the instances would still travel unencrypted."
+        "why": "This reduces exposure, but traffic from the load balancer to the instances stays unencrypted."
       }
     ],
     "explanation": {
@@ -363,32 +363,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A payment gateway's compliance rules require that TLS sessions be terminated only on the application servers, whose private keys are held in a hardware module attached to each server. No load balancer may ever decrypt the traffic. The service must still be load-balanced across instances in multiple AZs.",
-    "prompt": "Which load balancing configuration meets this requirement?",
+    "stem": "A payment gateway's compliance rules require TLS sessions to be terminated only on the application servers, whose private keys are held in a hardware module on each server. No load balancer may decrypt the traffic. The service must still be load balanced across instances in multiple Availability Zones.",
+    "prompt": "Which load balancing configuration will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "CloudFront with HTTPS to the origin servers",
+        "text": "An Amazon CloudFront distribution that uses HTTPS to the servers.",
         "correct": false,
         "why": "CloudFront terminates viewer TLS at the edge."
       },
       {
         "key": "B",
-        "text": "An Application Load Balancer with an HTTPS listener",
+        "text": "An Application Load Balancer with an HTTPS listener.",
         "correct": false,
-        "why": "ALB HTTPS listeners terminate TLS at the load balancer, which violates the requirement."
+        "why": "HTTPS listeners terminate TLS at the load balancer."
       },
       {
         "key": "C",
-        "text": "A Network Load Balancer with a TLS listener",
+        "text": "A Network Load Balancer with a TLS listener.",
         "correct": false,
-        "why": "An NLB TLS listener terminates TLS at the load balancer using an ACM certificate."
+        "why": "A TLS listener terminates TLS at the load balancer with an ACM certificate."
       },
       {
         "key": "D",
-        "text": "An NLB with a TCP listener on 443 (TLS passthrough)",
+        "text": "A Network Load Balancer with a TCP listener on port 443.",
         "correct": true,
-        "why": "A TCP listener forwards encrypted bytes without decrypting them, so the TLS handshake and termination happen only on the instances."
+        "why": "A TCP listener forwards encrypted bytes without decrypting them, so only the instances terminate TLS."
       }
     ],
     "explanation": {
@@ -413,32 +413,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A ticket reseller sees fraud originating from known malicious IP addresses, hosting providers and anonymizing services such as Tor exit nodes and open proxies. The company wants to block this traffic at its CloudFront distribution using AWS-maintained threat intelligence, without maintaining its own IP lists.",
-    "prompt": "Which solution BEST meets this requirement?",
+    "stem": "A ticket reseller sees fraud from known malicious IP addresses, hosting providers and anonymizing services such as Tor exit nodes and open proxies. The company wants to block this traffic at its CloudFront distribution with AWS-maintained threat intelligence, without maintaining its own IP lists.",
+    "prompt": "Which solution will BEST meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "WAF managed rules: IP reputation and Anonymous IP lists",
+        "text": "Add the AWS WAF managed IP reputation and anonymous IP rule groups.",
         "correct": true,
-        "why": "These AWS-maintained rule groups block IPs with poor reputation and traffic from anonymizing services, hosting providers and proxies, and they're updated automatically."
+        "why": "These AWS-maintained rule groups block poor-reputation IPs, anonymizers, hosting providers and proxies, and update automatically."
       },
       {
         "key": "B",
-        "text": "A custom WAF IP set updated by hand every week",
+        "text": "Add an AWS WAF IP set that the team updates by hand every week.",
         "correct": false,
         "why": "Manual lists go stale quickly and take ongoing effort."
       },
       {
         "key": "C",
-        "text": "CloudFront geo restriction for high-risk countries",
+        "text": "Turn on CloudFront geographic restrictions for high-risk countries.",
         "correct": false,
-        "why": "Geo blocking cuts off whole countries but misses proxies and hosting providers elsewhere."
+        "why": "Geographic blocking cuts off whole countries but misses proxies and hosting providers elsewhere."
       },
       {
         "key": "D",
-        "text": "AWS Shield Advanced on the distribution",
+        "text": "Subscribe to AWS Shield Advanced for the distribution.",
         "correct": false,
-        "why": "Shield protects against DDoS; it doesn't block known-bad or anonymizing IPs for fraud."
+        "why": "Shield protects against DDoS attacks. It doesn't block anonymizing IPs used for fraud."
       }
     ],
     "explanation": {
@@ -465,38 +465,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A retailer is redesigning its public web application for DDoS resilience ahead of a holiday sale. Currently, EC2 web servers with public IP addresses in a single subnet receive traffic directly from Route 53 records pointing at their IPs.",
-    "prompt": "Which TWO changes MOST improve DDoS resilience? (Select TWO.)",
+    "stem": "A retailer is redesigning its public web application to withstand DDoS attacks before a holiday sale. Today, EC2 web servers with public IP addresses in a single subnet receive traffic directly from Route 53 records that point to their IP addresses.",
+    "prompt": "Which combination of changes will MOST improve the application's DDoS resilience? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Disable Route 53 health checks.",
+        "text": "Turn off the Route 53 health checks so that attack traffic doesn't trigger failovers.",
         "correct": false,
-        "why": "This removes failover capability without improving protection."
+        "why": "This removes failover without improving protection."
       },
       {
         "key": "B",
-        "text": "Use a single larger instance.",
+        "text": "Replace the web servers with a single larger instance that has more network bandwidth.",
         "correct": false,
-        "why": "One instance is a single point of failure, easily overwhelmed."
+        "why": "One instance is a single point of failure and easy to overwhelm."
       },
       {
         "key": "C",
-        "text": "Move the web servers into private subnets behind an Application Load Balancer and Auto Scaling group across multiple AZs, removing their public IPs.",
+        "text": "Move the servers to private subnets behind an ALB and a Multi-AZ Auto Scaling group.",
         "correct": true,
-        "why": "Reducing the directly exposed attack surface and adding elastic, load-balanced capacity helps absorb application-layer floods."
+        "why": "Removing public IPs shrinks the attack surface, and elastic capacity helps absorb application-layer floods."
       },
       {
         "key": "D",
-        "text": "Assign more Elastic IPs to each server.",
+        "text": "Assign more Elastic IP addresses to each web server to spread out attack traffic.",
         "correct": false,
-        "why": "More public IPs increase the attack surface."
+        "why": "More public IP addresses increase the attack surface."
       },
       {
         "key": "E",
-        "text": "Serve the application through Amazon CloudFront (with AWS WAF), using Route 53 alias records, so traffic is absorbed at the globally distributed edge.",
+        "text": "Serve the application through CloudFront with AWS WAF, using Route 53 alias records.",
         "correct": true,
-        "why": "CloudFront and Route 53 run on AWS's global edge network, which has large capacity and built-in Shield Standard protections, absorbing volumetric attacks before they reach the origin."
+        "why": "AWS's global edge network has large capacity and built-in Shield Standard protection, which absorbs attacks before the origin."
       }
     ],
     "explanation": {
@@ -521,30 +521,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company allows access to dozens of security groups across many VPCs and accounts from the same set of 40 partner CIDR ranges. Whenever a partner adds or changes a range, engineers must update every security group by hand, and mistakes are common.",
-    "prompt": "What should the solutions architect use to simplify this?",
+    "stem": "Dozens of security groups across many VPCs and accounts allow access from the same 40 partner CIDR ranges. Whenever a partner adds or changes a range, engineers must update every security group by hand, and mistakes are common.",
+    "prompt": "Which solution will simplify this process?",
     "options": [
       {
         "key": "A",
-        "text": "AWS WAF IP sets referenced by the security groups",
+        "text": "Create an AWS WAF IP set, and reference it in the security groups.",
         "correct": false,
-        "why": "Security groups can't reference WAF IP sets."
+        "why": "Security groups can't reference AWS WAF IP sets."
       },
       {
         "key": "B",
-        "text": "A managed prefix list, shared through AWS RAM",
+        "text": "Create a managed prefix list, and share it with the other accounts through AWS RAM.",
         "correct": true,
-        "why": "Security groups can reference a prefix list, so updating the list updates every rule that uses it, and RAM shares it with other accounts."
+        "why": "Security groups can reference a prefix list, so one update changes every rule that uses it."
       },
       {
         "key": "C",
-        "text": "A network ACL in each subnet with the partner ranges",
+        "text": "Add the partner ranges to a network ACL in each subnet.",
         "correct": false,
-        "why": "NACLs would still need per-subnet updates and have lower rule limits."
+        "why": "NACLs still need an update in every subnet, and they have lower rule limits."
       },
       {
         "key": "D",
-        "text": "A security group per partner, copied into each VPC",
+        "text": "Create a security group for each partner, and copy it into every VPC.",
         "correct": false,
         "why": "Copies in every VPC and account still need updating by hand."
       }
@@ -571,32 +571,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "After a network change, an application server in one subnet can no longer connect to a database in another subnet of the same VPC. The team wants to identify exactly which configuration component (security group, NACL or route table) is blocking the path, without sending test traffic.",
-    "prompt": "Which tool should be used?",
+    "stem": "After a network change, an application server in one subnet can no longer connect to a database in another subnet of the same VPC. The team wants to find exactly which component, such as a security group, network ACL or route table, is blocking the path, without sending test traffic.",
+    "prompt": "Which tool should the team use?",
     "options": [
       {
         "key": "A",
-        "text": "VPC Flow Logs filtered on the database's IP",
+        "text": "Filter VPC Flow Logs on the database's IP address.",
         "correct": false,
-        "why": "Flow logs show accepted or rejected traffic, but only when traffic is sent, and don't name the blocking component."
+        "why": "Flow logs show traffic only after it's sent, and they don't name the blocking component."
       },
       {
         "key": "B",
-        "text": "Amazon Inspector network reachability findings",
+        "text": "Review Amazon Inspector network reachability findings for the server.",
         "correct": false,
-        "why": "Inspector assesses vulnerabilities and exposure, not a specific point-to-point path failure."
+        "why": "Inspector assesses exposure, not why a specific path between two resources fails."
       },
       {
         "key": "C",
-        "text": "VPC Reachability Analyzer",
+        "text": "Run VPC Reachability Analyzer from the server to the database.",
         "correct": true,
-        "why": "Reachability Analyzer performs static analysis of the network configuration between a source and destination, and pinpoints the blocking component if the path isn't reachable."
+        "why": "Reachability Analyzer analyzes the configuration between two points and names the component that blocks the path."
       },
       {
         "key": "D",
-        "text": "AWS X-Ray traces between the two tiers",
+        "text": "Trace requests between the two tiers with AWS X-Ray.",
         "correct": false,
-        "why": "X-Ray traces application requests and doesn't analyze VPC configuration."
+        "why": "X-Ray traces application requests. It doesn't analyze VPC configuration."
       }
     ],
     "explanation": {
@@ -621,32 +621,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A security team wants to continuously verify that no database resources in any of its VPCs are reachable from the internet through any path (internet gateways, load balancers and so on), and to find any network paths that violate this requirement.",
-    "prompt": "Which service is designed for this?",
+    "stem": "A financial services company runs workloads in 12 VPCs in one AWS account. A recent audit found an Amazon RDS database that had briefly been reachable from the internet through a misconfigured load balancer. The security team must continuously verify that no database resource in any VPC can be reached from the internet through any path, and must get a list of every network path that breaks this rule.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Shield Advanced on the internet-facing resources",
+        "text": "Subscribe to AWS Shield Advanced, add every internet-facing load balancer and Elastic IP address as a protected resource, and review the findings weekly.",
         "correct": false,
-        "why": "Shield protects against DDoS and doesn't analyze network configuration for unintended access."
+        "why": "Shield Advanced detects and mitigates DDoS attacks. It doesn't analyze routes, security groups or load balancers to find unintended paths to databases."
       },
       {
         "key": "B",
-        "text": "Amazon Inspector network reachability findings",
+        "text": "Enable Amazon Inspector, and use its network reachability findings to identify database instances that have ports open to the internet.",
         "correct": false,
-        "why": "Inspector reports reachable ports on instances, but doesn't let you define and continuously check disallowed paths to databases."
+        "why": "Inspector's network reachability findings cover open ports on EC2 instances. They don't let you define a rule such as 'no internet path to any database' and check every resource type and path against it."
       },
       {
         "key": "C",
-        "text": "VPC Reachability Analyzer between each pair of resources",
+        "text": "Use VPC Reachability Analyzer to create a path analysis from the internet gateway to each database endpoint, and rerun the analyses after every change.",
         "correct": false,
-        "why": "Reachability Analyzer checks a specific source-destination pair, not a broad requirement across all resources."
+        "why": "Reachability Analyzer tests one source and destination pair at a time. Covering every database and path across 12 VPCs means building and rerunning many analyses yourself."
       },
       {
         "key": "D",
-        "text": "Network Access Analyzer with a disallowed-path scope",
+        "text": "Use Network Access Analyzer with a Network Access Scope that defines internet-to-database paths as disallowed, and run the analysis on a schedule.",
         "correct": true,
-        "why": "Network Access Analyzer evaluates network configurations against the access requirements you define and reports paths that violate them, across VPCs."
+        "why": "Network Access Analyzer checks the network configuration against the access requirements you define and lists every path that violates them, across VPCs, with no per-pair setup."
       }
     ],
     "explanation": {
@@ -671,32 +671,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "GuardDuty reported that instances in a VPC queried domains associated with malware command-and-control servers. The security team wants to block DNS resolution of known-malicious domains, and of all domains except an approved list, for workloads in its VPCs.",
-    "prompt": "Which service provides this?",
+    "stem": "Amazon GuardDuty reported that instances in a VPC looked up domains linked to malware command-and-control servers. The security team wants to block DNS resolution of known malicious domains, and eventually of all domains except an approved list, for workloads in its VPCs.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Route 53 Resolver DNS Firewall with domain lists",
+        "text": "Use Route 53 Resolver DNS Firewall with block and allow domain lists.",
         "correct": true,
-        "why": "DNS Firewall filters outbound DNS queries through the VPC resolver, blocking or alerting on malicious domains, or allowing only approved ones."
+        "why": "DNS Firewall filters DNS queries that go through the VPC resolver, blocking bad domains or allowing only approved ones."
       },
       {
         "key": "B",
-        "text": "AWS Network Firewall with a domain allow list",
+        "text": "Deploy AWS Network Firewall with a domain allow list for HTTPS traffic.",
         "correct": false,
-        "why": "Network Firewall filters traffic by domain, but it doesn't block DNS resolution itself, and needs firewall endpoints and routing."
+        "why": "Network Firewall filters connections, not DNS resolution itself, and it needs firewall endpoints and routing."
       },
       {
         "key": "C",
-        "text": "AWS WAF rules on the VPC's load balancers",
+        "text": "Add AWS WAF rules to the VPC's load balancers.",
         "correct": false,
-        "why": "WAF inspects inbound HTTP requests, not outbound DNS lookups."
+        "why": "AWS WAF inspects inbound HTTP requests, not outbound DNS lookups."
       },
       {
         "key": "D",
-        "text": "Security groups blocking outbound port 53",
+        "text": "Block outbound port 53 in the instances' security groups.",
         "correct": false,
-        "why": "Blocking all DNS breaks everything, and security groups can't filter by domain name."
+        "why": "Blocking DNS breaks all lookups, and security groups can't filter by domain name."
       }
     ],
     "explanation": {
@@ -722,30 +722,30 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An Auto Scaling group launches instances from an AMI whose EBS snapshots are encrypted with a customer managed KMS key. Launches fail with Client.InternalError, and the instances terminate immediately. Launching the same AMI manually as an administrator works.",
-    "prompt": "What is the MOST likely fix?",
+    "stem": "An Auto Scaling group launches instances from an AMI whose EBS snapshots are encrypted with a customer managed KMS key. Launches fail with Client.InternalError, and the instances terminate immediately. Launching the same AMI by hand as an administrator works.",
+    "prompt": "Which change will MOST likely fix the problem?",
     "options": [
       {
         "key": "A",
-        "text": "Switch the AMI to instance store root volumes",
+        "text": "Change the AMI to use instance store root volumes instead of EBS volumes.",
         "correct": false,
-        "why": "This changes the storage architecture unnecessarily and loses persistence."
+        "why": "This changes the storage design unnecessarily and loses persistence."
       },
       {
         "key": "B",
-        "text": "Allow the Auto Scaling service-linked role to use the key",
+        "text": "Allow the Auto Scaling service-linked role to use the KMS key.",
         "correct": true,
-        "why": "Auto Scaling launches instances with its service-linked role, which must be allowed to use the customer managed key that encrypts the volumes."
+        "why": "Auto Scaling launches instances with its service-linked role, which must be allowed to use the key."
       },
       {
         "key": "C",
-        "text": "Give the launch template's instance profile KMS access",
+        "text": "Give the instance profile in the launch template permission to use the key.",
         "correct": false,
-        "why": "The instance role is used by the running instance; the launch needs the Auto Scaling service-linked role to use the key."
+        "why": "The instance profile is used by the running instance, not by the launch itself."
       },
       {
         "key": "D",
-        "text": "Increase the Auto Scaling group's maximum capacity",
+        "text": "Increase the Auto Scaling group's maximum capacity so that more launches can succeed.",
         "correct": false,
         "why": "Capacity isn't the problem. It's a key permission failure."
       }
@@ -772,32 +772,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A team creates new Amazon RDS databases often and wants the master user password to be generated, stored and rotated automatically, without anyone ever seeing or handling it and without writing rotation functions.",
-    "prompt": "Which option meets these requirements with the LEAST effort?",
+    "stem": "A team often creates new Amazon RDS databases. It wants each master user password to be generated, stored and rotated automatically, without anyone seeing or handling it and without writing rotation functions.",
+    "prompt": "Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Generate the password with CloudFormation dynamic references",
+        "text": "Reference an existing secret in the CloudFormation template with a dynamic reference.",
         "correct": false,
-        "why": "Dynamic references read existing secrets; rotation still needs setting up separately."
+        "why": "Dynamic references read existing secrets, and rotation still needs separate setup."
       },
       {
         "key": "B",
-        "text": "Write the password in the CloudFormation template",
+        "text": "Write the password as a parameter in the CloudFormation template.",
         "correct": false,
         "why": "Passwords in templates are exposed in source control and stack parameters."
       },
       {
         "key": "C",
-        "text": "Secrets Manager managed master password (ManageMasterUserPassword)",
+        "text": "Turn on RDS integration with Secrets Manager to manage the master user password.",
         "correct": true,
-        "why": "RDS generates the master password, stores it in Secrets Manager and rotates it automatically, with no custom rotation Lambda to write."
+        "why": "RDS generates the password, stores it in Secrets Manager and rotates it, with no rotation function to write."
       },
       {
         "key": "D",
-        "text": "Secrets Manager with a custom rotation Lambda function",
+        "text": "Store the password in Secrets Manager with a custom rotation Lambda function.",
         "correct": false,
-        "why": "This works but requires writing and maintaining rotation functions."
+        "why": "This works, but it means writing and maintaining the rotation function."
       }
     ],
     "explanation": {
@@ -822,32 +822,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company wants to be alerted automatically when there's an unusual spike in the rate of certain API calls in its account, such as a sudden burst of TerminateInstances or a surge of AccessDenied errors, compared with normal baselines.",
-    "prompt": "Which feature provides this?",
+    "stem": "A company wants to be alerted automatically when the rate of certain API calls in its account spikes unusually compared with normal levels, such as a sudden burst of TerminateInstances calls or a surge of AccessDenied errors.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "CloudWatch alarms on CloudTrail metric filters",
+        "text": "Create CloudWatch alarms on CloudTrail metric filters with fixed thresholds.",
         "correct": false,
-        "why": "Static thresholds need tuning per API and don't learn normal baselines."
+        "why": "Fixed thresholds need tuning for each API and don't learn normal levels."
       },
       {
         "key": "B",
-        "text": "AWS Config rules on API activity",
+        "text": "Create AWS Config rules that evaluate API activity.",
         "correct": false,
         "why": "Config evaluates resource configurations, not API call rates."
       },
       {
         "key": "C",
-        "text": "Amazon GuardDuty findings for the account",
+        "text": "Review Amazon GuardDuty findings for the account.",
         "correct": false,
-        "why": "GuardDuty detects threats, but it doesn't alert on unusual call volume for any API you choose."
+        "why": "GuardDuty detects threats, but it doesn't alert on unusual volume for any API you choose."
       },
       {
         "key": "D",
-        "text": "CloudTrail Insights events on the trail",
+        "text": "Turn on CloudTrail Insights events for the trail.",
         "correct": true,
-        "why": "CloudTrail Insights analyzes management event patterns and generates Insights events when API call rates or error rates deviate significantly from the baseline."
+        "why": "Insights learns normal API call and error rates and creates events when activity departs from them."
       }
     ],
     "explanation": {
@@ -872,32 +872,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A compliance officer wants a single view of AWS Config rule compliance and resource inventory across 35 accounts and 4 Regions, without logging in to each account.",
-    "prompt": "Which AWS Config feature provides this?",
+    "stem": "A compliance officer wants one view of AWS Config rule compliance and resource inventory across 35 accounts and 4 Regions, without signing in to each account.",
+    "prompt": "Which AWS Config feature will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "A Config aggregator using the Organizations integration",
+        "text": "A Config aggregator that uses the AWS Organizations integration.",
         "correct": true,
-        "why": "Aggregators collect Config data (compliance and resource configurations) from multiple accounts and Regions into one account for centralized viewing and querying."
+        "why": "Aggregators collect compliance and configuration data from many accounts and Regions into one account."
       },
       {
         "key": "B",
-        "text": "AWS Security Hub with the Config integration",
+        "text": "AWS Security Hub with its AWS Config integration turned on.",
         "correct": false,
-        "why": "Security Hub shows findings, but not the full Config resource inventory and rule compliance views."
+        "why": "Security Hub shows findings, but not the full Config inventory and rule compliance views."
       },
       {
         "key": "C",
-        "text": "A Config rule in each account that emails results",
+        "text": "A Config rule in each account that emails its results.",
         "correct": false,
         "why": "This is fragmented and gives no central view."
       },
       {
         "key": "D",
-        "text": "AWS Audit Manager assessments for each account",
+        "text": "An AWS Audit Manager assessment for each account.",
         "correct": false,
-        "why": "Audit Manager collects evidence for audits; it doesn't give a live, cross-account Config view."
+        "why": "Audit Manager collects audit evidence. It doesn't give a live cross-account Config view."
       }
     ],
     "explanation": {
@@ -922,32 +922,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company wants an organization-wide guardrail ensuring that S3 buckets, KMS keys and SQS queues in all member accounts can never be accessed by principals outside the organization, even if an account administrator writes a permissive resource-based policy.",
+    "stem": "A company wants an organization-wide guardrail that keeps S3 buckets, KMS keys and SQS queues in all member accounts from being accessed by principals outside the organization, even if an account administrator writes a permissive resource-based policy.",
     "prompt": "Which AWS Organizations feature is designed for this?",
     "options": [
       {
         "key": "A",
-        "text": "Service control policies (SCPs) on the root and OUs",
+        "text": "Service control policies (SCPs) attached to the root and OUs.",
         "correct": false,
-        "why": "SCPs limit what principals inside the organization can do; they don't restrict outside principals from using a permissive resource policy."
+        "why": "SCPs limit principals inside the organization. They don't stop outside principals that a resource policy allows."
       },
       {
         "key": "B",
-        "text": "Resource control policies (RCPs) at the root",
+        "text": "Resource control policies (RCPs) attached to the root.",
         "correct": true,
-        "why": "RCPs set the maximum permissions on resources in member accounts, whatever the resource policies say, so a central guardrail can block external access."
+        "why": "RCPs set the maximum permissions on member account resources, whatever their resource policies say."
       },
       {
         "key": "C",
-        "text": "Declarative policies for each service",
+        "text": "Declarative policies for each service.",
         "correct": false,
-        "why": "Declarative policies enforce service configurations such as snapshot sharing settings, not resource access by outside principals."
+        "why": "Declarative policies enforce service settings, not access by outside principals."
       },
       {
         "key": "D",
-        "text": "Tag policies applied to the resources in each account",
+        "text": "Tag policies applied across the member accounts.",
         "correct": false,
-        "why": "Tag policies standardize tags and don't control access."
+        "why": "Tag policies standardize tags. They don't control access."
       }
     ],
     "explanation": {
@@ -972,32 +972,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A security review found that an engineer once accidentally shared an EBS snapshot publicly. The company wants to prevent any EBS snapshots in the Region from being shared publicly again, regardless of individual actions.",
-    "prompt": "Which control should be enabled?",
+    "stem": "A security review found that an engineer once accidentally shared an EBS snapshot publicly. The company wants to prevent any EBS snapshot in the Region from being shared publicly again, while still allowing private sharing with partner accounts.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Enable EBS encryption by default in the Region",
+        "text": "Turn on EBS encryption by default for the Region.",
         "correct": false,
-        "why": "Encrypted snapshots can't be shared publicly, but this doesn't cover every case or explicitly block sharing of existing unencrypted snapshots."
+        "why": "Encrypted snapshots can't be public, but this doesn't cover existing unencrypted snapshots."
       },
       {
         "key": "B",
-        "text": "An SCP denying ModifySnapshotAttribute for all users",
+        "text": "Attach an SCP that denies ec2:ModifySnapshotAttribute for all users.",
         "correct": false,
-        "why": "This blocks all snapshot sharing, including legitimate private sharing with partner accounts."
+        "why": "This blocks all snapshot sharing, including private sharing with partners."
       },
       {
         "key": "C",
-        "text": "Block public access for EBS snapshots in each Region",
+        "text": "Turn on block public access for EBS snapshots in the Region.",
         "correct": true,
-        "why": "This account-level setting prevents snapshots from being shared publicly, blocking all public sharing, including existing public shares, depending on the mode."
+        "why": "This account setting blocks public sharing of snapshots while private sharing still works."
       },
       {
         "key": "D",
-        "text": "Data Lifecycle Manager policies that share privately",
+        "text": "Use Data Lifecycle Manager policies that share snapshots privately.",
         "correct": false,
-        "why": "DLM automates snapshot creation and cross-account sharing, but it doesn't stop someone sharing a snapshot publicly by hand."
+        "why": "DLM automates snapshots and sharing, but it doesn't stop someone sharing one publicly by hand."
       }
     ],
     "explanation": {
@@ -1022,32 +1022,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A regulated bucket must only contain objects encrypted with one specific customer managed KMS key. Uploads that specify a different KMS key, or no encryption header, must be rejected, even though default bucket encryption is configured.",
-    "prompt": "Which bucket policy statement enforces this?",
+    "stem": "A regulated S3 bucket must contain only objects encrypted with one specific customer managed KMS key. Uploads that name a different KMS key must be rejected, even though default bucket encryption is configured with the approved key.",
+    "prompt": "Which solution will enforce this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Default encryption with the key and a bucket key",
+        "text": "Configure default encryption with the approved key, and turn on S3 Bucket Keys.",
         "correct": false,
-        "why": "Default encryption only applies when no header is sent; uploads specifying a different key are still accepted."
+        "why": "Default encryption applies only when no encryption header is sent, so uploads that name another key are accepted."
       },
       {
         "key": "B",
-        "text": "Deny s3:PutObject when SSE header is not aws:kms",
+        "text": "Add a bucket policy that denies PutObject unless the encryption header is aws:kms.",
         "correct": false,
-        "why": "This rejects unencrypted requests, but allows any KMS key, not only the approved one."
+        "why": "This rejects unencrypted uploads, but it allows any KMS key."
       },
       {
         "key": "C",
-        "text": "Deny s3:GetObject when aws:SecureTransport is false",
+        "text": "Add a bucket policy that denies GetObject when aws:SecureTransport is false.",
         "correct": false,
-        "why": "This enforces TLS on downloads and doesn't control which encryption key is used for uploads."
+        "why": "This enforces TLS on downloads. It doesn't control which key uploads use."
       },
       {
         "key": "D",
-        "text": "Deny PutObject unless it names the approved key",
+        "text": "Add a bucket policy that denies PutObject requests that name any other KMS key.",
         "correct": true,
-        "why": "This condition key checks which KMS key an upload requests, so objects encrypted with any other key are rejected."
+        "why": "The s3:x-amz-server-side-encryption-aws-kms-key-id condition checks the requested key and rejects others."
       }
     ],
     "explanation": {
@@ -1074,38 +1074,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Auditors require that API logging can't be turned off or tampered with by anyone in the member accounts, including account administrators, and that logs are kept outside those accounts.",
-    "prompt": "Which TWO measures meet these requirements? (Select TWO.)",
+    "stem": "Auditors require that no one in the member accounts, including account administrators, can turn off or tamper with API logging, and that the logs are kept outside those accounts.",
+    "prompt": "Which combination of measures will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Attach an SCP to member accounts that denies cloudtrail:StopLogging, cloudtrail:DeleteTrail and cloudtrail:UpdateTrail.",
+        "text": "Attach an SCP that denies cloudtrail:StopLogging, DeleteTrail and UpdateTrail to member accounts.",
         "correct": true,
-        "why": "SCPs apply to all principals in member accounts, administrators included, so nobody there can disable or alter trails."
+        "why": "SCPs apply to everyone in member accounts, administrators included, so no one there can change trails."
       },
       {
         "key": "B",
-        "text": "Store logs in each account's own S3 bucket with versioning.",
+        "text": "Store logs in each account's own S3 bucket with versioning and MFA Delete turned on.",
         "correct": false,
-        "why": "Account admins could still change bucket policies or delete versions."
+        "why": "Account administrators could still change the bucket policy or delete versions."
       },
       {
         "key": "C",
-        "text": "Rely on IAM policies attached to administrators.",
+        "text": "Remove the CloudTrail permissions from every administrator's IAM policies in each member account.",
         "correct": false,
-        "why": "Administrators can modify their own IAM policies, so this isn't tamper-proof."
+        "why": "Administrators can edit their own IAM policies, so this isn't tamper-proof."
       },
       {
         "key": "D",
-        "text": "Use an organization trail that delivers logs to an S3 bucket in a separate log-archive account, with restrictive bucket policies (and Object Lock).",
+        "text": "Use an organization trail that delivers to a locked-down bucket in a log archive account.",
         "correct": true,
-        "why": "Storing logs outside the member accounts means their administrators can't delete or modify them."
+        "why": "Logs stored outside the member accounts can't be deleted or changed by their administrators."
       },
       {
         "key": "E",
-        "text": "Enable CloudTrail event history only.",
+        "text": "Rely on the CloudTrail event history that each account keeps automatically.",
         "correct": false,
-        "why": "Event history is per account and short-lived, and it isn't a protected, centralized archive."
+        "why": "Event history is per account and short-lived, not a protected central archive."
       }
     ],
     "explanation": {
@@ -1130,32 +1130,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company runs workloads on Amazon EKS and on ECS with Fargate. It wants managed detection of runtime threats inside containers, such as crypto-mining processes, reverse shells and privilege-escalation attempts, beyond what API and network logs reveal.",
-    "prompt": "Which feature should be enabled?",
+    "stem": "A company runs workloads on Amazon EKS and on Amazon ECS with Fargate. It wants managed detection of runtime threats inside containers, such as crypto mining processes, reverse shells and privilege escalation attempts, beyond what API and network logs show.",
+    "prompt": "Which feature should the company turn on?",
     "options": [
       {
         "key": "A",
-        "text": "GuardDuty Runtime Monitoring for EKS and ECS",
+        "text": "GuardDuty Runtime Monitoring for EKS and ECS.",
         "correct": true,
-        "why": "Runtime Monitoring uses a managed security agent to observe OS-level events (processes, file access, network connections) in containers and generates findings for runtime threats."
+        "why": "A managed agent watches process, file and network activity in containers and creates findings for runtime threats."
       },
       {
         "key": "B",
-        "text": "GuardDuty EKS Protection for audit logs only",
+        "text": "GuardDuty EKS Protection for Kubernetes audit logs only.",
         "correct": false,
-        "why": "EKS audit log monitoring sees API activity, not processes inside containers, and doesn't cover ECS."
+        "why": "Audit logs show Kubernetes API activity, not processes in containers, and they don't cover ECS."
       },
       {
         "key": "C",
-        "text": "Amazon Inspector container image scanning",
+        "text": "Amazon Inspector scanning of container images.",
         "correct": false,
-        "why": "Inspector scans images for vulnerabilities before they run; it doesn't watch running containers."
+        "why": "Inspector scans images for vulnerabilities. It doesn't watch running containers."
       },
       {
         "key": "D",
-        "text": "VPC Flow Logs analyzed for unusual traffic",
+        "text": "VPC Flow Logs analyzed for unusual traffic patterns.",
         "correct": false,
-        "why": "Config tracks resource configurations, not runtime process activity."
+        "why": "Flow logs show network traffic, not processes running inside containers."
       }
     ],
     "explanation": {
@@ -1181,32 +1181,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A team discovered that a production deployment pulled a different image than was tested, because someone pushed a new image with the same 'v1.4.2' tag. They also want every pushed image checked for known vulnerabilities automatically.",
-    "prompt": "Which Amazon ECR settings address both issues?",
+    "stem": "A team found that a production deployment pulled a different image than the one it tested, because someone pushed a new image with the same v1.4.2 tag. The team also wants every pushed image checked automatically for known vulnerabilities.",
+    "prompt": "Which Amazon ECR settings will address both issues?",
     "options": [
       {
         "key": "A",
-        "text": "Cross-Region replication and lifecycle policies",
+        "text": "Turn on cross-Region replication, and add lifecycle policies.",
         "correct": false,
-        "why": "Replication copies images but doesn't prevent mutable tags or scan for vulnerabilities."
+        "why": "Replication copies images, but it doesn't stop tag overwrites or scan for vulnerabilities."
       },
       {
         "key": "B",
-        "text": "Tag immutability plus scan on push",
+        "text": "Turn on tag immutability and scan on push for the repository.",
         "correct": true,
-        "why": "Immutable tags prevent overwriting an existing tag, so v1.4.2 always refers to the same image, and scanning evaluates images for CVEs as soon as they're pushed."
+        "why": "Immutable tags can't be overwritten, and scan on push checks each image for CVEs when it's pushed."
       },
       {
         "key": "C",
-        "text": "Lifecycle policies plus pull-through cache",
+        "text": "Add lifecycle policies, and turn on a pull through cache rule.",
         "correct": false,
-        "why": "Neither prevents overwriting a tag or scans images."
+        "why": "Neither stops tag overwrites or scans images."
       },
       {
         "key": "D",
-        "text": "Repository policies limiting who can push",
+        "text": "Add a repository policy that limits who can push images.",
         "correct": false,
-        "why": "Restricting pushers reduces risk but still allows the same tag to be overwritten, and adds no scanning."
+        "why": "Fewer pushers lowers risk, but tags can still be overwritten, and nothing is scanned."
       }
     ],
     "explanation": {
@@ -1231,32 +1231,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "Application logs in CloudWatch Logs contain sensitive transaction details. Compliance requires that the log data be encrypted with a customer managed KMS key the company controls and can revoke.",
-    "prompt": "How should this be implemented?",
+    "stem": "Application logs in Amazon CloudWatch Logs contain sensitive transaction details. Compliance requires the log data to be encrypted with a customer managed KMS key that the company controls and can revoke.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Encrypt log lines in the application before sending",
+        "text": "Encrypt each log line in the application before sending it to CloudWatch Logs.",
         "correct": false,
-        "why": "Client-side encryption makes logs unsearchable in CloudWatch and isn't KMS-controlled by the service."
+        "why": "Client-side encryption makes the logs unsearchable in CloudWatch, and the service doesn't control the key."
       },
       {
         "key": "B",
-        "text": "Export the logs to S3 with SSE-KMS",
+        "text": "Export the logs to an S3 bucket that uses SSE-KMS with the customer managed key.",
         "correct": false,
         "why": "The data in CloudWatch Logs itself would still use the default encryption."
       },
       {
         "key": "C",
-        "text": "A customer managed key on the log groups, allowed for Logs",
+        "text": "Associate the customer managed key with the log groups, and allow CloudWatch Logs in the key policy.",
         "correct": true,
-        "why": "CloudWatch Logs supports encrypting log groups with a customer managed key. The key policy must permit the regional logs service principal."
+        "why": "Log groups can be encrypted with a customer managed key once the key policy allows the Logs service."
       },
       {
         "key": "D",
-        "text": "The AWS managed key for CloudWatch Logs",
+        "text": "Keep the default encryption that CloudWatch Logs applies to all log groups.",
         "correct": false,
-        "why": "The default encryption isn't a key the company controls and can revoke."
+        "why": "The default encryption doesn't use a key the company controls and can revoke."
       }
     ],
     "explanation": {
@@ -1281,32 +1281,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A bank's Amazon Redshift cluster loads data from S3 with COPY and exports with UNLOAD. Security requires that this traffic flow through the bank's VPC, where it can be governed by VPC endpoint policies and captured in flow logs, instead of Redshift's default internal routing.",
-    "prompt": "Which feature should be enabled?",
+    "stem": "A bank's Amazon Redshift cluster loads data from Amazon S3 with COPY and exports data with UNLOAD. Security requires this traffic to flow through the bank's VPC, where VPC endpoint policies apply and flow logs capture it, instead of Redshift's default routing.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Redshift Spectrum with external tables in S3",
+        "text": "Use Redshift Spectrum with external tables that point to the S3 data.",
         "correct": false,
-        "why": "Spectrum queries external data and doesn't change routing for COPY and UNLOAD."
+        "why": "Spectrum queries external data. It doesn't change how COPY and UNLOAD are routed."
       },
       {
         "key": "B",
-        "text": "An S3 gateway endpoint in the cluster's VPC alone",
+        "text": "Create an S3 gateway endpoint in the cluster's VPC with a restrictive endpoint policy.",
         "correct": false,
-        "why": "Without enhanced VPC routing, COPY and UNLOAD don't use the VPC's endpoints."
+        "why": "Without enhanced VPC routing, COPY and UNLOAD don't go through the VPC, so the endpoint isn't used."
       },
       {
         "key": "C",
-        "text": "Concurrency scaling on the cluster",
+        "text": "Turn on concurrency scaling so that COPY and UNLOAD run on separate clusters.",
         "correct": false,
-        "why": "Concurrency scaling affects query capacity, not network paths."
+        "why": "Concurrency scaling adds query capacity. It doesn't change network paths."
       },
       {
         "key": "D",
-        "text": "Enhanced VPC routing with an S3 gateway endpoint",
+        "text": "Turn on enhanced VPC routing, and add an S3 gateway endpoint to the VPC.",
         "correct": true,
-        "why": "Enhanced VPC routing forces COPY and UNLOAD traffic through your VPC, so VPC features such as endpoints, endpoint policies, security groups and flow logs apply."
+        "why": "Enhanced VPC routing sends COPY and UNLOAD traffic through your VPC, so endpoints, policies and flow logs apply."
       }
     ],
     "explanation": {
@@ -1331,32 +1331,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's Amazon OpenSearch Service domain holding customer support transcripts has a public endpoint protected only by an IP-based access policy. Security wants the domain unreachable from the internet and access controlled down to the index and document level per team.",
-    "prompt": "Which configuration meets these requirements?",
+    "stem": "A company's Amazon OpenSearch Service domain holds customer support transcripts. It has a public endpoint protected only by an IP-based access policy. Security wants the domain unreachable from the internet and access controlled at the index and document level for each team.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "VPC access plus fine-grained access control",
+        "text": "Recreate the domain with VPC access, and turn on fine-grained access control.",
         "correct": true,
-        "why": "VPC access removes the public endpoint, and fine-grained access control provides index-, document- and field-level permissions mapped to users and roles."
+        "why": "VPC access removes the public endpoint, and fine-grained access control sets index, document and field permissions."
       },
       {
         "key": "B",
-        "text": "Keep the public endpoint and add more IP ranges",
+        "text": "Keep the public endpoint, and add more IP ranges to the access policy.",
         "correct": false,
-        "why": "The domain stays internet-reachable, and there's no per-team data-level control."
+        "why": "The domain stays reachable from the internet, with no per-team data control."
       },
       {
         "key": "C",
-        "text": "Public endpoint with Cognito authentication",
+        "text": "Keep the public endpoint, and turn on Amazon Cognito authentication.",
         "correct": false,
         "why": "Cognito adds sign-in, but the endpoint stays reachable from the internet."
       },
       {
         "key": "D",
-        "text": "Encrypt the domain with a customer managed KMS key",
+        "text": "Encrypt the domain at rest with a customer managed KMS key.",
         "correct": false,
-        "why": "S3 Block Public Access only governs S3 buckets. It has no effect on an OpenSearch domain endpoint."
+        "why": "Encryption at rest doesn't change network exposure or control per-team access."
       }
     ],
     "explanation": {
@@ -1381,32 +1381,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A security team wants to analyze every request evaluated by its AWS WAF web ACL, including which rule matched and the action taken, and query months of this data with SQL.",
+    "stem": "A security team wants to analyze every request that its AWS WAF web ACL evaluates, including which rule matched and what action was taken. The team wants to query months of this data with SQL.",
     "prompt": "What should the team configure?",
     "options": [
       {
         "key": "A",
-        "text": "WAF metrics in CloudWatch for each rule",
+        "text": "Review the CloudWatch metrics that AWS WAF publishes for each rule.",
         "correct": false,
-        "why": "Metrics count matches per rule, not the details of each request."
+        "why": "Metrics count matches per rule. They don't show each request's details."
       },
       {
         "key": "B",
-        "text": "WAF logs to S3, queried with Athena",
+        "text": "Send AWS WAF logs to Amazon S3, and query them with Amazon Athena.",
         "correct": true,
-        "why": "WAF logs capture detailed request information and rule matches. Storing them in S3 enables low-cost long retention and SQL analysis with Athena."
+        "why": "WAF logs record each request and its rule matches, and S3 with Athena gives low-cost retention and SQL."
       },
       {
         "key": "C",
-        "text": "The WAF sampled requests view in the console",
+        "text": "Use the sampled requests view in the AWS WAF console.",
         "correct": false,
-        "why": "Sampled requests show only a small sample for a limited time, not every request over months."
+        "why": "Sampled requests show only a small sample for a short time."
       },
       {
         "key": "D",
-        "text": "CloudFront standard logs queried with Athena",
+        "text": "Query CloudFront standard logs with Amazon Athena.",
         "correct": false,
-        "why": "CloudFront logs don't show which WAF rule matched or the action taken."
+        "why": "CloudFront logs don't show which WAF rule matched or what action it took."
       }
     ],
     "explanation": {
@@ -1431,32 +1431,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A fintech company processes highly sensitive cardholder data on EC2. It wants the decryption and tokenization logic to run in an environment isolated even from the parent instance's administrators and processes, with no interactive access or external networking, and KMS keys usable only by that verified environment.",
-    "prompt": "Which AWS capability meets these requirements?",
+    "stem": "A fintech company processes highly sensitive cardholder data on EC2. It wants its decryption and tokenization code to run in an environment isolated even from the parent instance's administrators and processes, with no interactive access or external networking, and KMS keys usable only by that verified environment.",
+    "prompt": "Which AWS capability will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "A separate VPC and account for the application",
+        "text": "A separate VPC and AWS account for the application.",
         "correct": false,
-        "why": "Network isolation doesn't protect against privileged users on the instance."
+        "why": "Network and account isolation don't protect against privileged users on the instance."
       },
       {
         "key": "B",
-        "text": "Dedicated Instances with restricted SSH access",
+        "text": "Dedicated Instances with restricted SSH access.",
         "correct": false,
         "why": "Dedicated tenancy isolates hardware from other customers, not from the instance's own administrators."
       },
       {
         "key": "C",
-        "text": "Nitro Enclaves with attestation in KMS key policies",
+        "text": "AWS Nitro Enclaves with attestation conditions in the KMS key policy.",
         "correct": true,
-        "why": "Nitro Enclaves create isolated compute environments with no persistent storage, interactive access or external networking. KMS key policies can require enclave attestation, so only the verified enclave image can decrypt."
+        "why": "Enclaves have no interactive access or external networking, and the key policy can require the verified enclave image."
       },
       {
         "key": "D",
-        "text": "AWS CloudHSM for keys used by the instance",
+        "text": "AWS CloudHSM for the keys that the instance uses.",
         "correct": false,
-        "why": "CloudHSM protects keys, but the decryption logic still runs where instance administrators can reach it."
+        "why": "CloudHSM protects keys, but the decryption code still runs where instance administrators can reach it."
       }
     ],
     "explanation": {
@@ -1481,32 +1481,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A European bank's regulator requires that the encryption keys protecting certain data in AWS services remain in the bank's own key management system, outside AWS, and that the bank can instantly cut off AWS's ability to decrypt the data. The bank still wants to use S3, EBS and other services with native KMS integration.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A European bank's regulator requires the keys that protect certain data in AWS services to stay in the bank's own key management system outside AWS. The bank must be able to cut off AWS's ability to decrypt the data at any time, and it still wants to use S3, EBS and other services that integrate with KMS.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Customer managed keys with imported key material",
+        "text": "Customer managed KMS keys with imported key material.",
         "correct": false,
-        "why": "Imported material is stored and used inside AWS KMS HSMs, so the keys don't remain outside AWS."
+        "why": "Imported material is stored and used inside AWS KMS, so the keys don't stay outside AWS."
       },
       {
         "key": "B",
-        "text": "AWS CloudHSM custom key store keys",
+        "text": "KMS keys in an AWS CloudHSM custom key store.",
         "correct": false,
-        "why": "The keys stay in HSMs you control, but those HSMs run in AWS, not in the bank's own system."
+        "why": "The keys stay in HSMs that you control, but those HSMs run in AWS."
       },
       {
         "key": "C",
-        "text": "AWS managed keys with key policies restricting use",
+        "text": "AWS managed keys with key policies that restrict their use.",
         "correct": false,
-        "why": "AWS managed keys are fully managed by AWS, which gives the least customer control."
+        "why": "AWS manages these keys, and their policies can't be changed."
       },
       {
         "key": "D",
-        "text": "External key store (XKS) keys via an XKS proxy",
+        "text": "KMS keys in an external key store, connected through an XKS proxy.",
         "correct": true,
-        "why": "With an external key store, cryptographic operations use keys held in the bank's HSMs outside AWS, and the bank can revoke access by disconnecting or denying at the proxy, while AWS services integrate as with normal KMS keys."
+        "why": "Operations use keys in the bank's own HSMs outside AWS, and the bank can cut off access at the proxy."
       }
     ],
     "explanation": {
@@ -1531,32 +1531,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A hospital system in a country with no AWS Region must keep patient data within national borders by law. It wants to run AWS services such as EC2, EBS, EKS and RDS on premises in its own data center, managed with the same AWS APIs and tools.",
-    "prompt": "Which AWS offering meets this requirement?",
+    "stem": "By law, a hospital system in a country with no AWS Region must keep patient data within the country's borders. It wants to run services such as EC2, EBS, EKS and RDS in its own data center, managed with the same AWS APIs and tools.",
+    "prompt": "Which AWS offering will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Outposts racks in the hospital's data center",
+        "text": "AWS Outposts racks installed in the hospital's data center.",
         "correct": true,
-        "why": "Outposts brings AWS infrastructure and services on premises, keeping data local while using the same AWS APIs, tools and management."
+        "why": "Outposts brings AWS infrastructure and services on premises, so data stays local with the same APIs and tools."
       },
       {
         "key": "B",
-        "text": "The nearest AWS Region with a data residency SCP",
+        "text": "The nearest AWS Region, with an SCP that restricts Regions.",
         "correct": false,
-        "why": "An SCP can restrict Regions, but if no Region exists in the country, the data would still leave national borders."
+        "why": "With no Region in the country, the data would still leave its borders."
       },
       {
         "key": "C",
-        "text": "AWS Snowball Edge used permanently for primary workloads",
+        "text": "AWS Snowball Edge devices used for the primary workloads.",
         "correct": false,
-        "why": "Snowball devices are for data transfer and edge computing in disconnected or rugged environments, not for running primary production RDS and EKS workloads."
+        "why": "Snowball devices are for data transfer and edge computing, not for running primary RDS and EKS workloads."
       },
       {
         "key": "D",
-        "text": "AWS Local Zones in a neighboring country",
+        "text": "AWS Local Zones in a neighboring country.",
         "correct": false,
-        "why": "Local Zones are AWS-operated sites in specific cities, not in the hospital's own country or data center."
+        "why": "Local Zones are AWS sites in specific cities, not in this country or the hospital's data center."
       }
     ],
     "explanation": {
@@ -1581,30 +1581,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A website's ALB uses a TLS certificate issued by a third-party CA and imported into AWS Certificate Manager. Last year the certificate expired unnoticed and caused an outage. The company must continue using this CA.",
-    "prompt": "What should the solutions architect implement to prevent a recurrence?",
+    "stem": "A website's Application Load Balancer uses a TLS certificate from a third-party CA that was imported into AWS Certificate Manager (ACM). Last year, the certificate expired unnoticed and caused an outage. The company must keep using this CA.",
+    "prompt": "What should the solutions architect do to prevent another outage?",
     "options": [
       {
         "key": "A",
-        "text": "Replace it with a self-signed certificate on the ALB",
+        "text": "Replace the certificate with a self-signed certificate that has a long validity period.",
         "correct": false,
-        "why": "Browsers don't trust self-signed certificates for public sites."
+        "why": "Browsers don't trust self-signed certificates on public websites."
       },
       {
         "key": "B",
-        "text": "EventBridge expiry events or a Config rule, plus re-import",
+        "text": "Alert on ACM expiry events with EventBridge, and renew and re-import the certificate.",
         "correct": true,
-        "why": "ACM renews only certificates it issues. Imported certificates must be renewed and re-imported by you, so automated expiry alerts are essential."
+        "why": "ACM doesn't renew imported certificates, so automated expiry alerts are essential."
       },
       {
         "key": "C",
-        "text": "An ACM-issued public certificate with DNS validation",
+        "text": "Request a public ACM certificate with DNS validation instead.",
         "correct": false,
-        "why": "ACM certificates renew automatically, but the company must keep using its third-party CA."
+        "why": "ACM certificates renew automatically, but the company must keep using its own CA."
       },
       {
         "key": "D",
-        "text": "Rely on ACM managed renewal for the imported certificate",
+        "text": "Rely on ACM managed renewal for the imported certificate.",
         "correct": false,
         "why": "Managed renewal doesn't apply to imported certificates."
       }
@@ -1632,32 +1632,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A team's GitHub Actions workflows deploy to AWS using an IAM user's access keys stored as repository secrets. Security wants to eliminate these long-lived keys and restrict deployments to the main branch of a specific repository.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A team's GitHub Actions workflows deploy to AWS with an IAM user's access keys stored as repository secrets. Security wants to remove these long-lived keys and allow deployments only from the main branch of one specific repository.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "A deploy role assumed with the IAM user's keys",
+        "text": "Have the workflow use the IAM user's keys to assume a deployment role.",
         "correct": false,
-        "why": "The long-lived user keys would still exist in GitHub."
+        "why": "The long-lived user keys would still be stored in GitHub."
       },
       {
         "key": "B",
-        "text": "Rotate the IAM user's keys weekly",
+        "text": "Rotate the IAM user's access keys every week with an automated workflow.",
         "correct": false,
-        "why": "Rotation doesn't eliminate long-lived keys or restrict branch usage."
+        "why": "Rotation doesn't remove long-lived keys or limit which branch deploys."
       },
       {
         "key": "C",
-        "text": "GitHub OIDC provider and a role scoped to repo and main branch",
+        "text": "Use GitHub's OIDC provider with a role trust policy scoped to the repository's main branch.",
         "correct": true,
-        "why": "GitHub issues short-lived OIDC tokens per workflow run, which are exchanged for temporary role credentials. Trust policy conditions on the token claims restrict which repository and branch can deploy."
+        "why": "Each run gets a short-lived token for temporary credentials, and trust conditions limit the repository and branch."
       },
       {
         "key": "D",
-        "text": "Store the keys in Secrets Manager and fetch them in the workflow",
+        "text": "Store the keys in Secrets Manager, and fetch them during the workflow.",
         "correct": false,
-        "why": "The workflow would still need credentials to access Secrets Manager, and the keys remain long-lived."
+        "why": "The workflow still needs credentials to reach Secrets Manager, and the keys stay long-lived."
       }
     ],
     "explanation": {
@@ -1683,38 +1683,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A central tooling account runs AWS CodePipeline, which must deploy CloudFormation stacks into separate development, staging and production accounts, following least privilege and without IAM users in the target accounts.",
-    "prompt": "Which TWO configurations are required? (Select TWO.)",
+    "stem": "AWS CodePipeline in a central tooling account must deploy CloudFormation stacks into separate development, staging and production accounts. The design must follow least privilege and must not use IAM users in the target accounts.",
+    "prompt": "Which combination of configurations is required? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Attach an SCP that allows the pipeline in all accounts.",
+        "text": "Attach an SCP that allows the pipeline to deploy in all accounts.",
         "correct": false,
-        "why": "SCPs only set maximum permissions and never grant access, so the pipeline still couldn't deploy."
+        "why": "SCPs set maximum permissions and don't grant access, so the pipeline still couldn't deploy."
       },
       {
         "key": "B",
-        "text": "In each target account, create a deployment role whose trust policy allows the pipeline's role in the tooling account to assume it, with permissions limited to what the deployments need.",
+        "text": "Create a deployment role in each target account that trusts the pipeline's role.",
         "correct": true,
-        "why": "Target-account roles define exactly what the pipeline may do there, and trust only the tooling account's pipeline role."
+        "why": "Each target role defines what the pipeline may do there and trusts only the tooling account's pipeline role."
       },
       {
         "key": "C",
-        "text": "Create IAM users with admin access in each target account and store their keys in the pipeline.",
+        "text": "Create admin IAM users in each target account, and store their keys in the pipeline.",
         "correct": false,
-        "why": "This contradicts the requirement and least privilege."
+        "why": "This breaks the no-IAM-users requirement and least privilege."
       },
       {
         "key": "D",
-        "text": "Use VPC peering between the accounts.",
+        "text": "Create VPC peering connections between the tooling and target accounts.",
         "correct": false,
         "why": "Deployments use AWS APIs and IAM, not VPC routing."
       },
       {
         "key": "E",
-        "text": "Grant the pipeline's role in the tooling account sts:AssumeRole on the specific deployment role ARNs in the target accounts.",
+        "text": "Allow the pipeline's role to call sts:AssumeRole on the target deployment roles.",
         "correct": true,
-        "why": "Cross-account role assumption needs permission on both sides: trust in the target, and an AssumeRole allowance in the source."
+        "why": "Cross-account role assumption needs permission on both sides: trust in the target and AssumeRole in the source."
       }
     ],
     "explanation": {
@@ -1740,32 +1740,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company serves private S3 content through CloudFront using origin access control. After enabling SSE-KMS with a customer managed key on the bucket, viewers receive 403 errors for newly uploaded objects. Older SSE-S3 objects still load.",
+    "stem": "A company serves private S3 content through Amazon CloudFront with origin access control (OAC). After the company turned on SSE-KMS with a customer managed key for the bucket, viewers get 403 errors for newly uploaded objects, while older SSE-S3 objects still load.",
     "prompt": "What should the solutions architect do?",
     "options": [
       {
         "key": "A",
-        "text": "Disable caching for objects encrypted with SSE-KMS",
+        "text": "Turn off caching for objects that are encrypted with SSE-KMS.",
         "correct": false,
         "why": "Caching isn't the cause of the 403 errors."
       },
       {
         "key": "B",
-        "text": "Switch back to origin access identity (OAI)",
+        "text": "Switch the distribution back to an origin access identity (OAI).",
         "correct": false,
-        "why": "OAI doesn't support SSE-KMS encrypted objects, which is one reason OAC replaced it."
+        "why": "OAI doesn't support SSE-KMS objects, which is one reason OAC replaced it."
       },
       {
         "key": "C",
-        "text": "Add kms:Decrypt for viewers in the bucket policy",
+        "text": "Add a bucket policy statement that allows kms:Decrypt for all viewers.",
         "correct": false,
-        "why": "Bucket policies can't grant KMS permissions; KMS access comes from the key policy."
+        "why": "Bucket policies can't grant KMS permissions. KMS access comes from the key policy."
       },
       {
         "key": "D",
-        "text": "Allow CloudFront to use kms:Decrypt in the key policy",
+        "text": "Allow the CloudFront service principal to use kms:Decrypt in the key policy.",
         "correct": true,
-        "why": "With OAC, CloudFront requests objects on its own behalf, so it also needs permission to decrypt SSE-KMS objects through the key policy."
+        "why": "With OAC, CloudFront requests objects itself, so it needs permission to decrypt SSE-KMS objects."
       }
     ],
     "explanation": {
@@ -1791,32 +1791,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A SaaS document platform needs fine-grained authorization in its own application logic, for example 'editors can modify documents in their team's folders unless the document is locked'. Developers currently hardcode these rules across microservices, and they're inconsistent and hard to audit.",
-    "prompt": "Which AWS service helps externalize and centrally manage these application permissions?",
+    "stem": "A SaaS document platform needs fine-grained authorization in its own application, such as \"editors can modify documents in their team's folders unless the document is locked.\" Developers hardcode these rules across microservices, and they're inconsistent and hard to audit.",
+    "prompt": "Which AWS service will help externalize and centrally manage these application permissions?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Verified Permissions",
+        "text": "Amazon Verified Permissions.",
         "correct": true,
-        "why": "Verified Permissions is a managed, fine-grained authorization service for your own applications. Policies are written in the Cedar language and evaluated centrally, which makes rules consistent and auditable."
+        "why": "Verified Permissions evaluates Cedar policies centrally for your own app, which makes rules consistent and auditable."
       },
       {
         "key": "B",
-        "text": "AWS Config rules",
+        "text": "AWS Config.",
         "correct": false,
         "why": "Config evaluates AWS resource configurations, not application permissions."
       },
       {
         "key": "C",
-        "text": "IAM policies for each end user",
+        "text": "AWS Identity and Access Management (IAM).",
         "correct": false,
-        "why": "IAM authorizes access to AWS resources and isn't designed for in-app permissions for millions of end users."
+        "why": "IAM controls access to AWS resources, not in-app permissions for the app's end users."
       },
       {
         "key": "D",
-        "text": "AWS WAF rules",
+        "text": "AWS WAF.",
         "correct": false,
-        "why": "WAF filters HTTP traffic patterns and can't evaluate business authorization logic."
+        "why": "AWS WAF filters HTTP traffic and can't evaluate business authorization rules."
       }
     ],
     "explanation": {
@@ -1842,32 +1842,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A high-traffic Lambda function reads an API key from Secrets Manager on every invocation, which adds latency and cost and occasionally hits request throttling. The key rotates monthly.",
-    "prompt": "Which approach BEST reduces calls while picking up rotations?",
+    "stem": "A high-traffic Lambda function reads an API key from AWS Secrets Manager on every invocation, which adds latency and cost and sometimes hits request throttling. The key is rotated every month.",
+    "prompt": "Which solution will BEST reduce Secrets Manager calls while still picking up rotated values?",
     "options": [
       {
         "key": "A",
-        "text": "Increase memory so each Secrets Manager call is faster",
+        "text": "Increase the function's memory so that each Secrets Manager call runs faster.",
         "correct": false,
-        "why": "Memory doesn't reduce Secrets Manager calls."
+        "why": "More memory doesn't reduce the number of Secrets Manager calls."
       },
       {
         "key": "B",
-        "text": "Cache the secret with the Lambda extension and a TTL",
+        "text": "Cache the secret with the Parameters and Secrets Lambda Extension and a TTL.",
         "correct": true,
-        "why": "Caching retrieves the secret once per execution environment and refreshes it after the TTL, which cuts API calls and latency while still picking up rotated values."
+        "why": "The extension caches the secret in each execution environment and refreshes it after the TTL."
       },
       {
         "key": "C",
-        "text": "Read the key once into a global variable at cold start",
+        "text": "Read the key into a global variable once when the function starts.",
         "correct": false,
-        "why": "A global variable never refreshes, so rotations wouldn't be picked up until environments recycle."
+        "why": "A global variable never refreshes, so rotated values aren't picked up until environments recycle."
       },
       {
         "key": "D",
-        "text": "Store the key in a plaintext environment variable",
+        "text": "Store the key in a plaintext environment variable on the function.",
         "correct": false,
-        "why": "It's visible to anyone with function read access, and rotation would need redeployments."
+        "why": "Anyone who can read the function sees it, and each rotation needs a redeployment."
       }
     ],
     "explanation": {
@@ -1892,30 +1892,30 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company is moving its PostgreSQL database from self-managed EC2 to Amazon RDS. The CISO asks which security responsibilities shift to AWS and which remain with the company.",
+    "stem": "A company is moving its PostgreSQL database from self-managed EC2 instances to Amazon RDS. The CISO asks which security responsibilities move to AWS and which stay with the company.",
     "prompt": "Which statement is correct under the shared responsibility model?",
     "options": [
       {
         "key": "A",
-        "text": "The company still patches the RDS host operating system",
+        "text": "The company still patches the operating system of the RDS hosts.",
         "correct": false,
-        "why": "Customers have no OS access on RDS. AWS patches the host OS."
+        "why": "Customers have no OS access on RDS. AWS patches the host operating system."
       },
       {
         "key": "B",
-        "text": "The company patches the engine; AWS patches only the host",
+        "text": "The company patches the database engine, and AWS patches only the host.",
         "correct": false,
-        "why": "On RDS, AWS patches both the host operating system and the database engine, during maintenance windows the company controls."
+        "why": "On RDS, AWS applies engine patches too, during maintenance windows that the company controls."
       },
       {
         "key": "C",
-        "text": "AWS patches host and engine; the company owns access and data",
+        "text": "AWS patches the host and engine, and the company manages access and data protection.",
         "correct": true,
-        "why": "With managed services, AWS takes on more of the infrastructure and software operation, but customers still configure access, network exposure, encryption choices and data protection."
+        "why": "AWS operates more of the stack, but customers still configure access, network exposure, encryption and data protection."
       },
       {
         "key": "D",
-        "text": "AWS owns all database security, including user access",
+        "text": "AWS handles all database security, including database user access.",
         "correct": false,
         "why": "Identity, access and data remain customer responsibilities."
       }
@@ -1943,32 +1943,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company still has some IAM users with access keys for legacy integrations. Policy requires those keys to be rotated at least every 90 days, and the security team wants continuous detection of keys that exceed this age.",
-    "prompt": "Which approach provides continuous detection with the LEAST effort?",
+    "stem": "A company still has some IAM users with access keys for legacy integrations. Policy requires the keys to be rotated at least every 90 days, and the security team wants continuous detection of keys that are older than that.",
+    "prompt": "Which solution will provide continuous detection with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Trusted Advisor checks for exposed access keys",
+        "text": "Use the AWS Trusted Advisor check for exposed access keys.",
         "correct": false,
         "why": "This check finds keys exposed publicly, not keys older than 90 days."
       },
       {
         "key": "B",
-        "text": "Users self-report their key age each quarter",
+        "text": "Ask users to report the age of their keys every quarter.",
         "correct": false,
-        "why": "Self-reporting depends on people remembering and being accurate. It isn't continuous or reliable detection."
+        "why": "Self-reporting isn't continuous or reliable."
       },
       {
         "key": "C",
-        "text": "IAM Access Analyzer unused access findings",
+        "text": "Review IAM Access Analyzer findings for unused access.",
         "correct": false,
-        "why": "These flag unused keys, not active keys older than the rotation limit."
+        "why": "These flag unused keys, not active keys that are past the rotation limit."
       },
       {
         "key": "D",
-        "text": "Config rule access-keys-rotated with a 90-day max age",
+        "text": "Turn on the AWS Config access-keys-rotated rule with a 90-day maximum.",
         "correct": true,
-        "why": "The managed rule continuously flags users whose active keys are older than the threshold. The credential report gives a CSV of key ages and usage."
+        "why": "This managed rule continuously flags users whose active keys are older than the limit."
       }
     ],
     "explanation": {
@@ -1993,32 +1993,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A public museum app lets visitors browse exhibit images stored in a private S3 bucket without signing in, while signed-in members can also upload photos. The app must never embed AWS credentials.",
-    "prompt": "Which design meets these requirements?",
+    "stem": "A public museum app lets visitors browse exhibit images stored in a private S3 bucket without signing in, while signed-in members can also upload photos. The app must not contain any AWS credentials.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Cognito identity pool with guest read and member upload roles",
+        "text": "Use a Cognito identity pool with guest and signed-in member roles.",
         "correct": true,
-        "why": "Identity pools can issue limited temporary credentials to guests and different, broader credentials to authenticated users, with no embedded keys."
+        "why": "Identity pools give guests limited temporary credentials and signed-in members broader ones, with no embedded keys."
       },
       {
         "key": "B",
-        "text": "IAM Identity Center accounts for every visitor",
+        "text": "Create IAM Identity Center users for every visitor and member.",
         "correct": false,
-        "why": "Identity Center isn't designed for anonymous public users."
+        "why": "Identity Center is for workforce users, not anonymous public visitors."
       },
       {
         "key": "C",
-        "text": "A read-only IAM user's access keys embedded in the app",
+        "text": "Embed a read-only IAM user's access keys in the app for browsing.",
         "correct": false,
         "why": "Embedded keys can be extracted and misused."
       },
       {
         "key": "D",
-        "text": "A CloudFront distribution for images; presigned uploads",
+        "text": "Serve images through CloudFront, and give members presigned upload URLs.",
         "correct": false,
-        "why": "Images would work, but presigned uploads need a backend and don't use identities for members."
+        "why": "This needs a backend for uploads and doesn't use identities for members."
       }
     ],
     "explanation": {
@@ -2043,32 +2043,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A web app hosted at https://app.example.com uploads files directly from the browser to an S3 bucket using presigned URLs. The browser console shows errors that the request was blocked by CORS policy, although the presigned URLs are valid.",
-    "prompt": "What should be configured?",
+    "stem": "A web app at https://app.example.com uploads files from the browser directly to an S3 bucket with presigned URLs. The browser console shows that the requests are blocked by CORS policy, although the presigned URLs are valid.",
+    "prompt": "What should the solutions architect configure?",
     "options": [
       {
         "key": "A",
-        "text": "Grant s3:PutObject to the app origin in the bucket policy",
+        "text": "Add a bucket policy statement that allows s3:PutObject from the app's origin.",
         "correct": false,
         "why": "Bucket policies control authorization, not the browser's cross-origin rules."
       },
       {
         "key": "B",
-        "text": "A bucket CORS rule allowing app.example.com and PUT",
+        "text": "Add a CORS rule to the bucket that allows PUT requests from app.example.com.",
         "correct": true,
-        "why": "Browsers enforce the same-origin policy. S3 must return CORS headers permitting the app's origin before the browser allows cross-origin uploads."
+        "why": "Browsers allow cross-origin uploads only when S3 returns CORS headers that permit the app's origin."
       },
       {
         "key": "C",
-        "text": "Disable S3 Block Public Access on the bucket",
+        "text": "Add a bucket policy that allows requests when aws:Referer is app.example.com.",
         "correct": false,
-        "why": "CORS is unrelated to Block Public Access."
+        "why": "A Referer condition affects authorization, but the browser still blocks the response without CORS headers."
       },
       {
         "key": "D",
-        "text": "Enable S3 Transfer Acceleration on the bucket",
+        "text": "Turn on S3 Transfer Acceleration for the bucket.",
         "correct": false,
-        "why": "Transfer Acceleration changes the upload network path but doesn't return the CORS headers browsers require."
+        "why": "Transfer Acceleration changes the network path but doesn't return CORS headers."
       }
     ],
     "explanation": {
@@ -2094,32 +2094,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A small company still uses a few IAM users for console access while it plans a move to IAM Identity Center. Until then, it wants stronger passwords (minimum 14 characters, with complexity, and expiring every 90 days) and MFA for these users.",
-    "prompt": "Which actions meet these interim requirements?",
+    "stem": "A small company still uses a few IAM users for console access while it plans a move to IAM Identity Center. Until then, it wants stronger passwords, with at least 14 characters, complexity rules and 90-day expiration, and MFA for these users.",
+    "prompt": "Which solution will meet these interim requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Require MFA Delete on the account's S3 buckets",
+        "text": "Turn on MFA Delete for the account's S3 buckets.",
         "correct": false,
-        "why": "MFA Delete applies to S3 bucket version deletions, not console sign-in."
+        "why": "MFA Delete protects S3 object versions, not console sign-in."
       },
       {
         "key": "B",
-        "text": "Rely on the root user's MFA for the account",
+        "text": "Turn on MFA for the root user of the account.",
         "correct": false,
         "why": "Root MFA doesn't protect IAM users' sign-ins."
       },
       {
         "key": "C",
-        "text": "Password policy, plus a deny-without-MFA policy",
+        "text": "Set an IAM password policy, and attach a policy that denies actions without MFA.",
         "correct": true,
-        "why": "The IAM account password policy enforces password rules, and an MFA-enforcement policy ensures users can't do anything meaningful until they sign in with MFA."
+        "why": "The password policy enforces the rules, and the MFA policy blocks real work until users sign in with MFA."
       },
       {
         "key": "D",
-        "text": "AWS WAF rules in front of the console sign-in page",
+        "text": "Put AWS WAF rules in front of the console sign-in page.",
         "correct": false,
-        "why": "You can't attach WAF to the AWS Management Console."
+        "why": "AWS WAF can't be attached to the AWS Management Console."
       }
     ],
     "explanation": {
@@ -2144,32 +2144,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company uses a third-party SaaS analytics platform that offers an AWS PrivateLink endpoint service in the same Region. Today, the company's EC2 workloads send data to the SaaS provider over the internet through NAT gateways. Security wants the traffic kept private and outbound internet access removed.",
+    "stem": "A company uses a third-party SaaS analytics platform that offers an AWS PrivateLink endpoint service in the same Region. Today, the company's EC2 workloads send data to the provider over the internet through NAT gateways. Security wants the traffic kept private and outbound internet access removed.",
     "prompt": "What should the solutions architect do?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Network Firewall in front of the NAT gateway",
+        "text": "Put AWS Network Firewall in front of the NAT gateways.",
         "correct": false,
-        "why": "Network Firewall filters traffic but still sends it over the internet."
+        "why": "Network Firewall filters traffic, but the traffic still goes over the internet."
       },
       {
         "key": "B",
-        "text": "A Site-to-Site VPN to the SaaS provider",
+        "text": "Set up a Site-to-Site VPN connection to the SaaS provider.",
         "correct": false,
-        "why": "VPN is unnecessary when a PrivateLink service is offered, and it's more to manage."
+        "why": "A VPN is unnecessary when a PrivateLink service is offered, and it's more to manage."
       },
       {
         "key": "C",
-        "text": "VPC peering with the SaaS provider's VPC",
+        "text": "Create a VPC peering connection with the provider's VPC.",
         "correct": false,
-        "why": "Peering exposes broader network access, and providers rarely support it for multi-tenant SaaS."
+        "why": "Peering exposes broader network access, and multi-tenant SaaS providers rarely support it."
       },
       {
         "key": "D",
-        "text": "An interface endpoint to the provider's service",
+        "text": "Create an interface VPC endpoint for the provider's endpoint service.",
         "correct": true,
-        "why": "The consumer-side interface endpoint gives private IP access to the SaaS service over PrivateLink, keeping traffic on the AWS network with no internet path."
+        "why": "The endpoint reaches the SaaS service through PrivateLink with private IPs, with no internet path."
       }
     ],
     "explanation": {
@@ -2194,32 +2194,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "Teams across the organization tag resources inconsistently, for example Environment=Prod, env=production and ENV=PRD, which breaks cost reports and automation. The company wants a standard tag key with defined allowed values, and reports of noncompliant resources, across all accounts.",
+    "stem": "Teams across the organization tag resources inconsistently, such as Environment=Prod, env=production and ENV=PRD, which breaks cost reports and automation. The company wants a standard tag key with defined allowed values, and reports of noncompliant resources, across all accounts.",
     "prompt": "Which AWS Organizations feature is designed for this?",
     "options": [
       {
         "key": "A",
-        "text": "Tag policies",
+        "text": "Tag policies.",
         "correct": true,
-        "why": "Tag policies define standard tag keys (including capitalization) and allowed values, report noncompliance across accounts, and can prevent noncompliant tagging operations for specified resource types."
+        "why": "Tag policies define standard keys, capitalization and allowed values, and report noncompliance across accounts."
       },
       {
         "key": "B",
-        "text": "AWS Artifact",
+        "text": "Service control policies.",
         "correct": false,
-        "why": "Artifact provides AWS compliance reports. It can't define or enforce your tagging standards."
+        "why": "SCPs limit permissions. They can require a tag on some actions, but they don't standardize values or report noncompliance."
       },
       {
         "key": "C",
-        "text": "AI services opt-out policies",
+        "text": "AI services opt-out policies.",
         "correct": false,
-        "why": "These control data use by AWS AI services, not tag standards."
+        "why": "These control how AWS AI services use your data, not tag standards."
       },
       {
         "key": "D",
-        "text": "Backup policies",
+        "text": "Backup policies.",
         "correct": false,
-        "why": "Backup policies manage AWS Backup plans."
+        "why": "Backup policies manage AWS Backup plans across accounts."
       }
     ],
     "explanation": {
@@ -2246,38 +2246,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A startup's architecture review reveals: developers share one IAM user with AdministratorAccess, the production database is in a public subnet with port 5432 open to 0.0.0.0/0, and there's no logging. The CTO asks for the two highest-impact first steps.",
-    "prompt": "Which TWO actions should be prioritized? (Select TWO.)",
+    "stem": "A startup's architecture review finds that developers share one IAM user with AdministratorAccess, the production database is in a public subnet with port 5432 open to 0.0.0.0/0, and there's no logging. The CTO asks for the two highest-impact first steps.",
+    "prompt": "Which actions should the company take first? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Buy Savings Plans for the database.",
+        "text": "Buy Savings Plans to lower the cost of the database instance.",
         "correct": false,
         "why": "This is a cost action and doesn't address the security risks."
       },
       {
         "key": "B",
-        "text": "Increase the database instance size.",
+        "text": "Move the database to a larger instance size with more memory.",
         "correct": false,
         "why": "Performance changes don't reduce exposure."
       },
       {
         "key": "C",
-        "text": "Move the database to private subnets, and restrict its security group to the application tier's security group.",
+        "text": "Move the database to private subnets, and allow only the app tier's security group.",
         "correct": true,
-        "why": "A publicly reachable database open to the world is an immediate exposure. Network isolation plus a security group reference removes it."
+        "why": "An internet-reachable database is an immediate exposure, and network isolation removes it."
       },
       {
         "key": "D",
-        "text": "Replace the shared admin user with individual federated identities (IAM Identity Center) and least-privilege permission sets with MFA.",
+        "text": "Replace the shared user with Identity Center users, least-privilege permission sets and MFA.",
         "correct": true,
-        "why": "Shared admin credentials destroy accountability and are a critical risk. Individual, least-privilege, MFA-protected identities fix the foundation."
+        "why": "Shared admin credentials are a critical risk, and individual MFA-protected identities fix it."
       },
       {
         "key": "E",
-        "text": "Enable S3 Transfer Acceleration.",
+        "text": "Turn on S3 Transfer Acceleration for the application's buckets.",
         "correct": false,
-        "why": "Transfer Acceleration speeds up S3 transfers and doesn't address shared credentials or an exposed database."
+        "why": "This speeds up S3 transfers and doesn't address credentials or the exposed database."
       }
     ],
     "explanation": {

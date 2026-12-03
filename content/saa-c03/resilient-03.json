@@ -10,32 +10,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A legal firm is choosing an S3 storage class for original case evidence that can't be recreated if lost. The data is accessed daily, and it must survive the complete loss of an Availability Zone.",
-    "prompt": "Which storage class should be used?",
+    "stem": "A law firm is choosing an Amazon S3 storage class for original case evidence that can't be recreated if it's lost. The data is accessed daily and must survive the complete loss of an Availability Zone.",
+    "prompt": "Which storage class will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "S3 One Zone-IA",
+        "text": "S3 One Zone-Infrequent Access, with versioning turned on.",
         "correct": false,
-        "why": "One Zone-IA keeps data in a single AZ, so irreplaceable data would be lost if that AZ were destroyed. It's also priced for infrequent access."
+        "why": "One Zone-IA keeps data in one AZ, so the evidence would be lost with that AZ, and it's priced for infrequent access."
       },
       {
         "key": "B",
-        "text": "S3 Express One Zone",
+        "text": "S3 Express One Zone, in a directory bucket near the firm's applications.",
         "correct": false,
-        "why": "Express One Zone is a single-AZ performance class and doesn't survive the loss of an AZ."
+        "why": "Express One Zone stores data in a single AZ, so it doesn't survive the loss of that AZ."
       },
       {
         "key": "C",
-        "text": "Amazon EBS gp3 volumes",
+        "text": "Amazon EBS gp3 volumes attached to the firm's document servers.",
         "correct": false,
         "why": "EBS volumes live in one AZ and would need extra replication to survive an AZ loss."
       },
       {
         "key": "D",
-        "text": "S3 Standard",
+        "text": "S3 Standard, with versioning turned on.",
         "correct": true,
-        "why": "S3 Standard stores data redundantly across at least three Availability Zones, is designed for 11 nines of durability, and is priced for frequent access."
+        "why": "S3 Standard stores data across at least three AZs, is designed for 11 nines of durability, and is priced for frequent access."
       }
     ],
     "explanation": {
@@ -61,32 +61,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An engineer needs to move an application running on a single EC2 instance, with a 500 GB EBS data volume, from us-east-1a to us-east-1c after an AZ-specific capacity problem.",
-    "prompt": "How can the EBS data be made available in us-east-1c?",
+    "stem": "After a capacity problem in us-east-1a, an engineer needs to move an application that runs on one EC2 instance with a 500 GB EBS data volume from us-east-1a to us-east-1c.",
+    "prompt": "How can the engineer make the EBS data available in us-east-1c?",
     "options": [
       {
         "key": "A",
-        "text": "Snapshot the volume; create a new volume in us-east-1c",
+        "text": "Create a snapshot of the volume, and create a new volume from it in us-east-1c.",
         "correct": true,
-        "why": "EBS volumes are bound to one AZ, but snapshots are stored regionally. A new volume can be created from a snapshot in any AZ in the Region."
+        "why": "Volumes are tied to one AZ, but snapshots are stored at the Region level, so a new volume can be created in any AZ."
       },
       {
         "key": "B",
-        "text": "Modify the volume's Availability Zone with Elastic Volumes",
+        "text": "Use Elastic Volumes to change the volume's Availability Zone to us-east-1c.",
         "correct": false,
         "why": "Elastic Volumes changes size, type and performance, not the Availability Zone."
       },
       {
         "key": "C",
-        "text": "Enable Multi-Attach and attach it in us-east-1c",
+        "text": "Turn on Multi-Attach for the volume, and attach it to an instance in us-east-1c.",
         "correct": false,
-        "why": "Multi-Attach works only within a single AZ, for io1 and io2 volumes."
+        "why": "Multi-Attach works only within one AZ, and only for io1 and io2 volumes."
       },
       {
         "key": "D",
-        "text": "Detach the volume and attach it in us-east-1c",
+        "text": "Detach the volume, and attach it to a new instance in us-east-1c.",
         "correct": false,
-        "why": "An EBS volume can only attach to instances in its own Availability Zone."
+        "why": "An EBS volume can attach only to instances in its own Availability Zone."
       }
     ],
     "explanation": {
@@ -112,32 +112,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A legacy licensing server must run as exactly one EC2 instance, because the license is bound to its private IP address and instance metadata. If the underlying host hardware fails, the company wants the instance back automatically with the same instance ID, private IP and Elastic IP.",
-    "prompt": "Which feature provides this?",
+    "stem": "A legacy licensing server must run as exactly one EC2 instance, because its license is tied to the instance's private IP address and metadata. If the underlying host hardware fails, the company wants the instance back automatically with the same instance ID, private IP address and Elastic IP address.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Auto Scaling group with minimum and maximum of 1",
+        "text": "Run the instance in an Auto Scaling group with a minimum and maximum size of 1.",
         "correct": false,
         "why": "A replacement instance gets a new instance ID and usually a new private IP, which breaks the license."
       },
       {
         "key": "B",
-        "text": "EC2 automatic instance recovery on system check failure",
+        "text": "Use EC2 automatic recovery, which acts when the instance fails its system status check.",
         "correct": true,
-        "why": "Recovery moves the instance to healthy hardware while keeping its instance ID, private IPs, Elastic IPs and metadata. That's ideal for single instances that can't be replaced by a new one."
+        "why": "Recovery moves the instance to healthy hardware and keeps its instance ID, private IP, Elastic IP and metadata."
       },
       {
         "key": "C",
-        "text": "A spread placement group for the single instance",
+        "text": "Launch the instance in a spread placement group to reduce the risk of hardware failure.",
         "correct": false,
-        "why": "Spread placement lowers correlated failure between instances but doesn't recover a failed one."
+        "why": "Spread placement reduces shared failures between instances, but it doesn't recover a failed one."
       },
       {
         "key": "D",
-        "text": "Termination protection plus a CloudWatch reboot alarm",
+        "text": "Turn on termination protection, and create a CloudWatch alarm that reboots the instance.",
         "correct": false,
-        "why": "A reboot doesn't help when the underlying host hardware has failed."
+        "why": "A reboot doesn't help when the host hardware itself has failed."
       }
     ],
     "explanation": {
@@ -163,32 +163,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "When new instances join an ALB target group during scale-out, they immediately receive a full share of traffic. Because their local caches are empty, their response times spike and some requests time out for the first few minutes.",
-    "prompt": "Which ALB feature addresses this?",
+    "stem": "When new instances join an Application Load Balancer target group during scale-out, they immediately receive a full share of traffic. Because their local caches are empty, their response times spike, and some requests time out for the first few minutes.",
+    "prompt": "Which solution will address this issue?",
     "options": [
       {
         "key": "A",
-        "text": "Increase the deregistration delay on the group",
+        "text": "Increase the target group's deregistration delay to several minutes.",
         "correct": false,
         "why": "The deregistration delay applies to targets leaving the group, not joining it."
       },
       {
         "key": "B",
-        "text": "Use the least outstanding requests algorithm",
+        "text": "Change the target group's routing algorithm to least outstanding requests.",
         "correct": false,
-        "why": "This favors less-busy targets, but new targets with no requests outstanding would attract even more traffic."
+        "why": "New targets have no outstanding requests, so this would send them even more traffic."
       },
       {
         "key": "C",
-        "text": "Enable slow start mode on the target group",
+        "text": "Turn on slow start mode for the target group.",
         "correct": true,
-        "why": "Slow start ramps up a new target's share of requests linearly over the configured period, giving it time to warm caches and JIT compilers."
+        "why": "Slow start increases a new target's share of requests gradually, giving it time to warm its caches."
       },
       {
         "key": "D",
-        "text": "Enable sticky sessions with a duration cookie",
+        "text": "Turn on sticky sessions with a load balancer-generated cookie.",
         "correct": false,
-        "why": "Stickiness doesn't limit the initial flood of new sessions to fresh targets."
+        "why": "Stickiness doesn't limit the first wave of new sessions sent to new targets."
       }
     ],
     "explanation": {
@@ -214,32 +214,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A global SaaS company wants its customer-facing API to run in us-east-1 and eu-west-1 at the same time, with each user routed to the closer healthy Region and automatic failover to the other Region if one fails. Data must be writable in both Regions.",
-    "prompt": "Which architecture meets these requirements?",
+    "stem": "A global SaaS company wants its customer-facing API to run in us-east-1 and eu-west-1 at the same time. Each user must be routed to the closer healthy Region, with automatic failover to the other Region if one fails, and data must be writable in both Regions.",
+    "prompt": "Which architecture will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "us-east-1 primary with a cross-Region read replica in eu-west-1",
+        "text": "Run the API in us-east-1 with a cross-Region read replica of the database in eu-west-1.",
         "correct": false,
-        "why": "Read replicas can't accept writes, and there's no automatic failover of the application."
+        "why": "Read replicas can't accept writes, and nothing fails the application over automatically."
       },
       {
         "key": "B",
-        "text": "One Region with Multi-AZ deployments everywhere",
+        "text": "Run the API in one Region, with Multi-AZ deployments for every component.",
         "correct": false,
-        "why": "Multi-AZ doesn't survive a Regional failure or give EU users local latency."
+        "why": "Multi-AZ doesn't survive a Regional failure or give European users local latency."
       },
       {
         "key": "C",
-        "text": "Route 53 simple routing to both Regions' ALBs",
+        "text": "Run the API in both Regions, and use Route 53 simple routing to both load balancers.",
         "correct": false,
-        "why": "Simple routing has no health checks or latency awareness."
+        "why": "Simple routing has no health checks or awareness of latency."
       },
       {
         "key": "D",
-        "text": "Full stack in both Regions with global tables; latency routing",
+        "text": "Run the API in both Regions with DynamoDB global tables, and use Route 53 latency routing with health checks.",
         "correct": true,
-        "why": "Latency routing sends users to the nearest Region, health checks remove a failed Region automatically, and global tables allow local reads and writes in both."
+        "why": "Latency routing sends users to the nearest Region, health checks remove a failed one, and global tables accept writes in both."
       }
     ],
     "explanation": {
@@ -264,32 +264,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A payments company runs a warm-standby DR environment in a second Region. Operators want a highly reliable, manually triggered 'big red switch' to shift all traffic between Regions during an incident, which works even if the primary Region's control plane is impaired, and readiness checks confirming the standby has matching capacity and configuration.",
-    "prompt": "Which service provides this?",
+    "stem": "A payments company runs a warm standby disaster recovery environment in a second AWS Region. During a recent incident, operators struggled to update DNS records because the console was responding slowly. The company wants a highly reliable, manually triggered switch that moves all traffic to the standby Region even when services in the primary Region are impaired. It also wants automated checks that the standby has matching capacity and configuration.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Route 53 Application Recovery Controller",
+        "text": "Use Amazon Route 53 Application Recovery Controller routing controls attached to Route 53 health checks, and add readiness checks for both Regions' resources.",
         "correct": true,
-        "why": "ARC routing controls act as on/off switches wired to Route 53 health checks, served by a highly available multi-Region cluster, and readiness checks audit that the recovery environment is prepared."
+        "why": "ARC routing controls are on/off switches served by a highly available cluster that spans Regions, and readiness checks continuously audit that the standby's capacity and configuration match."
       },
       {
         "key": "B",
-        "text": "Route 53 weighted records edited during an incident",
+        "text": "Create Route 53 weighted records for both Regions, and change the weights in the Route 53 console or with the AWS CLI when an incident starts.",
         "correct": false,
-        "why": "Console edits depend on the Route 53 control plane and are error-prone during incidents."
+        "why": "Editing records relies on the Route 53 control plane, which is what operators struggled with, and nothing checks that the standby is ready."
       },
       {
         "key": "C",
-        "text": "AWS Elastic Disaster Recovery (DRS) failover",
+        "text": "Replicate the servers with AWS Elastic Disaster Recovery, and launch recovery instances in the standby Region when operators declare an incident.",
         "correct": false,
-        "why": "DRS replicates servers for recovery, but it doesn't provide highly available traffic switching or readiness checks for a warm standby."
+        "why": "Elastic Disaster Recovery replicates and launches servers for recovery. It doesn't provide a highly available traffic switch or readiness checks for an existing warm standby."
       },
       {
         "key": "D",
-        "text": "AWS Global Accelerator traffic dials per Region",
+        "text": "Put both Regions behind AWS Global Accelerator, and set the primary Region's traffic dial to 0% when operators need to fail over.",
         "correct": false,
-        "why": "Traffic dials shift traffic, but they're changed through the Global Accelerator control plane and include no readiness checks."
+        "why": "Traffic dials shift traffic, but they're changed through the Global Accelerator control plane, and they include no readiness checks for the standby."
       }
     ],
     "explanation": {
@@ -316,38 +316,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A company uses Route 53 failover routing between two Regions. During a test, clients kept connecting to the failed primary for almost an hour after it went down. The records have a TTL of 3600 seconds, and the health check uses the standard 30-second interval with a failure threshold of 3.",
-    "prompt": "Which TWO changes will MOST reduce the time for clients to move to the secondary Region? (Select TWO.)",
+    "stem": "A company uses Amazon Route 53 failover routing between two Regions. During a test, clients kept connecting to the failed primary for almost an hour. The records have a TTL of 3,600 seconds, and the health check uses the standard 30-second interval with a failure threshold of 3.",
+    "prompt": "Which combination of changes will reduce the time for clients to move to the secondary Region the MOST? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Use fast (10-second) health checks and a lower failure threshold.",
+        "text": "Use fast health checks with a 10-second interval and a lower failure threshold.",
         "correct": true,
-        "why": "Faster checks and a lower threshold detect the failure sooner, so Route 53 starts returning the secondary record earlier."
+        "why": "Faster checks and a lower threshold detect the failure sooner, so Route 53 returns the secondary record earlier."
       },
       {
         "key": "B",
-        "text": "Switch to simple routing.",
+        "text": "Replace failover routing with simple routing that lists both Regions' endpoints.",
         "correct": false,
         "why": "Simple routing has no health-based failover at all."
       },
       {
         "key": "C",
-        "text": "Lower the TTL on the failover records (for example, to 60 seconds).",
+        "text": "Lower the TTL on the failover records to about 60 seconds.",
         "correct": true,
-        "why": "Resolvers and clients cache DNS answers for the TTL. A one-hour TTL means clients may keep using the old answer for up to an hour after failover."
+        "why": "Clients cache DNS answers for the TTL, so a one-hour TTL can keep them on the old answer for up to an hour."
       },
       {
         "key": "D",
-        "text": "Increase the TTL to reduce DNS query costs.",
+        "text": "Increase the TTL on the failover records to reduce the number of DNS queries.",
         "correct": false,
         "why": "A higher TTL makes failover even slower."
       },
       {
         "key": "E",
-        "text": "Enable DNSSEC signing.",
+        "text": "Turn on DNSSEC signing for the hosted zone.",
         "correct": false,
-        "why": "DNSSEC protects DNS integrity but doesn't speed up failover."
+        "why": "DNSSEC protects DNS answers from tampering. It doesn't speed up failover."
       }
     ],
     "explanation": {
@@ -373,32 +373,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A multiplayer game's clients hardcode connection targets and are known to ignore DNS TTLs. The company runs game servers behind NLBs in two Regions and needs traffic to fail over to the healthy Region within seconds of an outage.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A multiplayer game's clients hardcode their connection targets and are known to ignore DNS TTLs. The company runs game servers behind Network Load Balancers in two Regions and needs traffic to fail over to the healthy Region within seconds of an outage.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Route 53 failover routing with a 60-second TTL",
+        "text": "Use Amazon Route 53 failover routing with a 60-second TTL on the records.",
         "correct": false,
-        "why": "Clients ignore TTLs and would keep connecting to the old IP addresses."
+        "why": "The clients ignore TTLs, so they'd keep connecting to the old IP addresses."
       },
       {
         "key": "B",
-        "text": "Global Accelerator with endpoint groups for both NLBs",
+        "text": "Use AWS Global Accelerator with an endpoint group for each Region's Network Load Balancer.",
         "correct": true,
-        "why": "Clients connect to two static anycast IPs that never change. Global Accelerator detects unhealthy endpoints and reroutes traffic to the healthy Region within seconds, with no DNS involved."
+        "why": "Clients connect to two static IP addresses that never change, and Global Accelerator moves traffic to the healthy Region within seconds."
       },
       {
         "key": "C",
-        "text": "CloudFront with an origin group for failover",
+        "text": "Use Amazon CloudFront with an origin group that fails over between the two load balancers.",
         "correct": false,
-        "why": "CloudFront handles HTTP(S) content delivery, not arbitrary game protocols to NLBs."
+        "why": "CloudFront handles HTTP and HTTPS delivery, not custom game protocols."
       },
       {
         "key": "D",
-        "text": "Route 53 multivalue answers with health checks",
+        "text": "Use Amazon Route 53 multivalue answer routing with health checks for both load balancers.",
         "correct": false,
-        "why": "This still relies on DNS resolution and client behavior."
+        "why": "This still depends on DNS, which the clients don't refresh."
       }
     ],
     "explanation": {
@@ -424,32 +424,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A brokerage publishes price-update events that three downstream systems (risk, ledger and reporting) must each receive, independently, in the exact order published per stock symbol, with no duplicates.",
-    "prompt": "Which messaging design meets these requirements?",
+    "stem": "A brokerage publishes price update events that three downstream systems, risk, ledger and reporting, must each receive independently. Each system must receive the events in the exact order they were published for each stock symbol, with no duplicates.",
+    "prompt": "Which messaging design will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Three SQS FIFO queues written separately by the publisher",
+        "text": "Have the publisher send each event to three separate Amazon SQS FIFO queues.",
         "correct": false,
-        "why": "Writing to three queues separately isn't atomic; a failure can leave one system missing an event."
+        "why": "Sending to three queues separately isn't atomic, so a failure can leave one system missing an event."
       },
       {
         "key": "B",
-        "text": "An SNS standard topic with three SQS FIFO queues",
+        "text": "Publish to an Amazon SNS standard topic with three Amazon SQS FIFO queues subscribed.",
         "correct": false,
-        "why": "Standard topics don't guarantee ordering or exactly-once delivery, so ordering is lost before the messages reach the queues."
+        "why": "Standard topics don't preserve order or remove duplicates, so order is lost before messages reach the queues."
       },
       {
         "key": "C",
-        "text": "SNS FIFO topic to three SQS FIFO queues, grouped by symbol",
+        "text": "Publish to an Amazon SNS FIFO topic, grouped by stock symbol, with three Amazon SQS FIFO queues subscribed.",
         "correct": true,
-        "why": "SNS FIFO preserves ordering and deduplication per message group and fans out to SQS FIFO queues, so each consumer gets an ordered, deduplicated copy."
+        "why": "SNS FIFO keeps order and removes duplicates for each message group, and fans out to each system's FIFO queue."
       },
       {
         "key": "D",
-        "text": "A single SQS FIFO queue read by all three systems",
+        "text": "Publish to one Amazon SQS FIFO queue that all three systems read from.",
         "correct": false,
-        "why": "Each message would be consumed by only one of the systems, not all three."
+        "why": "Each message would go to only one of the systems, not all three."
       }
     ],
     "explanation": {
@@ -475,32 +475,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company runs 40 nightly and hourly maintenance scripts from cron on a single EC2 instance. When that instance failed last month, none of the jobs ran for two days. The scripts can be packaged as Lambda functions or ECS tasks.",
-    "prompt": "Which solution removes this single point of failure with the LEAST operational overhead?",
+    "stem": "A company runs 40 nightly and hourly maintenance scripts from cron on a single EC2 instance. When the instance failed last month, none of the jobs ran for two days. The scripts can be packaged as AWS Lambda functions or Amazon ECS tasks.",
+    "prompt": "Which solution will remove this single point of failure with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "A cron instance with EC2 automatic recovery",
+        "text": "Keep the cron instance, and turn on EC2 automatic recovery for it.",
         "correct": false,
-        "why": "Recovery restores the instance after host failures, but it's still one instance and doesn't help with OS or software failures."
+        "why": "Recovery helps with host failures, but it's still one instance and doesn't help with software failures."
       },
       {
         "key": "B",
-        "text": "Run cron on two EC2 instances with a lock file",
+        "text": "Run cron on two EC2 instances, and use a lock file on shared storage to avoid duplicate runs.",
         "correct": false,
-        "why": "Every job would run twice unless you build locking, and you'd still manage servers."
+        "why": "This needs custom locking to avoid running jobs twice, and there are still servers to manage."
       },
       {
         "key": "C",
-        "text": "An Auto Scaling group of one instance running cron",
+        "text": "Run the cron instance in an Auto Scaling group with a fixed size of one.",
         "correct": false,
-        "why": "It recovers the host, but jobs scheduled during replacement are missed, and servers still need managing."
+        "why": "This replaces a failed host, but jobs due during replacement are missed, and the server still needs managing."
       },
       {
         "key": "D",
-        "text": "EventBridge Scheduler invoking Lambda or ECS, with retries",
+        "text": "Use Amazon EventBridge Scheduler to invoke the Lambda functions or ECS tasks, with retries turned on.",
         "correct": true,
-        "why": "EventBridge Scheduler is a serverless, highly available scheduler with cron and rate expressions, built-in retries and DLQs. There's no server to fail."
+        "why": "EventBridge Scheduler is a serverless, highly available scheduler with cron expressions and built-in retries. There's no server to fail."
       }
     ],
     "explanation": {
@@ -526,32 +526,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An IoT platform must run a short, three-step validation and enrichment workflow for each of about 50,000 device events per second. Each workflow completes in under 2 seconds, and occasional re-execution (at-least-once) is acceptable because the steps are idempotent.",
-    "prompt": "Which Step Functions workflow type is MOST suitable and cost-effective?",
+    "stem": "An IoT platform must run a short, three-step validation and enrichment workflow for each of about 50,000 device events per second. Each workflow finishes in under 2 seconds, and running a workflow more than once is acceptable because the steps are idempotent.",
+    "prompt": "Which AWS Step Functions option is the MOST suitable and cost-effective?",
     "options": [
       {
         "key": "A",
-        "text": "Express workflows",
+        "text": "Express workflows started asynchronously for each event.",
         "correct": true,
-        "why": "Express workflows are designed for high-volume, short-duration (up to 5 minutes) event processing, are priced by requests and duration, and support at-least-once semantics for asynchronous execution."
+        "why": "Express workflows are built for high-volume, short workflows of up to 5 minutes, priced by requests and duration, with at-least-once execution."
       },
       {
         "key": "B",
-        "text": "Standard workflows",
+        "text": "Standard workflows started for each event.",
         "correct": false,
-        "why": "Standard workflows are exactly-once and durable for up to a year, but they're priced per state transition and have lower start rates, so they'd be costly at 50,000 per second."
+        "why": "Standard workflows run exactly once and can last a year, but they're priced per state transition and would be costly at this volume."
       },
       {
         "key": "C",
-        "text": "Amazon SWF",
+        "text": "Amazon Simple Workflow Service (Amazon SWF) workflows with decider programs.",
         "correct": false,
-        "why": "SWF is a legacy workflow service. Step Functions is the recommended choice."
+        "why": "SWF is an older service that needs decider code, and Step Functions is the recommended choice."
       },
       {
         "key": "D",
-        "text": "Activity tasks with EC2 workers",
+        "text": "Standard workflows with activity tasks that EC2 workers poll for.",
         "correct": false,
-        "why": "This adds servers to manage and doesn't suit this scale of short workflows."
+        "why": "This adds servers to manage and doesn't suit this many short workflows."
       }
     ],
     "explanation": {
@@ -577,30 +577,30 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A Lambda function processes a Kinesis data stream in batches of 500 records. One malformed record makes the function throw an error. Lambda keeps retrying the same batch, so processing of the shard is stuck and consumer lag grows for hours.",
-    "prompt": "Which event source mapping settings BEST address this?",
+    "stem": "An AWS Lambda function processes an Amazon Kinesis data stream in batches of 500 records. One malformed record makes the function throw an error. Lambda keeps retrying the same batch, so processing of the shard is stuck, and consumer lag grows for hours.",
+    "prompt": "Which event source mapping settings will address this issue MOST effectively?",
     "options": [
       {
         "key": "A",
-        "text": "A dead-letter queue on the stream for the failing records",
+        "text": "Configure a dead-letter queue directly on the Kinesis stream for records that fail.",
         "correct": false,
-        "why": "Kinesis streams don't have dead-letter queues; failures are handled in the event source mapping."
+        "why": "Kinesis streams don't have dead-letter queues. Failures are handled in the event source mapping."
       },
       {
         "key": "B",
-        "text": "Bisect batches, cap retries, on-failure destination",
+        "text": "Turn on batch bisection on error, limit retry attempts, and add an on-failure destination.",
         "correct": true,
-        "why": "Bisecting splits failing batches to isolate the bad record, the retry limits stop endless retries, and the failed record's metadata goes to the destination so the shard keeps moving."
+        "why": "Bisection splits failing batches to isolate the bad record, the retry limit stops endless retries, and the destination records the failure so the shard moves on."
       },
       {
         "key": "C",
-        "text": "Increase the stream's retention period",
+        "text": "Increase the stream's data retention period so that records aren't lost while retries continue.",
         "correct": false,
         "why": "Longer retention delays data loss but doesn't unblock the shard."
       },
       {
         "key": "D",
-        "text": "Increase the batch size to 10,000",
+        "text": "Increase the batch size to 10,000 records so that the shard catches up faster.",
         "correct": false,
         "why": "Bigger batches still contain the bad record and make each retry more expensive."
       }
@@ -628,32 +628,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An S3-triggered Lambda function sends notification emails through a third-party API. When the API has an outage, Lambda's automatic retries sometimes deliver emails hours later, which confuses customers. The business prefers that notifications older than 15 minutes be dropped and captured for review instead.",
-    "prompt": "What should be configured on the function's asynchronous invocation settings?",
+    "stem": "An S3-triggered AWS Lambda function sends notification emails through a third-party API. When the API has an outage, Lambda's automatic retries sometimes deliver emails hours later, which confuses customers. The business wants notifications older than 15 minutes to be dropped and kept for review instead.",
+    "prompt": "Which asynchronous invocation settings will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Enable provisioned concurrency on the function",
+        "text": "Configure provisioned concurrency for the function.",
         "correct": false,
-        "why": "It reduces cold starts but doesn't affect async retry behavior."
+        "why": "Provisioned concurrency reduces cold starts but doesn't change how asynchronous events are retried."
       },
       {
         "key": "B",
-        "text": "Set retry attempts to 0 and add a dead-letter queue",
+        "text": "Set the retry attempts to 0, and configure a dead-letter queue.",
         "correct": false,
-        "why": "Dropping retries entirely discards emails that would succeed a minute later, which the business still wants sent."
+        "why": "No retries means emails that would succeed a minute later are dropped, which the business doesn't want."
       },
       {
         "key": "C",
-        "text": "Maximum event age of 900 seconds, on-failure destination",
+        "text": "Set the maximum event age to 900 seconds, and configure an on-failure destination.",
         "correct": true,
-        "why": "Maximum event age discards events older than the limit instead of retrying them, and the on-failure destination keeps a record of them for review."
+        "why": "Events older than the maximum age are discarded instead of retried, and the on-failure destination keeps a record of them for review."
       },
       {
         "key": "D",
-        "text": "Set reserved concurrency to 0 during API outages",
+        "text": "Set the function's reserved concurrency to 0 whenever the API has an outage.",
         "correct": false,
-        "why": "This throttles all invocations, so no emails would be sent at all."
+        "why": "This throttles every invocation, so no emails would be sent at all."
       }
     ],
     "explanation": {
@@ -680,38 +680,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Hundreds of workers call a rate-limited downstream API. When it returns throttling errors, all workers retry immediately and in lockstep, causing repeated waves of throttling that prolong the outage.",
-    "prompt": "Which TWO client-side practices will MOST improve resilience? (Select TWO.)",
+    "stem": "Hundreds of workers call a rate-limited downstream API. When it returns throttling errors, all the workers retry immediately and at the same moment, which causes repeated waves of throttling and prolongs the outage.",
+    "prompt": "Which combination of client-side practices will improve resilience the MOST? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Add random jitter to the backoff delays.",
+        "text": "Add random jitter to the delay before each retry.",
         "correct": true,
-        "why": "Jitter spreads retries out so clients don't retry in synchronized waves (the thundering herd problem)."
+        "why": "Jitter spreads retries out so that clients don't retry in synchronized waves."
       },
       {
         "key": "B",
-        "text": "Retry with exponential backoff (increasing wait times between retries).",
+        "text": "Retry with exponential backoff, increasing the wait time after each failed attempt.",
         "correct": true,
         "why": "Backoff reduces the retry load on a struggling dependency over time, giving it room to recover."
       },
       {
         "key": "C",
-        "text": "Increase the number of workers during throttling.",
+        "text": "Add more workers while the API is throttling so that the backlog clears faster.",
         "correct": false,
-        "why": "More callers make the rate-limit problem worse."
+        "why": "More callers make the rate limit problem worse."
       },
       {
         "key": "D",
-        "text": "Disable timeouts on client calls.",
+        "text": "Remove the timeouts on calls to the API so that slow requests can finish.",
         "correct": false,
-        "why": "Without timeouts, clients hang indefinitely and resources pile up."
+        "why": "Without timeouts, calls can hang indefinitely and resources pile up."
       },
       {
         "key": "E",
-        "text": "Retry immediately in a tight loop until success.",
+        "text": "Retry each failed call immediately in a loop until it succeeds.",
         "correct": false,
-        "why": "Tight retry loops amplify load and make the overload worse."
+        "why": "Tight retry loops add load and make the overload worse."
       }
     ],
     "explanation": {
@@ -737,32 +737,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An engineer accidentally ran a DELETE without a WHERE clause on an Aurora MySQL production cluster 20 minutes ago. The company wants to return the existing cluster to its state just before the mistake as fast as possible, without restoring to a new cluster and changing application endpoints.",
-    "prompt": "Which feature should be used?",
+    "stem": "20 minutes ago, an engineer accidentally ran a DELETE without a WHERE clause on a production Amazon Aurora MySQL cluster. The company wants to return the existing cluster to its state just before the mistake as fast as possible, without restoring to a new cluster and changing the application's endpoints.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Promote an Aurora Replica to be the writer",
+        "text": "Promote one of the cluster's Aurora Replicas to be the new writer.",
         "correct": false,
-        "why": "Replicas already contain the deleted state, because replication is near-instant."
+        "why": "Replicas already reflect the delete, because replication takes milliseconds."
       },
       {
         "key": "B",
-        "text": "Restore last night's snapshot to the cluster",
+        "text": "Restore last night's snapshot of the cluster.",
         "correct": false,
-        "why": "This loses almost a day of changes and also creates a new cluster."
+        "why": "This loses almost a day of changes and creates a new cluster with new endpoints."
       },
       {
         "key": "C",
-        "text": "Point-in-time restore to a new cluster",
+        "text": "Use point-in-time recovery to restore the cluster to just before the DELETE.",
         "correct": false,
-        "why": "PITR works, but it creates a new cluster with new endpoints, which takes longer and requires an application cutover."
+        "why": "This works, but it creates a new cluster with new endpoints, which takes longer and needs an application cutover."
       },
       {
         "key": "D",
-        "text": "Aurora Backtrack to just before the DELETE",
+        "text": "Use Aurora Backtrack to rewind the cluster to just before the DELETE.",
         "correct": true,
-        "why": "Backtrack rewinds an Aurora MySQL cluster in place to an earlier time, typically within minutes, keeping the same cluster and endpoints. It must have been enabled beforehand."
+        "why": "Backtrack rewinds an Aurora MySQL cluster in place within minutes, keeping the same endpoints. It must have been turned on in advance."
       }
     ],
     "explanation": {
@@ -788,32 +788,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A retailer's RDS for PostgreSQL database must be recoverable to any point within the last 14 days, to the second, in case of data corruption. The team currently only takes manual snapshots weekly.",
-    "prompt": "What should the solutions architect configure?",
+    "stem": "A retailer's Amazon RDS for PostgreSQL database must be recoverable to any second within the last 14 days in case of data corruption. The team currently takes manual snapshots once a week.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Automated backups, 14-day retention, PITR",
+        "text": "Turn on automated backups with a 14-day retention period.",
         "correct": true,
-        "why": "Automated backups combine daily snapshots with transaction logs, allowing restores to any second within the retention period (up to 35 days)."
+        "why": "Automated backups combine daily snapshots with transaction logs, so the database can be restored to any second in the retention period."
       },
       {
         "key": "B",
-        "text": "Enable Multi-AZ with a synchronous standby",
+        "text": "Convert the DB instance to a Multi-AZ deployment with a synchronous standby.",
         "correct": false,
-        "why": "Multi-AZ replicates corruption to the standby and isn't a backup."
+        "why": "Multi-AZ copies corruption to the standby immediately. It isn't a backup."
       },
       {
         "key": "C",
-        "text": "Create a read replica as a recovery copy",
+        "text": "Create a read replica, and keep it as a recovery copy of the database.",
         "correct": false,
-        "why": "Read replicas mirror changes, including corruption, so they can't recover past states."
+        "why": "Replicas receive every change, including corruption, so they can't recover earlier states."
       },
       {
         "key": "D",
-        "text": "Take manual snapshots every hour with a script",
+        "text": "Run a script that takes a manual snapshot of the database every hour.",
         "correct": false,
-        "why": "Hourly snapshots still lose up to an hour of data; recovery to the second needs automated backups with transaction logs."
+        "why": "Hourly snapshots can still lose up to an hour of data, and restoring to the second needs transaction logs."
       }
     ],
     "explanation": {
@@ -838,32 +838,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's RDS for MySQL database in eu-central-1 must be restorable in eu-west-1 to a recent point in time if eu-central-1 becomes unavailable. The company wants the lowest-cost approach, with no running database in eu-west-1.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A company's Amazon RDS for MySQL database in eu-central-1 must be restorable in eu-west-1 to a recent point in time if eu-central-1 becomes unavailable. The company wants the lowest-cost approach, with no running database in eu-west-1.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Enable Multi-AZ in eu-central-1",
+        "text": "Convert the database to a Multi-AZ deployment in eu-central-1.",
         "correct": false,
-        "why": "Multi-AZ protects against AZ failures, not Regional ones."
+        "why": "Multi-AZ protects against AZ failures, not the loss of a Region."
       },
       {
         "key": "B",
-        "text": "Cross-Region automated backup replication",
+        "text": "Turn on cross-Region automated backup replication to eu-west-1.",
         "correct": true,
-        "why": "RDS can replicate automated snapshots and transaction logs to another Region, which enables PITR in the DR Region without running a replica."
+        "why": "RDS replicates automated snapshots and transaction logs to the other Region, which allows point-in-time restores there without a running instance."
       },
       {
         "key": "C",
-        "text": "A cross-Region read replica in eu-west-1",
+        "text": "Create a cross-Region read replica of the database in eu-west-1.",
         "correct": false,
-        "why": "A replica gives a lower RTO but means paying for a running instance, which is more than the lowest-cost requirement allows."
+        "why": "A replica recovers faster, but it means paying for a running instance, which the company doesn't want."
       },
       {
         "key": "D",
-        "text": "Copy manual snapshots to eu-west-1 once a day",
+        "text": "Copy a manual snapshot of the database to eu-west-1 once a day.",
         "correct": false,
-        "why": "Daily snapshot copies allow restore, but only to the last copy, not a recent point in time."
+        "why": "Daily copies can restore only to the last copy, not to a recent point in time."
       }
     ],
     "explanation": {
@@ -888,32 +888,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An RDS for PostgreSQL primary runs in us-east-1 with a cross-Region read replica in us-west-2 for disaster recovery. us-east-1 suffers a prolonged outage.",
+    "stem": "An Amazon RDS for PostgreSQL primary database runs in us-east-1 with a cross-Region read replica in us-west-2 for disaster recovery. us-east-1 has a prolonged outage.",
     "prompt": "What must the operations team do to resume writes in us-west-2?",
     "options": [
       {
         "key": "A",
-        "text": "Nothing; the replica fails over automatically like Multi-AZ",
+        "text": "Wait for RDS to promote the replica automatically, as it does for a Multi-AZ standby.",
         "correct": false,
-        "why": "Cross-Region RDS read replicas don't fail over automatically. Promotion is required."
+        "why": "Cross-Region read replicas aren't promoted automatically. Someone, or a script, must promote them."
       },
       {
         "key": "B",
-        "text": "Restore last night's snapshot in us-west-2",
+        "text": "Restore last night's snapshot of the primary database in us-west-2.",
         "correct": false,
         "why": "This loses a day of data when an up-to-date replica is available."
       },
       {
         "key": "C",
-        "text": "Promote the replica, then repoint the app to its endpoint",
+        "text": "Promote the read replica, and point the application to the promoted instance's endpoint.",
         "correct": true,
-        "why": "Promotion converts the replica into an independent, writable instance. It's a manual (or scripted) step, and the endpoint differs from the old primary's."
+        "why": "Promotion makes the replica an independent, writable instance, and its endpoint differs from the old primary's."
       },
       {
         "key": "D",
-        "text": "Enable Multi-AZ on the replica before using it",
+        "text": "Turn on Multi-AZ for the read replica, and then send writes to it.",
         "correct": false,
-        "why": "Multi-AZ adds AZ-level HA after promotion. It doesn't make the replica writable."
+        "why": "Multi-AZ adds availability within a Region. It doesn't make a replica writable."
       }
     ],
     "explanation": {
@@ -939,32 +939,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A CTO asks why an Aurora cluster with only a single writer instance, and no replicas, didn't lose any committed data during an Availability Zone outage, even though the writer had to be recreated in another AZ.",
+    "stem": "A CTO asks why an Amazon Aurora cluster with a single writer instance and no replicas didn't lose any committed data during an Availability Zone outage, even though the writer had to be recreated in another AZ.",
     "prompt": "Which Aurora characteristic explains this?",
     "options": [
       {
         "key": "A",
-        "text": "Aurora writes each commit to S3 synchronously",
+        "text": "Aurora writes each committed transaction to Amazon S3 before acknowledging it.",
         "correct": false,
-        "why": "Backups go to S3 continuously, but commits are acknowledged by the distributed storage quorum, not S3."
+        "why": "Aurora backs up to S3 continuously, but commits are acknowledged by the storage layer, not S3."
       },
       {
         "key": "B",
-        "text": "Aurora uses EBS Multi-Attach across the AZs",
+        "text": "Aurora stores the cluster's data on EBS volumes shared across AZs with Multi-Attach.",
         "correct": false,
         "why": "Aurora doesn't use EBS volumes for its cluster storage."
       },
       {
         "key": "C",
-        "text": "Aurora keeps a hidden Multi-AZ standby instance",
+        "text": "Aurora keeps a hidden standby instance in another AZ for every cluster.",
         "correct": false,
-        "why": "Without Aurora Replicas, there's no standby instance. Availability comes from the storage layer plus instance recreation."
+        "why": "Without Aurora Replicas, there's no standby instance. The data survives because of the storage layer."
       },
       {
         "key": "D",
-        "text": "The cluster volume keeps six copies across three AZs",
+        "text": "The Aurora cluster volume keeps six copies of the data across three AZs.",
         "correct": true,
-        "why": "Aurora separates compute from a distributed storage layer that replicates six ways across three AZs, so committed data survives an AZ loss even if the only instance must be replaced."
+        "why": "Aurora's storage layer replicates data six ways across three AZs, so committed data survives an AZ loss even if the only instance is replaced."
       }
     ],
     "explanation": {
@@ -989,32 +989,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A global gaming company uses ElastiCache for Redis OSS in us-east-1 for session and leaderboard data. It wants low-latency reads from a second Region, and the ability to promote that Region to primary within about a minute if us-east-1 fails.",
-    "prompt": "Which feature meets these requirements?",
+    "stem": "A global gaming company uses Amazon ElastiCache for Redis OSS in us-east-1 for session and leaderboard data. It wants low-latency reads from a second Region and the ability to promote that Region to primary within about a minute if us-east-1 fails.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "ElastiCache Global Datastore with a secondary Region",
+        "text": "Create an ElastiCache Global Datastore with a secondary cluster in the second Region.",
         "correct": true,
-        "why": "Global Datastore replicates across Regions with typically sub-second lag, serves local reads in secondary Regions, and lets you promote a secondary to primary for DR."
+        "why": "Global Datastore replicates across Regions with very low lag, serves local reads in the secondary Region, and lets you promote it for DR."
       },
       {
         "key": "B",
-        "text": "ElastiCache Multi-AZ with automatic failover",
+        "text": "Turn on Multi-AZ with automatic failover for the existing cluster.",
         "correct": false,
-        "why": "Multi-AZ automatic failover protects against node and AZ failures within one Region only. It gives no copy in a second Region."
+        "why": "Multi-AZ protects against node and AZ failures in one Region. It doesn't create a copy in a second Region."
       },
       {
         "key": "C",
-        "text": "Cross-Region read replicas of the Redis OSS cluster",
+        "text": "Create a standalone cache cluster in the second Region, and write each change to both clusters.",
         "correct": false,
-        "why": "ElastiCache doesn't offer per-cluster cross-Region read replicas; Global Datastore provides this."
+        "why": "Dual writes from the application are custom code that can leave the two caches out of sync."
       },
       {
         "key": "D",
-        "text": "Daily snapshots copied to the second Region",
+        "text": "Copy daily snapshots of the cluster to the second Region.",
         "correct": false,
-        "why": "Snapshots have poor RPO and a slow restore RTO, and give no live local reads."
+        "why": "Daily snapshots can lose a day of data, restoring takes time, and they don't serve local reads."
       }
     ],
     "explanation": {
@@ -1040,32 +1040,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A fintech company must keep DynamoDB backups in a separate AWS account and a different Region, so that backups survive both a compromised production account and a Regional outage. Retention must be enforced centrally.",
-    "prompt": "Which solution meets these requirements with the LEAST effort?",
+    "stem": "A fintech company must keep Amazon DynamoDB backups in a separate AWS account and a different Region, so that the backups survive both a compromised production account and a Regional outage. Retention must be enforced centrally.",
+    "prompt": "Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "key": "A",
-        "text": "Export the tables nightly to S3 in the same account",
+        "text": "Export the tables to an S3 bucket in the production account each night with a scheduled job.",
         "correct": false,
-        "why": "A same-account bucket is exposed if the account is compromised, and a custom pipeline means more effort."
+        "why": "A bucket in the same account is exposed if the account is compromised, and the export pipeline is extra effort."
       },
       {
         "key": "B",
-        "text": "AWS Backup copies to another account and Region",
+        "text": "Use AWS Backup with copy rules that send backups to a vault in another account and Region.",
         "correct": true,
-        "why": "AWS Backup supports cross-account and cross-Region copies of DynamoDB backups with centrally managed retention, and Vault Lock makes the copies immutable."
+        "why": "AWS Backup copies DynamoDB backups across accounts and Regions with central retention, and Vault Lock can make the copies immutable."
       },
       {
         "key": "C",
-        "text": "DynamoDB global tables in a second account",
+        "text": "Create DynamoDB global table replicas in a second account in another Region.",
         "correct": false,
-        "why": "Global tables replicate within an account and copy deletions or corruption; they aren't backups."
+        "why": "Global tables copy deletions and corruption to every replica, so they aren't backups."
       },
       {
         "key": "D",
-        "text": "PITR with cross-Region copies done by a script",
+        "text": "Turn on point-in-time recovery, and use a script to copy exports to another Region.",
         "correct": false,
-        "why": "PITR stays in the source account and Region; custom scripts add effort and no central enforcement."
+        "why": "Point-in-time recovery stays in the source account and Region, and custom scripts add effort without central enforcement."
       }
     ],
     "explanation": {
@@ -1091,32 +1091,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A financial regulator requires that 99.99% of trade records written to an S3 bucket be replicated to another Region within 15 minutes, and that the company be alerted if replication falls behind.",
-    "prompt": "Which feature should be enabled?",
+    "stem": "A financial regulator requires that 99.99% of trade records written to an Amazon S3 bucket be replicated to another Region within 15 minutes. The company must be alerted if replication falls behind.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Standard Cross-Region Replication without RTC",
+        "text": "Configure S3 Cross-Region Replication with the default settings.",
         "correct": false,
-        "why": "Standard CRR is usually fast but has no time-based SLA or guaranteed 15-minute replication."
+        "why": "Standard replication is usually fast, but it has no time-based SLA or alerts for late objects."
       },
       {
         "key": "B",
-        "text": "S3 Batch Operations run every 15 minutes",
+        "text": "Run S3 Batch Operations jobs every 15 minutes that copy new objects to the other Region.",
         "correct": false,
-        "why": "Batch jobs are a custom, delayed approach without the SLA or built-in monitoring."
+        "why": "Scheduled batch jobs are a custom approach with no SLA or built-in monitoring."
       },
       {
         "key": "C",
-        "text": "S3 Replication Time Control with metrics and events",
+        "text": "Configure S3 Cross-Region Replication with S3 Replication Time Control, replication metrics and event notifications.",
         "correct": true,
-        "why": "S3 RTC is backed by an SLA to replicate 99.99% of objects within 15 minutes, and provides metrics and events for objects that exceed the threshold."
+        "why": "Replication Time Control is backed by an SLA for 99.99% of objects within 15 minutes, and it reports objects that miss the threshold."
       },
       {
         "key": "D",
-        "text": "S3 Transfer Acceleration on both buckets",
+        "text": "Turn on S3 Transfer Acceleration for both the source and destination buckets.",
         "correct": false,
-        "why": "Acceleration affects client uploads, not bucket-to-bucket replication."
+        "why": "Transfer Acceleration speeds up client uploads, not replication between buckets."
       }
     ],
     "explanation": {
@@ -1142,32 +1142,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company wants application logs written to buckets in several production accounts to be automatically copied into a single bucket in a separate security account in the same Region, for isolated retention and analysis.",
-    "prompt": "Which S3 feature meets this requirement?",
+    "stem": "A company wants application logs written to S3 buckets in several production accounts to be copied automatically to a single bucket in a separate security account in the same Region, for isolated retention and analysis.",
+    "prompt": "Which solution will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Lifecycle transitions to the central bucket",
+        "text": "Add S3 Lifecycle rules to each production bucket that transition objects to the central bucket.",
         "correct": false,
-        "why": "Lifecycle rules change storage classes or expire objects. They can't copy to other buckets."
+        "why": "Lifecycle rules change storage classes or expire objects. They can't copy objects to another bucket."
       },
       {
         "key": "B",
-        "text": "S3 Cross-Region Replication to the central bucket",
+        "text": "Configure S3 Cross-Region Replication from each production bucket to the central bucket.",
         "correct": false,
-        "why": "CRR copies to a different Region, but here the destination is in the same Region."
+        "why": "Cross-Region Replication copies to a different Region, but the central bucket is in the same Region."
       },
       {
         "key": "C",
-        "text": "S3 Batch Operations copy jobs run every hour",
+        "text": "Run S3 Batch Operations copy jobs every hour from each production bucket to the central bucket.",
         "correct": false,
-        "why": "Batch Operations copies on demand from a manifest; it isn't continuous, automatic copying."
+        "why": "Batch Operations copies objects from a list on demand. It isn't continuous, automatic copying."
       },
       {
         "key": "D",
-        "text": "S3 Same-Region Replication to the central bucket",
+        "text": "Configure S3 Same-Region Replication from each production bucket to the central bucket.",
         "correct": true,
-        "why": "SRR asynchronously copies new objects to a bucket in the same Region, including in another account. Ownership override makes the security account own the replicas."
+        "why": "Same-Region Replication copies new objects to another bucket in the Region, including in another account, and can give the security account ownership."
       }
     ],
     "explanation": {
@@ -1193,32 +1193,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A media company replicates its S3 content buckets between us-east-1 and eu-west-1. Applications worldwide should use a single S3 endpoint that routes each request to the lowest-latency bucket, and the company wants to be able to fail all traffic over to one Region within minutes if the other becomes impaired.",
-    "prompt": "Which S3 feature meets these requirements?",
+    "stem": "A media company replicates its S3 content buckets between us-east-1 and eu-west-1. Applications worldwide must use a single S3 endpoint that routes each request to the lowest-latency bucket. The company must be able to move all traffic to one Region within minutes if the other is impaired.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "S3 Multi-Region Access Points with failover controls",
+        "text": "Create an S3 Multi-Region Access Point for the two buckets, and use its failover controls when needed.",
         "correct": true,
-        "why": "Multi-Region Access Points provide a global endpoint that routes to the nearest bucket over the AWS network, and failover controls can shift traffic between Regions within minutes."
+        "why": "Multi-Region Access Points give one global endpoint that routes to the nearest bucket, and failover controls shift traffic between Regions within minutes."
       },
       {
         "key": "B",
-        "text": "S3 Transfer Acceleration on both buckets",
+        "text": "Turn on S3 Transfer Acceleration for both buckets, and use the accelerate endpoints.",
         "correct": false,
-        "why": "Acceleration optimizes transfers to one bucket and doesn't route or fail over between Regions."
+        "why": "Transfer Acceleration speeds up transfers to one bucket. It doesn't route or fail over between Regions."
       },
       {
         "key": "C",
-        "text": "CloudFront with an origin group of the two buckets",
+        "text": "Put an Amazon CloudFront distribution in front of the buckets with an origin group.",
         "correct": false,
-        "why": "Origin groups fail over only for GET requests on errors and don't route by latency or support writes."
+        "why": "Origin groups fail over only for reads after errors, and they don't route by latency or handle writes."
       },
       {
         "key": "D",
-        "text": "Route 53 latency routing to the bucket endpoints",
+        "text": "Use Amazon Route 53 latency-based routing between the two buckets' endpoints.",
         "correct": false,
-        "why": "This only works for public website endpoints, doesn't support authenticated S3 API requests, and gives no S3-native failover controls."
+        "why": "This works only for public website endpoints, not authenticated S3 API requests."
       }
     ],
     "explanation": {
@@ -1244,32 +1244,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company stores shared application data on Amazon EFS in us-east-1. For disaster recovery, it needs a continuously updated, read-only copy of the file system in us-west-2 that can be made writable during failover, without building custom sync jobs.",
-    "prompt": "Which feature should be used?",
+    "stem": "A company stores shared application data on Amazon EFS in us-east-1. For disaster recovery, it needs a continuously updated, read-only copy of the file system in us-west-2 that can be made writable during failover. The company doesn't want to build custom sync jobs.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS DataSync scheduled task between file systems",
+        "text": "Create an AWS DataSync task that copies the file system to us-west-2 every hour.",
         "correct": false,
-        "why": "DataSync can copy on a schedule, but it's a sync job to manage, not continuous replication."
+        "why": "DataSync copies on a schedule, but it's a sync job to manage, not continuous replication."
       },
       {
         "key": "B",
-        "text": "EFS replication to a file system in us-west-2",
+        "text": "Turn on EFS replication to a destination file system in us-west-2.",
         "correct": true,
-        "why": "EFS replication continuously and automatically keeps a replica in another Region (or AZ) in sync, with an RPO measured in minutes. Failover makes the replica writable."
+        "why": "EFS replication keeps a read-only copy in another Region in sync automatically, and failover makes the copy writable."
       },
       {
         "key": "C",
-        "text": "AWS Backup copies of EFS to us-west-2",
+        "text": "Use AWS Backup to copy backups of the file system to us-west-2 every hour.",
         "correct": false,
-        "why": "Backups must be restored before use and aren't a continuously updated copy."
+        "why": "Backups must be restored before they can be used, so they aren't a continuously updated copy."
       },
       {
         "key": "D",
-        "text": "An hourly rsync cron job on EC2",
+        "text": "Run an hourly rsync job on an EC2 instance that copies the files to us-west-2.",
         "correct": false,
-        "why": "This is custom sync that needs managing, with worse RPO and more failure modes."
+        "why": "This is custom sync code to manage, with more data loss and more ways to fail."
       }
     ],
     "explanation": {
@@ -1295,32 +1295,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company runs a production content management system on EC2 instances in three AZs sharing an EFS file system. To save money, an engineer proposes switching from EFS Standard (Regional) to EFS One Zone storage.",
+    "stem": "A company runs a production content management system on EC2 instances in three Availability Zones that share an Amazon EFS file system. To save money, an engineer proposes moving from EFS Regional storage to EFS One Zone storage.",
     "prompt": "What is the MAIN resilience risk of this change?",
     "options": [
       {
         "key": "A",
-        "text": "One Zone file systems can be mounted by only one instance",
+        "text": "A One Zone file system can be mounted by only one EC2 instance at a time.",
         "correct": false,
-        "why": "One Zone file systems can be mounted concurrently by many instances."
+        "why": "One Zone file systems can be mounted by many instances at the same time."
       },
       {
         "key": "B",
-        "text": "One Zone supports NFS only within its own subnet",
+        "text": "A One Zone file system can be mounted only from instances in its own subnet.",
         "correct": false,
-        "why": "One Zone can be mounted from other AZs (with cross-AZ charges); that isn't the main risk."
+        "why": "One Zone file systems can be mounted from other AZs, with cross-AZ charges. That isn't the main risk."
       },
       {
         "key": "C",
-        "text": "Data lives in one AZ, so an AZ outage makes it unavailable",
+        "text": "All the data is stored in one Availability Zone, so an outage in that AZ makes it unavailable.",
         "correct": true,
-        "why": "EFS One Zone trades multi-AZ redundancy for lower cost. It suits development or easily recreated data, not a multi-AZ production system."
+        "why": "One Zone trades multi-AZ redundancy for lower cost. It suits development or easily recreated data, not a multi-AZ production system."
       },
       {
         "key": "D",
-        "text": "One Zone file systems can't be backed up by AWS Backup",
+        "text": "A One Zone file system can't be backed up with AWS Backup.",
         "correct": false,
-        "why": "One Zone file systems support AWS Backup (and have automatic backups enabled by default)."
+        "why": "One Zone file systems support AWS Backup and have automatic backups turned on by default."
       }
     ],
     "explanation": {
@@ -1346,32 +1346,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "During a DR drill, a company's ECS services couldn't start in the recovery Region because the container images existed only in the primary Region's Amazon ECR registry.",
-    "prompt": "What is the MOST reliable way to prevent this?",
+    "stem": "During a DR drill, a company's Amazon ECS services couldn't start in the recovery Region because the container images existed only in the primary Region's Amazon ECR registry.",
+    "prompt": "Which solution will prevent this problem MOST reliably?",
     "options": [
       {
         "key": "A",
-        "text": "Use ECR pull-through cache rules in the DR Region",
+        "text": "Create ECR pull-through cache rules in the DR Region for the primary registry.",
         "correct": false,
-        "why": "Pull-through caching is for upstream public registries; it still needs the primary to be reachable."
+        "why": "Pull-through cache works with upstream public and supported registries, and it still needs the source to be reachable."
       },
       {
         "key": "B",
-        "text": "Pull images from the primary Region during failover",
+        "text": "Have the DR task definitions pull images from the primary Region's registry during failover.",
         "correct": false,
-        "why": "If the primary Region is down, its registry may be unreachable, which is exactly what happened in the drill."
+        "why": "If the primary Region is down, its registry may be unreachable, which is what happened in the drill."
       },
       {
         "key": "C",
-        "text": "Rebuild images from source in the DR Region",
+        "text": "Rebuild the images from source code in the DR Region when a failover starts.",
         "correct": false,
-        "why": "This is slow, depends on build pipelines and dependencies, and is error-prone under pressure."
+        "why": "Rebuilding is slow, depends on pipelines and dependencies, and is error-prone under pressure."
       },
       {
         "key": "D",
-        "text": "ECR cross-Region replication, with DR tasks using it",
+        "text": "Turn on ECR cross-Region replication to the DR Region, and point the DR task definitions at the replicas.",
         "correct": true,
-        "why": "ECR replication copies images automatically on push, so they're already available in the DR Region when the primary Region is impaired."
+        "why": "Replication copies each image to the DR Region when it's pushed, so it's already there when the primary is impaired."
       }
     ],
     "explanation": {
@@ -1398,38 +1398,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A developer accidentally deleted a CloudFormation stack, which also deleted the production RDS database and an S3 bucket's data created by the stack. The company wants future stack deletions or replacements to preserve these data resources.",
-    "prompt": "Which TWO measures help prevent data loss? (Select TWO.)",
+    "stem": "A developer accidentally deleted an AWS CloudFormation stack, which also deleted the production Amazon RDS database and an S3 bucket's data that the stack had created. The company wants future stack deletions and resource replacements to preserve these data resources.",
+    "prompt": "Which combination of measures will help prevent data loss? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Increase the stack's timeout.",
+        "text": "Increase the stack's creation and update timeout settings to several hours.",
         "correct": false,
-        "why": "Timeouts affect how long operations can take, not data preservation."
+        "why": "Timeouts control how long operations can run, not whether data is kept."
       },
       {
         "key": "B",
-        "text": "Use CloudFormation drift detection.",
+        "text": "Run CloudFormation drift detection on the stack every day.",
         "correct": false,
-        "why": "Drift detection finds manual changes but doesn't prevent deletion."
+        "why": "Drift detection finds manual changes, but it doesn't prevent deletion."
       },
       {
         "key": "C",
-        "text": "Set DeletionPolicy: Snapshot (or Retain) on the RDS resource, and DeletionPolicy: Retain on the S3 bucket, plus UpdateReplacePolicy for replacements.",
+        "text": "Set DeletionPolicy and UpdateReplacePolicy on the database and the bucket.",
         "correct": true,
-        "why": "DeletionPolicy and UpdateReplacePolicy tell CloudFormation to keep the resource, or take a final snapshot, instead of deleting it when the stack or resource is removed or replaced."
+        "why": "These policies make CloudFormation keep the resource, or take a final snapshot, instead of deleting it when it's removed or replaced."
       },
       {
         "key": "D",
-        "text": "Enable stack termination protection, and use a stack policy to protect critical resources from updates.",
+        "text": "Turn on stack termination protection, and add a stack policy.",
         "correct": true,
-        "why": "Termination protection prevents accidental stack deletion, and stack policies block unintended updates or replacements of protected resources."
+        "why": "Termination protection blocks accidental stack deletion, and a stack policy blocks unintended updates or replacements."
       },
       {
         "key": "E",
-        "text": "Enable CloudFormation rollback triggers.",
+        "text": "Configure rollback triggers on the stack that use CloudWatch alarms.",
         "correct": false,
-        "why": "Rollback triggers roll back failed updates based on alarms. They don't prevent stack deletion."
+        "why": "Rollback triggers undo failed updates based on alarms. They don't prevent stack deletion."
       }
     ],
     "explanation": {
@@ -1455,32 +1455,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company's releases occasionally introduce bugs that take 30 minutes to roll back because instances must be redeployed. The company wants to shift production traffic gradually to a new version and roll back almost instantly if errors rise.",
-    "prompt": "Which deployment approach BEST meets these requirements?",
+    "stem": "A company's releases sometimes introduce bugs that take 30 minutes to roll back because instances must be redeployed. The company wants to shift production traffic to a new version gradually and roll back almost instantly if errors increase.",
+    "prompt": "Which deployment approach will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Blue/green with ALB weighted target groups",
+        "text": "Use blue/green deployments with weighted target groups on the Application Load Balancer.",
         "correct": true,
-        "why": "Blue/green keeps the old version running, so rollback is just shifting traffic back. Weighted target groups allow gradual, controlled cutover."
+        "why": "The old version keeps running, so rolling back just shifts traffic back, and weights allow a gradual cutover."
       },
       {
         "key": "B",
-        "text": "An in-place deployment to all instances at once",
+        "text": "Deploy the new version in place to all instances at the same time.",
         "correct": false,
-        "why": "In-place, all-at-once deployments affect every user, and rollback requires redeploying."
+        "why": "All-at-once deployments affect every user, and rolling back means redeploying."
       },
       {
         "key": "C",
-        "text": "A rolling deployment, 25% of instances at a time",
+        "text": "Use a rolling deployment that updates 25% of the instances at a time.",
         "correct": false,
         "why": "Rolling deployments change instances in place, so rolling back still means redeploying them."
       },
       {
         "key": "D",
-        "text": "Deploy to a new ASG, then swap DNS records",
+        "text": "Deploy to a new Auto Scaling group, and then switch the DNS record to the new load balancer.",
         "correct": false,
-        "why": "DNS swaps are all-or-nothing and depend on client caching, so traffic can't shift gradually or back instantly."
+        "why": "A DNS switch is all or nothing and depends on client caching, so traffic can't shift gradually or back instantly."
       }
     ],
     "explanation": {
@@ -1506,30 +1506,30 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A team deploys new versions of a critical Lambda function several times a day. They want each deployment to send 10% of traffic to the new version for 10 minutes, then shift fully if the error-rate CloudWatch alarm stays OK, and roll back automatically otherwise.",
-    "prompt": "Which solution provides this?",
+    "stem": "A team deploys new versions of a critical AWS Lambda function several times a day. Each deployment must send 10% of traffic to the new version for 10 minutes and then shift fully if an error rate alarm stays OK. Otherwise, the deployment must roll back automatically.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Weighted alias at 10%, adjusted by hand",
+        "text": "Configure a weighted alias that sends 10% of traffic to the new version, and change the weight by hand.",
         "correct": false,
-        "why": "Weighted aliases split traffic but don't shift or roll back automatically."
+        "why": "A weighted alias splits traffic, but it doesn't shift or roll back automatically."
       },
       {
         "key": "B",
-        "text": "CodeDeploy with Canary10Percent10Minutes and alarm rollback",
+        "text": "Use AWS CodeDeploy with the Canary10Percent10Minutes configuration and the alarm for automatic rollback.",
         "correct": true,
-        "why": "CodeDeploy shifts alias traffic between Lambda versions using canary or linear configurations, monitors alarms, and rolls back automatically on failure."
+        "why": "CodeDeploy shifts alias traffic between versions in canary steps, watches alarms, and rolls back automatically on failure."
       },
       {
         "key": "C",
-        "text": "A separate function with a manual API Gateway switch",
+        "text": "Deploy the new version as a separate function, and switch the API Gateway integration to it by hand.",
         "correct": false,
-        "why": "A manual switch isn't gradual, isn't monitored, and doesn't roll back automatically."
+        "why": "A manual switch isn't gradual or monitored, and it doesn't roll back automatically."
       },
       {
         "key": "D",
-        "text": "Update the alias to 100% and roll back if alarms fire",
+        "text": "Point the alias at the new version for all traffic, and roll back by hand if the alarm fires.",
         "correct": false,
         "why": "All users get the new version at once, and rollback depends on someone acting."
       }
@@ -1557,32 +1557,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company bakes a new AMI every week with OS patches. It needs to replace all 60 instances in an Auto Scaling group with the new AMI while keeping at least 90% of capacity in service at all times, and stop automatically if new instances fail health checks.",
-    "prompt": "Which feature should be used?",
+    "stem": "A company builds a new AMI every week with OS patches. It must replace all 60 instances in an Auto Scaling group with the new AMI while keeping at least 90% of capacity in service. The rollout must stop automatically if new instances fail their health checks.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Update the launch template and wait for scale-in",
+        "text": "Update the launch template with the new AMI, and wait for instances to be replaced over time.",
         "correct": false,
-        "why": "Existing instances keep the old AMI until they're replaced. Updating the template alone does nothing to them."
+        "why": "Existing instances keep the old AMI until they're replaced, which may not happen for a long time."
       },
       {
         "key": "B",
-        "text": "Terminate all instances and let the group relaunch them",
+        "text": "Update the launch template, and terminate all instances so that the group relaunches them.",
         "correct": false,
-        "why": "This drops capacity to zero, causing an outage."
+        "why": "This drops capacity to zero and causes an outage."
       },
       {
         "key": "C",
-        "text": "Instance refresh at 90% minimum healthy, with rollback",
+        "text": "Start an instance refresh with a minimum healthy percentage of 90% and automatic rollback turned on.",
         "correct": true,
-        "why": "Instance refresh replaces instances in batches while keeping the minimum healthy percentage, waits for health checks, and can roll back if replacements fail."
+        "why": "Instance refresh replaces instances in batches while keeping the minimum healthy percentage, and it can roll back if replacements fail."
       },
       {
         "key": "D",
-        "text": "Create a second ASG, then delete the first one manually",
+        "text": "Create a second Auto Scaling group with the new AMI, and delete the first group by hand.",
         "correct": false,
-        "why": "This can work as a blue/green approach, but it's manual and slower than the built-in instance refresh."
+        "why": "This works as a manual blue/green approach, but it's slower and more work than instance refresh."
       }
     ],
     "explanation": {
@@ -1607,32 +1607,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A company's instances install software and patches at boot from the internet, so launches sometimes fail when a repository is unavailable and take 15 minutes when they do succeed. The company wants consistent, fast, reliable launches.",
-    "prompt": "Which approach BEST addresses this?",
+    "stem": "A company's instances install software and patches from the internet at boot. Launches sometimes fail when a repository is unavailable, and successful launches take 15 minutes. The company wants consistent, fast and reliable launches.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Install software from an S3 mirror in user data",
+        "text": "Mirror the software in an S3 bucket, and install it from there in the user data script.",
         "correct": false,
-        "why": "A mirror helps reliability, but installing at boot is still slow."
+        "why": "A mirror improves reliability, but installing at boot is still slow."
       },
       {
         "key": "B",
-        "text": "Use larger instance types to install faster",
+        "text": "Use larger instance types so that the installation finishes faster.",
         "correct": false,
-        "why": "Instance size doesn't fix repository availability."
+        "why": "A bigger instance doesn't fix unavailable repositories."
       },
       {
         "key": "C",
-        "text": "Add more retries to the user data script",
+        "text": "Add retry logic to the user data script for failed downloads.",
         "correct": false,
-        "why": "Retries mask the problem but still depend on external repositories and slow boots."
+        "why": "Retries hide the problem but still depend on external repositories and slow boots."
       },
       {
         "key": "D",
-        "text": "Golden AMIs built with EC2 Image Builder pipelines",
+        "text": "Build golden AMIs with the software preinstalled by using EC2 Image Builder pipelines.",
         "correct": true,
-        "why": "Pre-baked, tested images remove the dependency on external repositories at boot and shorten launch time. Image Builder automates building, patching, testing and distributing them."
+        "why": "Prebuilt, tested images remove the dependency on repositories at boot and shorten launches, and Image Builder automates building and patching them."
       }
     ],
     "explanation": {
@@ -1657,32 +1657,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An e-commerce company believes its architecture survives an AZ failure and the loss of its ElastiCache primary node, but has never tested it. It wants to run controlled experiments, such as stopping instances in one AZ or failing over databases, with guardrails that stop the experiment if customer-facing alarms fire.",
+    "stem": "An e-commerce company believes its architecture survives the failure of an Availability Zone and the loss of its ElastiCache primary node, but it has never tested this. It wants to run controlled experiments, such as stopping instances in one AZ, with guardrails that stop the experiment if customer-facing alarms go off.",
     "prompt": "Which AWS service is designed for this?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Fault Injection Service (FIS)",
+        "text": "AWS Fault Injection Service, with stop conditions based on CloudWatch alarms.",
         "correct": true,
-        "why": "FIS runs managed fault-injection experiments (stopping instances, AZ power interruption scenarios, failing over databases, injecting API errors) with stop conditions tied to CloudWatch alarms."
+        "why": "Fault Injection Service runs managed fault experiments, such as stopping instances or failing over databases, and stops them when alarms fire."
       },
       {
         "key": "B",
-        "text": "AWS Resilience Hub assessments",
+        "text": "AWS Resilience Hub, with an assessment of the application.",
         "correct": false,
-        "why": "Resilience Hub assesses architecture against RTO/RPO targets but doesn't run controlled failure experiments by itself."
+        "why": "Resilience Hub assesses an architecture against recovery targets, but it doesn't run failure experiments by itself."
       },
       {
         "key": "C",
-        "text": "Amazon CloudWatch Synthetics canaries",
+        "text": "Amazon CloudWatch Synthetics, with canaries for the main user journeys.",
         "correct": false,
-        "why": "Canaries test endpoints continuously; they don't inject faults."
+        "why": "Canaries test endpoints continuously. They don't inject faults."
       },
       {
         "key": "D",
-        "text": "AWS Systems Manager Automation runbooks",
+        "text": "AWS Systems Manager Automation, with runbooks that stop instances in one AZ.",
         "correct": false,
-        "why": "Runbooks can stop instances, but they lack built-in guardrails that halt experiments on alarms."
+        "why": "Runbooks can stop instances, but they don't have built-in guardrails that halt an experiment when alarms fire."
       }
     ],
     "explanation": {
@@ -1707,32 +1707,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company has defined RTO and RPO targets for 30 applications. Leadership wants a continuous assessment of whether each application's current AWS architecture can meet its targets, with recommendations when it can't, integrated into the release pipeline.",
-    "prompt": "Which service should be used?",
+    "stem": "A company has defined RTO and RPO targets for 30 applications. Leadership wants continuous assessment of whether each application's current AWS architecture can meet its targets, with recommendations when it can't. The assessment must run in the release pipeline.",
+    "prompt": "Which service will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Health Dashboard",
+        "text": "AWS Health Dashboard, with notifications for events that affect the applications.",
         "correct": false,
-        "why": "The Health Dashboard reports AWS service events and scheduled changes. It doesn't assess your architecture against RTO and RPO."
+        "why": "The Health Dashboard reports AWS service events. It doesn't assess architectures against recovery targets."
       },
       {
         "key": "B",
-        "text": "AWS Resilience Hub",
+        "text": "AWS Resilience Hub, with a resiliency policy for each application.",
         "correct": true,
-        "why": "Resilience Hub models applications from IaC or tags, assesses them against resiliency policies (RTO and RPO for AZ, infrastructure, application and Region disruptions), and recommends fixes, alarms and tests. It can also run in CI/CD."
+        "why": "Resilience Hub assesses applications against RTO and RPO targets, recommends fixes, and can run in CI/CD pipelines."
       },
       {
         "key": "C",
-        "text": "Amazon CloudWatch Synthetics",
+        "text": "Amazon CloudWatch Synthetics, with canaries for each application.",
         "correct": false,
-        "why": "Synthetics monitors endpoints with canaries. It doesn't assess recovery objectives."
+        "why": "Synthetics monitors endpoints. It doesn't assess recovery objectives."
       },
       {
         "key": "D",
-        "text": "AWS Cost Explorer",
+        "text": "AWS Trusted Advisor, with the fault tolerance checks reviewed for each application.",
         "correct": false,
-        "why": "Cost Explorer analyses spending. It has no model of your architecture's recovery time or recovery point."
+        "why": "Trusted Advisor flags some fault tolerance issues, but it doesn't assess each application against its RTO and RPO."
       }
     ],
     "explanation": {
@@ -1758,32 +1758,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "AWS occasionally schedules EC2 instance retirements and maintenance events that affect specific instances. The operations team missed one such notice, and an important instance stopped. They want automatic notifications, and optionally automated actions, for Health events that affect their resources.",
-    "prompt": "Which solution meets this requirement?",
+    "stem": "AWS sometimes schedules EC2 instance retirements and maintenance events that affect specific instances. The operations team missed one notice, and an important instance stopped. The team wants automatic notifications, and optionally automated actions, for AWS Health events that affect its resources.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Enable AWS Config rules on the instances",
+        "text": "Turn on AWS Config rules that evaluate the instances' configurations.",
         "correct": false,
         "why": "Config tracks resource configuration, not AWS Health events."
       },
       {
         "key": "B",
-        "text": "Enable detailed monitoring on the instances",
+        "text": "Turn on detailed monitoring for the instances in CloudWatch.",
         "correct": false,
-        "why": "Metrics don't include AWS scheduled maintenance notices."
+        "why": "Metrics don't include scheduled maintenance notices."
       },
       {
         "key": "C",
-        "text": "EventBridge rules for AWS Health events",
+        "text": "Create Amazon EventBridge rules that match AWS Health events.",
         "correct": true,
-        "why": "AWS Health publishes account-specific events to EventBridge, so teams can alert and automate responses such as stop/starting or replacing affected instances."
+        "why": "AWS Health sends account-specific events to EventBridge, so the team can alert on them and automate responses."
       },
       {
         "key": "D",
-        "text": "Subscribe to the public AWS Health Dashboard RSS feed",
+        "text": "Subscribe to the public RSS feed of the AWS Health Dashboard.",
         "correct": false,
-        "why": "The public feed covers service-wide events, not account-specific instance retirements."
+        "why": "The public feed covers service-wide events, not retirements of the company's own instances."
       }
     ],
     "explanation": {
@@ -1808,32 +1808,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company has one AWS Direct Connect connection in Frankfurt. It needs private connectivity from its data center to VPCs in eu-central-1, eu-west-1 and us-east-1, without ordering additional Direct Connect connections for each Region.",
-    "prompt": "Which solution meets this requirement?",
+    "stem": "A company has one AWS Direct Connect connection in Frankfurt. It needs private connectivity from its data center to VPCs in eu-central-1, eu-west-1 and us-east-1, without ordering more Direct Connect connections for each Region.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "A Direct Connect connection ordered per Region",
+        "text": "Order a separate Direct Connect connection in each Region that has VPCs.",
         "correct": false,
-        "why": "This works but is costly and unnecessary when a Direct Connect gateway exists."
+        "why": "This works, but it's costly and unnecessary."
       },
       {
         "key": "B",
-        "text": "Site-to-Site VPN to each VPC instead of DX",
+        "text": "Set up a Site-to-Site VPN connection to each VPC instead of using Direct Connect.",
         "correct": false,
-        "why": "This loses Direct Connect's consistent performance and doesn't use the existing DX."
+        "why": "This loses Direct Connect's consistent performance and doesn't use the existing connection."
       },
       {
         "key": "C",
-        "text": "Peer the three VPCs; connect DX to only one",
+        "text": "Peer the three VPCs with each other, and connect Direct Connect to only one of them.",
         "correct": false,
-        "why": "VPC peering isn't transitive, so on-premises traffic can't reach peered VPCs through one."
+        "why": "Peering isn't transitive, so on-premises traffic can't reach the other VPCs through one."
       },
       {
         "key": "D",
-        "text": "A Direct Connect gateway associated with each Region",
+        "text": "Create a Direct Connect gateway, and associate it with the VPCs or transit gateways in each Region.",
         "correct": true,
-        "why": "A Direct Connect gateway is a global resource that connects a DX connection to VPCs or Transit Gateways in multiple Regions (outside China) through one virtual interface."
+        "why": "A Direct Connect gateway is a global resource that connects one connection to VPCs or transit gateways in many Regions."
       }
     ],
     "explanation": {
@@ -1860,31 +1860,31 @@
     "difficulty": "medium",
     "type": "single",
     "stem": "A company is migrating a Java application that uses JMS with an on-premises Apache ActiveMQ broker. It wants a managed broker on AWS that keeps working if an Availability Zone fails, with minimal application changes.",
-    "prompt": "Which solution meets these requirements?",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon MQ for ActiveMQ, active/standby across two AZs",
+        "text": "Use Amazon MQ for ActiveMQ with an active/standby deployment across two AZs.",
         "correct": true,
-        "why": "Amazon MQ runs ActiveMQ as a managed service with JMS compatibility. Active/standby brokers in two AZs with shared storage fail over automatically."
+        "why": "Amazon MQ runs ActiveMQ as a managed service with JMS support, and active/standby brokers in two AZs fail over automatically."
       },
       {
         "key": "B",
-        "text": "Amazon MQ for RabbitMQ in a cluster deployment",
+        "text": "Use Amazon MQ for RabbitMQ with a cluster deployment across three AZs.",
         "correct": false,
-        "why": "RabbitMQ doesn't support JMS natively like ActiveMQ, so the application would need changes."
+        "why": "RabbitMQ doesn't support JMS the way ActiveMQ does, so the application would need changes."
       },
       {
         "key": "C",
-        "text": "Amazon SQS with the JMS client library",
+        "text": "Use Amazon SQS with the Amazon SQS Java Messaging Library.",
         "correct": false,
-        "why": "The SQS JMS library covers a subset of JMS, and broker features would need application changes."
+        "why": "The library supports only part of JMS, and broker features would need application changes."
       },
       {
         "key": "D",
-        "text": "A single ActiveMQ broker on EC2",
+        "text": "Run one ActiveMQ broker on an EC2 instance with an Elastic IP address.",
         "correct": false,
-        "why": "A single self-managed broker is a single point of failure that you'd have to run yourself."
+        "why": "One self-managed broker is a single point of failure that the company would have to run."
       }
     ],
     "explanation": {
@@ -1909,32 +1909,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An API's ALB health check calls /health, which queries the database. During a brief database failover, every instance failed its health check at once. The ALB marked all targets unhealthy and the Auto Scaling group started replacing every instance, turning a 30-second database blip into a 15-minute outage.",
-    "prompt": "What is the BEST way to improve the health-check design?",
+    "stem": "An API's Application Load Balancer health check calls /health, which queries the database. During a brief database failover, every instance failed its health check at once. The load balancer marked all targets unhealthy, and Auto Scaling started replacing every instance, which turned a 30-second database blip into a 15-minute outage.",
+    "prompt": "Which change will improve the health check design MOST effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Raise the unhealthy threshold and interval",
+        "text": "Increase the health check's unhealthy threshold and interval.",
         "correct": false,
-        "why": "This delays detection of real instance failures and may still fail all at once on longer blips."
+        "why": "This slows detection of real instance failures, and a longer blip can still fail every instance."
       },
       {
         "key": "B",
-        "text": "Shallow liveness check; monitor dependencies separately",
+        "text": "Make /health a shallow check, and monitor the database separately.",
         "correct": true,
-        "why": "Deep health checks that include shared dependencies can fail everywhere at once, causing mass replacement. Shallow checks replace only genuinely broken instances."
+        "why": "Checks that include shared dependencies can fail everywhere at once. Shallow checks replace only instances that are actually broken."
       },
       {
         "key": "C",
-        "text": "Make the health check query every dependency more often",
+        "text": "Make the /health check query every dependency, and run it more often.",
         "correct": false,
-        "why": "This amplifies the problem and adds load on the dependencies."
+        "why": "This makes the problem worse and adds load to the dependencies."
       },
       {
         "key": "D",
-        "text": "Point the health check at the database endpoint directly",
+        "text": "Point the target group's health check at the database endpoint instead.",
         "correct": false,
-        "why": "Load balancer health checks must target the registered targets, and the failure mode would remain."
+        "why": "Load balancer health checks must target the registered targets, and the shared failure would remain."
       }
     ],
     "explanation": {
@@ -1959,32 +1959,32 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An application needs 12 instances to handle peak load and runs across three AZs with 4 instances each. If an AZ fails, the Auto Scaling group must launch 4 replacement instances in the remaining AZs, but during large-scale events, launching capacity can be delayed. The business requires full peak capacity even during an AZ failure.",
-    "prompt": "Which design provides this 'static stability'?",
+    "stem": "An application needs 12 instances to handle peak load and runs in three Availability Zones with 4 instances each. If an AZ fails, the Auto Scaling group must launch 4 replacement instances in the other AZs, but launches can be delayed during large-scale events. The business requires full peak capacity even during an AZ failure.",
+    "prompt": "Which design will meet this requirement?",
     "options": [
       {
         "key": "A",
-        "text": "Use Spot Instances for the extra capacity",
+        "text": "Keep 4 instances in each AZ, and use Spot Instances for the replacement capacity.",
         "correct": false,
-        "why": "Spot capacity may be scarce or interrupted exactly when it's needed during regional events."
+        "why": "Spot capacity can be scarce or interrupted exactly when it's needed during large events."
       },
       {
         "key": "B",
-        "text": "Keep 4 per AZ with a warm pool in each AZ",
+        "text": "Keep 4 instances in each AZ, and add a warm pool of stopped instances in each AZ.",
         "correct": false,
-        "why": "A warm pool speeds launch but still needs new capacity to start during a large event."
+        "why": "A warm pool speeds up launches, but it still has to start instances during the event."
       },
       {
         "key": "C",
-        "text": "6 instances in each of three AZs (18 in total)",
+        "text": "Run 6 instances in each of the three AZs, for 18 in total.",
         "correct": true,
-        "why": "Pre-provisioning enough capacity in the surviving AZs means the system doesn't depend on launching instances during an incident, which is the definition of static stability."
+        "why": "With enough capacity already running in the surviving AZs, the application doesn't depend on launching instances during an incident."
       },
       {
         "key": "D",
-        "text": "Keep 4 per AZ and rely on Auto Scaling to replace capacity",
+        "text": "Keep 4 instances in each AZ, and rely on Auto Scaling to replace the lost capacity.",
         "correct": false,
-        "why": "This depends on the EC2 control plane and capacity being available during an incident, which isn't guaranteed."
+        "why": "This depends on launching instances during an incident, which isn't guaranteed."
       }
     ],
     "explanation": {

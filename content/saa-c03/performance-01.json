@@ -11,32 +11,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A news website uses Amazon RDS for PostgreSQL. Article pages generate a heavy volume of read queries, and every morning the editorial team runs long analytical reports against the same database. During reporting, page load times triple. Write volume is low and steady.",
-    "prompt": "Which solution will MOST effectively improve page performance?",
+    "stem": "A news website uses Amazon RDS for PostgreSQL. Article pages generate a heavy volume of read queries, and every morning the editorial team runs long analytical reports against the same database. During the reports, page load times triple. Write volume is low and steady.",
+    "prompt": "Which solution will improve page performance MOST effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Add read replicas and send reports and article reads to them",
+        "text": "Add read replicas, and send the reports and the article page reads to the replicas.",
         "correct": true,
-        "why": "Read replicas offload read traffic, including heavy reporting, from the primary. The reports no longer compete with page reads on the same instance."
+        "why": "Read replicas take read traffic, including heavy reports, off the primary, so the reports no longer compete with page reads on one instance."
       },
       {
         "key": "B",
-        "text": "Move the database to a larger instance with more vCPUs",
+        "text": "Move the database to a larger instance class with more vCPUs and memory.",
         "correct": false,
-        "why": "A bigger instance helps a little, but reports and page reads still compete on one database during the morning run."
+        "why": "A bigger instance helps a little, but reports and page reads still compete on one database every morning."
       },
       {
         "key": "C",
-        "text": "Increase allocated storage to raise gp2 baseline IOPS",
+        "text": "Increase the allocated storage so that the gp2 volume gets a higher baseline of IOPS.",
         "correct": false,
-        "why": "More storage (and the gp2 IOPS that come with it) does not address CPU and memory contention caused by heavy analytical queries."
+        "why": "More IOPS doesn't fix the CPU and memory contention caused by heavy analytical queries."
       },
       {
         "key": "D",
-        "text": "Enable Multi-AZ and send reads to the standby instance",
+        "text": "Turn on Multi-AZ, and send the read queries to the standby instance.",
         "correct": false,
-        "why": "In the Multi-AZ instance deployment, the standby cannot serve reads. It improves availability, not read performance."
+        "why": "In a Multi-AZ instance deployment, the standby can't serve reads. It improves availability, not read performance."
       }
     ],
     "explanation": {
@@ -63,32 +63,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A mobile gaming company stores player profiles and leaderboards in Amazon DynamoDB. During tournaments, millions of players repeatedly read the same leaderboard items, and the company needs read latency in microseconds rather than single-digit milliseconds. The team wants to avoid changing application logic significantly.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A mobile gaming company stores player profiles and leaderboards in Amazon DynamoDB. During tournaments, millions of players repeatedly read the same leaderboard items, and the company needs read latency in microseconds instead of milliseconds. The team wants to avoid significant changes to the application logic.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Create a GSI on the leaderboard attribute and query it",
+        "text": "Create a global secondary index on the leaderboard attribute, and query the index for leaderboard reads.",
         "correct": false,
-        "why": "A GSI changes which query patterns are efficient but does not reduce latency below DynamoDB's normal millisecond range."
+        "why": "An index changes which queries are efficient, but reads still take milliseconds."
       },
       {
         "key": "B",
-        "text": "Add DAX in front of the table and use the DAX client",
+        "text": "Add a DynamoDB Accelerator (DAX) cluster, and switch the application to the DAX client.",
         "correct": true,
-        "why": "DAX is an in-memory, write-through cache that speaks the DynamoDB API. Cached eventually consistent reads return in microseconds, and the application only swaps in the DAX client."
+        "why": "DAX is an in-memory cache that uses the DynamoDB API. Cached reads return in microseconds, and the application only swaps in the DAX client."
       },
       {
         "key": "C",
-        "text": "Cache leaderboards in ElastiCache with custom app logic",
+        "text": "Cache the leaderboards in Amazon ElastiCache, and add cache read and update logic to the application.",
         "correct": false,
-        "why": "ElastiCache can reach sub-millisecond reads, but it needs new caching logic in the application, which the team wants to avoid."
+        "why": "ElastiCache is fast, but it needs new caching logic in the application, which the team wants to avoid."
       },
       {
         "key": "D",
-        "text": "Switch to provisioned capacity with higher read capacity",
+        "text": "Increase the table's provisioned read capacity so that tournament reads aren't throttled.",
         "correct": false,
-        "why": "More capacity raises throughput limits but DynamoDB still returns in single-digit milliseconds. It won't reach microseconds."
+        "why": "More capacity raises throughput limits, but DynamoDB reads still take milliseconds, not microseconds."
       }
     ],
     "explanation": {
@@ -115,32 +115,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "An online furniture retailer hosts product images, videos and JavaScript bundles in an Amazon S3 bucket in us-east-1. Customers in Australia and Brazil report slow page loads, and S3 request costs are rising quickly as traffic grows.",
-    "prompt": "Which solution will improve load times for global users and reduce S3 request volume?",
+    "stem": "An online furniture retailer stores product images, videos and JavaScript bundles in an Amazon S3 bucket in us-east-1. Customers in Australia and Brazil report slow page loads, and S3 request costs are rising quickly as traffic grows.",
+    "prompt": "Which solution will improve load times for global customers and reduce the number of requests to S3?",
     "options": [
       {
         "key": "A",
-        "text": "Replicate the bucket to Regions near customers with CRR",
+        "text": "Use S3 Cross-Region Replication to copy the bucket to Regions near the customers, and route customers to the nearest copy.",
         "correct": false,
-        "why": "This reduces latency for some Regions but adds storage, replication and routing complexity, and it doesn't reduce request volume the way edge caching does."
+        "why": "This lowers latency in some places but adds storage and routing complexity, and every request still goes to an S3 bucket."
       },
       {
         "key": "B",
-        "text": "Serve the assets from EC2 instances backed by Amazon EFS",
+        "text": "Serve the assets from EC2 instances in us-east-1 that read the files from an Amazon EFS file system.",
         "correct": false,
-        "why": "This adds servers to manage, keeps content in a single Region, and doesn't bring it closer to users."
+        "why": "This adds servers to manage and keeps the content in one Region, far from the customers."
       },
       {
         "key": "C",
-        "text": "Put a CloudFront distribution in front of the S3 bucket",
+        "text": "Put an Amazon CloudFront distribution in front of the S3 bucket, and serve the assets through it.",
         "correct": true,
-        "why": "CloudFront caches content at hundreds of edge locations close to users. Repeated requests are served from cache, which improves latency and cuts origin (S3) requests."
+        "why": "CloudFront caches content at edge locations close to users, so repeated requests are served from cache. That speeds up loads and cuts requests to S3."
       },
       {
         "key": "D",
-        "text": "Enable S3 Transfer Acceleration for asset downloads",
+        "text": "Turn on S3 Transfer Acceleration, and serve the assets from the bucket's accelerate endpoint.",
         "correct": false,
-        "why": "Transfer Acceleration optimizes the network path to the bucket, mainly for uploads. It does not cache content, so every request still hits S3."
+        "why": "Transfer Acceleration speeds up the network path to the bucket, but it doesn't cache content, so every request still reaches S3."
       }
     ],
     "explanation": {
@@ -168,38 +168,38 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A genomics lab in Sydney uploads sequencing files of 20-50 GB each to an Amazon S3 bucket in us-east-1 over the public internet. Uploads are slow and frequently fail near the end, forcing the whole file to be re-sent. The lab wants faster, more reliable uploads without buying dedicated network circuits.",
-    "prompt": "Which combination of actions will BEST meet these requirements? (Select TWO.)",
+    "stem": "A genomics lab in Sydney uploads sequencing files of 20–50 GB each to an Amazon S3 bucket in us-east-1 over the internet. Uploads are slow and often fail near the end, so the whole file has to be sent again. The lab wants faster, more reliable uploads without buying dedicated network circuits.",
+    "prompt": "Which combination of actions will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Serve the bucket through Amazon CloudFront with caching enabled.",
+        "text": "Put an Amazon CloudFront distribution in front of the bucket with caching turned on.",
         "correct": false,
-        "why": "CloudFront caching speeds up downloads of repeatedly requested content. It does not help one-time, large uploads."
+        "why": "Caching speeds up repeated downloads of the same content. It doesn't help one-time, large uploads."
       },
       {
         "key": "B",
-        "text": "Change the bucket's storage class to S3 Standard-IA.",
+        "text": "Change the bucket's default storage class to S3 Standard-Infrequent Access.",
         "correct": false,
-        "why": "Storage class affects storage pricing and retrieval fees, not upload performance."
+        "why": "The storage class affects storage pricing and retrieval fees, not upload speed."
       },
       {
         "key": "C",
-        "text": "Provision an AWS Direct Connect connection from Sydney to us-east-1.",
+        "text": "Set up an AWS Direct Connect connection from the lab in Sydney to the us-east-1 Region.",
         "correct": false,
-        "why": "The lab explicitly wants to avoid dedicated circuits. Direct Connect also has long lead times and ongoing port costs."
+        "why": "The lab wants to avoid dedicated circuits, and Direct Connect takes weeks to set up and has ongoing port costs."
       },
       {
         "key": "D",
-        "text": "Use S3 multipart upload to upload each file in parallel parts.",
+        "text": "Use S3 multipart upload so that each file is sent in parts in parallel.",
         "correct": true,
-        "why": "Multipart upload sends parts in parallel for higher throughput. A failed part is retried on its own instead of restarting the whole file, which fixes the 'fails near the end' problem. It is recommended for objects over 100 MB."
+        "why": "Parts upload in parallel for higher throughput, and a failed part is retried on its own instead of restarting the whole file."
       },
       {
         "key": "E",
-        "text": "Enable S3 Transfer Acceleration on the bucket and use the accelerate endpoint.",
+        "text": "Turn on S3 Transfer Acceleration for the bucket, and upload through the accelerate endpoint.",
         "correct": true,
-        "why": "Transfer Acceleration routes uploads to the nearest CloudFront edge location and then across the optimized AWS backbone to us-east-1, often greatly improving long-distance throughput."
+        "why": "Uploads enter AWS at the nearest edge location and cross the AWS network to us-east-1, which often greatly improves long-distance speed."
       }
     ],
     "explanation": {
@@ -230,32 +230,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A multiplayer game uses a custom UDP protocol and runs game servers behind Network Load Balancers in three AWS Regions. Players worldwide experience jitter over the public internet. Some corporate customers also need a small, fixed set of IP addresses to allow-list in their firewalls, and those addresses must not change if the company adds Regions.",
-    "prompt": "Which service should a solutions architect use?",
+    "stem": "A multiplayer game uses a custom UDP protocol, and its game servers run behind Network Load Balancers in three AWS Regions. Players worldwide experience jitter over the internet. Some corporate customers need a small, fixed set of IP addresses to allow in their firewalls, and the addresses must not change if the company adds Regions.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Transit Gateway inter-Region peering",
+        "text": "Connect the three Regions with AWS Transit Gateway inter-Region peering, and route players through it.",
         "correct": false,
-        "why": "Transit Gateway connects VPCs and on-premises networks. It is not a service for accelerating internet users to applications."
+        "why": "Transit Gateway connects VPCs and on-premises networks. It doesn't bring internet users onto the AWS network."
       },
       {
         "key": "B",
-        "text": "Amazon Route 53 latency-based routing",
+        "text": "Use Amazon Route 53 latency-based routing to send each player to the nearest Region's load balancer.",
         "correct": false,
-        "why": "Route 53 returns Region-specific IPs via DNS, so the IPs change as Regions are added. Traffic still crosses the public internet, and DNS caching slows failover."
+        "why": "Route 53 returns each Region's own IP addresses, which change as Regions are added, and traffic still crosses the internet."
       },
       {
         "key": "C",
-        "text": "Amazon CloudFront",
+        "text": "Put an Amazon CloudFront distribution in front of the Network Load Balancers in each Region.",
         "correct": false,
-        "why": "CloudFront is built for HTTP(S) and WebSocket content delivery. It does not proxy arbitrary UDP game traffic, and it does not give you two static anycast IPs for allow-listing."
+        "why": "CloudFront handles HTTP, HTTPS and WebSocket traffic. It doesn't carry custom UDP traffic or provide static IP addresses."
       },
       {
         "key": "D",
-        "text": "AWS Global Accelerator",
+        "text": "Put an AWS Global Accelerator accelerator in front of the Network Load Balancers in all three Regions.",
         "correct": true,
-        "why": "Global Accelerator provides two static anycast IPv4 addresses, supports TCP and UDP, brings traffic onto the AWS global network at the nearest edge, and routes to the closest healthy Regional endpoint."
+        "why": "Global Accelerator gives two static anycast IP addresses, supports UDP, brings traffic onto the AWS network at the nearest edge, and routes to the closest healthy Region."
       }
     ],
     "explanation": {
@@ -282,32 +282,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An engineering firm runs computational fluid dynamics simulations on a tightly coupled cluster of 32 Amazon EC2 instances. Nodes exchange data constantly using MPI, and the simulation speed is limited by network latency between nodes.",
-    "prompt": "How should the instances be launched to achieve the LOWEST inter-node latency and highest throughput?",
+    "stem": "An engineering firm runs computational fluid dynamics simulations on a tightly coupled cluster of 32 Amazon EC2 instances. The nodes exchange data constantly by using MPI, and network latency between nodes limits the simulation speed.",
+    "prompt": "How should the instances be launched to achieve the LOWEST latency and highest throughput between nodes?",
     "options": [
       {
         "key": "A",
-        "text": "Cluster placement group in one AZ, with ENA and EFA",
+        "text": "Launch the instances in a cluster placement group in one Availability Zone, with Elastic Fabric Adapter (EFA) attached.",
         "correct": true,
-        "why": "Cluster placement groups pack instances close together within one AZ on a low-latency, high-bisection-bandwidth network segment. Elastic Fabric Adapter further accelerates MPI."
+        "why": "Cluster placement groups pack instances close together on a low-latency network in one AZ, and EFA further speeds up MPI traffic."
       },
       {
         "key": "B",
-        "text": "Spread placement group across multiple AZs, with ENA",
+        "text": "Launch the instances in a spread placement group across multiple Availability Zones, with enhanced networking.",
         "correct": false,
-        "why": "Spread placement groups put each instance on distinct hardware to reduce correlated failure. They are designed for a small number of critical instances, and they increase distance between nodes rather than reducing it."
+        "why": "Spread groups put instances on separate hardware to reduce correlated failures. That increases the distance between nodes."
       },
       {
         "key": "C",
-        "text": "Three AZs behind a Network Load Balancer, with EFA",
+        "text": "Launch the instances across three Availability Zones behind a Network Load Balancer, with EFA attached.",
         "correct": false,
-        "why": "Cross-AZ traffic adds latency, and a load balancer is not part of node-to-node MPI communication."
+        "why": "Cross-AZ traffic adds latency, and a load balancer plays no part in node-to-node MPI traffic."
       },
       {
         "key": "D",
-        "text": "Partition placement group, one instance per partition",
+        "text": "Launch the instances in a partition placement group, with one instance in each partition.",
         "correct": false,
-        "why": "Partition groups isolate groups of instances on separate racks for large distributed systems like HDFS, Cassandra or Kafka. They optimize fault isolation, not minimum latency."
+        "why": "Partition groups isolate groups of instances on separate racks for fault tolerance, not for the lowest latency."
       }
     ],
     "explanation": {
@@ -334,32 +334,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A bank runs a self-managed Oracle database on Amazon EC2. The database requires sustained, consistent sub-millisecond I/O latency and very high IOPS for its transaction logs, and the storage must offer the highest durability available for EBS.",
-    "prompt": "Which EBS volume type should be used?",
+    "stem": "A bank runs a self-managed Oracle database on Amazon EC2. The transaction logs need very high IOPS with consistent sub-millisecond latency, and the storage must have the highest durability that Amazon EBS offers.",
+    "prompt": "Which EBS volume type will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "General Purpose SSD (gp3) at maximum provisioned IOPS",
+        "text": "General Purpose SSD (gp3) volumes provisioned with their maximum IOPS and throughput.",
         "correct": false,
-        "why": "gp3 is excellent for most workloads, but for sustained, consistent sub-millisecond latency at the highest IOPS and 99.999% durability, Provisioned IOPS io2 is the purpose-built choice."
+        "why": "gp3 suits most workloads, but it doesn't match io2 Block Express for IOPS, consistent latency or durability."
       },
       {
         "key": "B",
-        "text": "Provisioned IOPS SSD (io2 Block Express)",
+        "text": "Provisioned IOPS SSD (io2 Block Express) volumes sized for the required IOPS.",
         "correct": true,
-        "why": "io2 Block Express offers the highest IOPS and throughput of any EBS volume, sub-millisecond latency, and 99.999% durability, which suits mission-critical databases."
+        "why": "io2 Block Express offers the highest IOPS of any EBS volume, sub-millisecond latency and 99.999% durability, built for critical databases."
       },
       {
         "key": "C",
-        "text": "Instance store NVMe volumes in a RAID 0 array",
+        "text": "NVMe instance store volumes combined into a RAID 0 array on a storage optimized instance.",
         "correct": false,
-        "why": "Instance store is fast but ephemeral: data is lost when the instance stops, which fails the durability requirement."
+        "why": "Instance store is fast but temporary. Data is lost when the instance stops, which fails the durability requirement."
       },
       {
         "key": "D",
-        "text": "Provisioned IOPS SSD (io1) on a Nitro instance",
+        "text": "Provisioned IOPS SSD (io1) volumes attached to a Nitro-based instance.",
         "correct": false,
-        "why": "io1 provides high IOPS, but io2 Block Express offers higher durability (99.999%) and performance for the same purpose."
+        "why": "io1 provides high IOPS, but io2 Block Express offers higher durability and performance for the same price range."
       }
     ],
     "explanation": {
@@ -386,32 +386,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A video-rendering service processes each job on an EC2 instance. During rendering, the job writes and reads hundreds of gigabytes of temporary frame data at extremely high IOPS. The final video is saved to Amazon S3, and the temporary data is worthless after the job completes. The company wants the highest possible I/O performance at the lowest cost.",
-    "prompt": "Which storage option should be used for the temporary frame data?",
+    "stem": "A video rendering service processes each job on its own EC2 instance. During rendering, a job writes and reads hundreds of gigabytes of temporary frame data at extremely high IOPS. The final video is saved to Amazon S3, and the temporary data is worthless after the job finishes.",
+    "prompt": "Which storage option will provide the HIGHEST I/O performance for the temporary data at the LOWEST cost?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon S3 Express One Zone",
+        "text": "Write the frame data to an S3 Express One Zone directory bucket in the same Availability Zone.",
         "correct": false,
-        "why": "S3 Express One Zone is a very fast object store, but it is still accessed over the network through an API. Scratch frame data written as a file system is best served by local NVMe."
+        "why": "S3 Express One Zone is a fast object store, but it's still accessed over the network through an API, not as local disk."
       },
       {
         "key": "B",
-        "text": "Amazon EBS io2 volumes with the maximum provisioned IOPS",
+        "text": "Write the frame data to Amazon EBS io2 volumes provisioned with their maximum IOPS.",
         "correct": false,
-        "why": "io2 gives high, durable performance, but you pay for provisioned IOPS and persistence you don't need for throwaway data."
+        "why": "io2 is fast and durable, but you'd pay for provisioned IOPS and durability that throwaway data doesn't need."
       },
       {
         "key": "C",
-        "text": "Instance store volumes on an instance type with local NVMe SSDs",
+        "text": "Write the frame data to instance store volumes on an instance type with local NVMe SSDs.",
         "correct": true,
-        "why": "Instance store is physically attached NVMe storage with very high IOPS and low latency, and its cost is included in the instance price. Its ephemeral nature doesn't matter for scratch data."
+        "why": "Instance store is NVMe storage attached to the host, with very high IOPS and no extra charge. Losing it when the instance stops doesn't matter for scratch data."
       },
       {
         "key": "D",
-        "text": "Amazon EFS with Max I/O performance mode",
+        "text": "Write the frame data to an Amazon EFS file system that uses Elastic throughput.",
         "correct": false,
-        "why": "EFS is network-attached shared storage. Its per-operation latency is higher than local NVMe, and you pay per GB stored and transferred."
+        "why": "EFS is network-attached shared storage with higher latency than local NVMe, and you pay for storage and throughput."
       }
     ],
     "explanation": {
@@ -438,32 +438,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A ride-sharing company collects GPS updates from 200,000 vehicles every second. Several applications must consume the same stream in real time: a surge-pricing engine, a fraud detector, and an archiver. Records for each vehicle must be processed in order, and the fraud team occasionally needs to re-process the last 24 hours of data after deploying a new model.",
-    "prompt": "Which service best meets these requirements?",
+    "stem": "A ride-sharing company collects GPS updates from 200,000 vehicles every second. A surge pricing engine, a fraud detector and an archiver must all consume the same data in real time. Each vehicle's records must be processed in order, and the fraud team sometimes needs to reprocess the last 24 hours of data after it deploys a new model.",
+    "prompt": "Which AWS service will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon SNS FIFO topic with an SQS queue per consumer",
+        "text": "An Amazon SNS FIFO topic that fans out to an Amazon SQS FIFO queue for each consumer.",
         "correct": false,
-        "why": "SNS FIFO plus queues fans out in order, but each queue deletes messages once consumed, so there's no 24-hour replay from the source."
+        "why": "This fans out in order, but each queue deletes messages after they're processed, so there's no way to replay the last 24 hours."
       },
       {
         "key": "B",
-        "text": "Amazon Data Firehose with three delivery destinations",
+        "text": "Amazon Data Firehose with a delivery stream for each of the three consumers.",
         "correct": false,
-        "why": "Firehose is a delivery service that buffers and loads data into destinations such as S3 or Redshift. It does not support multiple custom real-time consumers or replay."
+        "why": "Firehose loads data into destinations such as S3. It doesn't support custom real-time consumers or replay."
       },
       {
         "key": "C",
-        "text": "Amazon SQS FIFO queue with message group per vehicle",
+        "text": "An Amazon SQS FIFO queue that uses each vehicle ID as the message group ID.",
         "correct": false,
         "why": "A message is deleted after one consumer processes it, so three applications can't each read the same data or replay it."
       },
       {
         "key": "D",
-        "text": "Amazon Kinesis Data Streams",
+        "text": "Amazon Kinesis Data Streams with the vehicle ID as the partition key.",
         "correct": true,
-        "why": "Kinesis Data Streams keeps records for a configurable retention period, preserves order per partition key (vehicle ID), and allows multiple consumer applications to read the same data independently. Consumers can rewind to re-process records."
+        "why": "Kinesis keeps records for a set retention period, keeps order per partition key, and lets several consumers read the same data and rewind to reprocess it."
       }
     ],
     "explanation": {
@@ -490,32 +490,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A marketing team stores clickstream logs in Amazon S3 as compressed Parquet files partitioned by date. Analysts occasionally need to run ad-hoc SQL queries against the logs. The company does not want to manage any servers or load the data into a database.",
-    "prompt": "Which solution meets these requirements with the LEAST operational overhead?",
+    "stem": "A marketing team stores clickstream logs in Amazon S3 as compressed Parquet files partitioned by date. Analysts occasionally need to run ad hoc SQL queries on the logs. The company doesn't want to manage servers or load the data into a database.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
         "text": "Use Amazon Athena with an AWS Glue Data Catalog table defined over the S3 location.",
         "correct": true,
-        "why": "Athena is serverless interactive SQL directly on S3. You define a table (manually or with a Glue crawler) and pay only for data scanned, which Parquet and partitioning keep small."
+        "why": "Athena runs serverless SQL directly on S3. You define a table once and pay only for the data scanned, which Parquet and partitions keep small."
       },
       {
         "key": "B",
-        "text": "Import the files into Amazon RDS for PostgreSQL and query them with SQL.",
+        "text": "Load the files into an Amazon RDS for PostgreSQL database, and run the queries there.",
         "correct": false,
-        "why": "RDS is an OLTP database. Loading clickstream data into it adds ETL, storage cost and instance management."
+        "why": "This adds a loading process, storage costs and a database instance to manage."
       },
       {
         "key": "C",
-        "text": "Launch an Amazon EMR cluster with Presto whenever analysts need to query.",
+        "text": "Launch an Amazon EMR cluster with Trino whenever the analysts need to run queries, and terminate it afterward.",
         "correct": false,
-        "why": "EMR works but requires provisioning, configuring and terminating clusters, which is significant operational effort for ad-hoc use."
+        "why": "EMR works, but creating, configuring and terminating clusters is significant effort for occasional queries."
       },
       {
         "key": "D",
-        "text": "Load the data into an Amazon Redshift provisioned cluster nightly and query it there.",
+        "text": "Load the data into an Amazon Redshift provisioned cluster each night, and run the queries there.",
         "correct": false,
-        "why": "Redshift is powerful for frequent, complex BI, but it requires loading data and managing a cluster, which is more overhead than needed for occasional ad-hoc queries."
+        "why": "Redshift suits frequent, complex reporting, but it requires loading data and managing a cluster."
       }
     ],
     "explanation": {
@@ -542,32 +542,32 @@
     ],
     "difficulty": "easy",
     "type": "single",
-    "stem": "A real-estate listing site lets agents upload property photos to an Amazon S3 bucket. Each photo must be resized into three thumbnail sizes within seconds of upload. Upload volume is unpredictable, ranging from zero to thousands per minute, and the company wants to pay nothing when no photos are uploaded.",
-    "prompt": "Which solution meets these requirements?",
+    "stem": "A real estate listing site lets agents upload property photos to an Amazon S3 bucket. Each photo must be resized into three thumbnail sizes within seconds of upload. Upload volume ranges unpredictably from zero to thousands per minute, and the company wants to pay nothing when no photos are uploaded.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Use S3 Object Lambda to resize images on each GET request",
+        "text": "Use S3 Object Lambda to resize each image when a GET request for a thumbnail arrives.",
         "correct": false,
-        "why": "Object Lambda transforms data at read time, so the resize work repeats on every request. The requirement is to create thumbnails once, on upload."
+        "why": "Object Lambda transforms data each time it's read, so the resizing repeats on every request instead of happening once at upload."
       },
       {
         "key": "B",
-        "text": "S3 ObjectCreated event notifications that invoke Lambda",
+        "text": "Configure S3 event notifications for object creation to invoke an AWS Lambda function that creates the thumbnails.",
         "correct": true,
-        "why": "S3 events trigger Lambda within seconds of each upload. Lambda scales automatically with the number of uploads and bills per request and per millisecond, so idle time costs nothing."
+        "why": "S3 events trigger Lambda within seconds of each upload. Lambda scales with the uploads and bills per request, so idle time costs nothing."
       },
       {
         "key": "C",
-        "text": "An EC2 cron job each minute that lists and resizes new objects",
+        "text": "Run a cron job every minute on an EC2 instance that lists new objects and resizes them.",
         "correct": false,
-        "why": "Polling adds delay and wastes list requests. The instance costs money around the clock, and one instance may not keep up with bursts."
+        "why": "Polling adds delay, the instance costs money around the clock, and one instance may not keep up with bursts."
       },
       {
         "key": "D",
-        "text": "AWS Batch with a compute environment kept above 0 vCPUs",
+        "text": "Submit resize jobs to AWS Batch with a compute environment that keeps a minimum of 4 vCPUs running.",
         "correct": false,
-        "why": "A compute environment with minimum vCPUs above zero costs money when idle, and Batch is designed for queued jobs, not per-object, near-instant processing."
+        "why": "Keeping vCPUs running costs money when nothing is uploaded, and Batch is built for queued jobs, not near-instant processing."
       }
     ],
     "explanation": {
@@ -593,32 +593,32 @@
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A SaaS company launches a new internal reporting application backed by a MySQL-compatible database. Usage is highly unpredictable: near zero overnight, with sharp spikes when month-end reports run. The company wants the database to scale capacity automatically in fine-grained increments without manual instance resizing or connection interruptions.",
-    "prompt": "Which database option is MOST suitable?",
+    "stem": "A SaaS company is launching an internal reporting application backed by a MySQL-compatible database. Usage is close to zero overnight and spikes sharply when month-end reports run. The database must scale capacity automatically in small steps, without manual resizing or dropped connections.",
+    "prompt": "Which database option will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Redshift with concurrency scaling",
+        "text": "Amazon Redshift Serverless with automatic scaling of its compute capacity.",
         "correct": false,
-        "why": "Redshift is a data warehouse, not a MySQL-compatible transactional database. It is a mismatch for this application's requirements."
+        "why": "Redshift is a data warehouse, not a MySQL-compatible transactional database."
       },
       {
         "key": "B",
-        "text": "Amazon DynamoDB with on-demand capacity",
+        "text": "Amazon DynamoDB with on-demand capacity mode.",
         "correct": false,
-        "why": "DynamoDB scales automatically but is a NoSQL key-value store, not MySQL-compatible. The reporting application would need to be rewritten."
+        "why": "DynamoDB scales automatically, but it's a NoSQL database, so the application would have to be rewritten."
       },
       {
         "key": "C",
-        "text": "Amazon Aurora Serverless v2 (MySQL-compatible)",
+        "text": "Amazon Aurora Serverless v2 with MySQL compatibility, with minimum and maximum ACUs set.",
         "correct": true,
-        "why": "Aurora Serverless v2 automatically adjusts capacity in fine-grained Aurora Capacity Unit (ACU) increments within seconds, in place and without dropping connections, matching capacity to the spiky demand."
+        "why": "Aurora Serverless v2 adjusts capacity in small ACU steps within seconds, in place and without dropping connections."
       },
       {
         "key": "D",
-        "text": "Amazon RDS for MySQL on the largest available instance class",
+        "text": "Amazon RDS for MySQL on the largest available instance class, sized for the month-end peak.",
         "correct": false,
-        "why": "Sizing for peak wastes money most of the time, and changing instance class later means a modification with a brief interruption."
+        "why": "Sizing for the peak wastes money most of the month, and changing the class later causes a brief interruption."
       }
     ],
     "explanation": {
