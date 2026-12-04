@@ -171,3 +171,4 @@
   .labCols, .modes { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .heroInner { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
