@@ -205,49 +205,50 @@
   {
     "id": "saa-perf-089",
     "domain": "performance",
-    "topic": "Database Selection",
+    "topic": "Document Processing",
     "tags": [
-      "memorydb",
-      "durable-in-memory"
+      "textract",
+      "document-processing",
+      "managed-ai"
     ],
-    "difficulty": "hard",
+    "difficulty": "medium",
     "type": "single",
-    "stem": "A gaming company stores player inventories in a self-managed Redis cluster on Amazon EC2, and its code uses Redis data structures throughout. The company wants a managed service that keeps the Redis API and microsecond read latency. The service will be the primary database with no separate backing database, so acknowledged writes must survive node failures.",
+    "stem": "An insurance company receives 50,000 scanned claim forms each month as PDFs and images. Clerks type the policy number, dates, amounts and a table of damaged items into the claims system by hand. The company wants to extract the text, the form fields as key-value pairs, and the tables automatically, without building a machine learning model.",
     "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "Migrate to Amazon ElastiCache (Redis OSS) with Multi-AZ replicas and automatic failover, and turn on daily automatic backups.",
+        "text": "Run open-source OCR software on Amazon EC2 instances, and write rules to find each field on the page.",
         "correct": false,
-        "why": "ElastiCache replicates asynchronously, so writes acknowledged just before a failure can be lost, and daily backups can lose up to a day. It's built as a cache, not a durable primary store."
+        "why": "Basic OCR returns raw text only, so the team would maintain fragile rules for every form layout."
       },
       {
         "key": "B",
-        "text": "Migrate the inventories to Amazon DynamoDB with a DynamoDB Accelerator (DAX) cluster, and rewrite the data access layer for the DynamoDB API.",
+        "text": "Use Amazon Comprehend to read the scanned forms and return the fields.",
         "correct": false,
-        "why": "DAX gives microsecond reads and DynamoDB is durable, but it isn't Redis-compatible, so the whole data access layer would need rewriting."
+        "why": "Comprehend analyzes text that already exists, such as finding entities or sentiment. It can't read scanned images or keep form and table structure."
       },
       {
         "key": "C",
-        "text": "Migrate to an Amazon MemoryDB cluster with replicas in multiple Availability Zones, and point the application's Redis clients at the cluster endpoint.",
+        "text": "Use Amazon Textract to analyze each document, with the Forms and Tables features turned on.",
         "correct": true,
-        "why": "MemoryDB is Valkey and Redis OSS-compatible, stores every write in a Multi-AZ transaction log before acknowledging it, and serves reads from memory in microseconds."
+        "why": "Textract extracts printed and handwritten text, form key-value pairs and tables from scanned documents with no model to train."
       },
       {
         "key": "D",
-        "text": "Migrate to Amazon ElastiCache (Memcached) with nodes spread across several Availability Zones, and use client-side consistent hashing.",
+        "text": "Use Amazon Rekognition text detection on each page image.",
         "correct": false,
-        "why": "Memcached has no Redis data structures, replication or persistence, so the data on a failed node is lost."
+        "why": "Rekognition finds short text in images, such as signs, but it doesn't understand document forms and tables."
       }
     ],
     "explanation": {
-      "answer": "Amazon MemoryDB stores the entire dataset in memory for ultra-fast performance, and persists every write to a distributed, Multi-AZ transactional log before acknowledging it. It can serve as a durable primary database with Redis OSS or Valkey APIs and data structures.",
-      "concept": "Use ElastiCache as a cache in front of another database. Use MemoryDB when an in-memory Redis- or Valkey-compatible store must be the system of record.",
-      "examTip": "'Redis-compatible primary database with durability' means Amazon MemoryDB.",
+      "answer": "Amazon Textract is a pretrained ML service that extracts text, handwriting, form fields (key-value pairs) and tables from scanned documents and PDFs. A common pattern is an S3 upload that triggers AWS Lambda, which calls Textract and writes the structured results to a database such as Amazon DynamoDB.",
+      "concept": "Know the text AI services apart. Textract pulls text out of documents, Comprehend finds meaning in text, Translate changes its language, Transcribe turns speech into text, and Polly turns text into speech.",
+      "examTip": "'Extract text, forms or tables from scanned documents' means Amazon Textract.",
       "references": [
         {
-          "title": "What is Amazon MemoryDB?",
-          "url": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html"
+          "title": "What is Amazon Textract?",
+          "url": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html"
         }
       ]
     }
@@ -459,50 +460,50 @@
   {
     "id": "saa-perf-094",
     "domain": "performance",
-    "topic": "EC2 Instance Types",
+    "topic": "Managed AI Services",
     "tags": [
-      "inferentia",
-      "ml-inference",
-      "price-performance"
+      "rekognition",
+      "content-moderation",
+      "managed-ai"
     ],
-    "difficulty": "medium",
+    "difficulty": "easy",
     "type": "single",
-    "stem": "A company serves a large language model for customer support chat on GPU instances, and inference is its largest AWS expense. The team wants the best price performance for high-throughput deep learning inference on EC2 while keeping standard ML frameworks such as PyTorch.",
-    "prompt": "Which EC2 instance family is purpose-built for this?",
+    "stem": "A social media startup lets users upload profile photos. It must detect unsafe or inappropriate images within seconds of upload and block them. The startup has no machine learning engineers and doesn't want to train, host or scale its own model.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "G5 instances with NVIDIA A10G GPUs.",
+        "text": "Train an image classification model in Amazon SageMaker AI, and host it on a real-time endpoint.",
         "correct": false,
-        "why": "G5 GPUs can run inference, but Inferentia2 is purpose-built for lower-cost, high-throughput inference."
+        "why": "This works, but the startup would need ML skills to label data, train, host and scale its own model."
       },
       {
         "key": "B",
-        "text": "P5 instances with NVIDIA H100 GPUs.",
+        "text": "Use Amazon Textract to read each photo and block images that contain flagged words.",
         "correct": false,
-        "why": "P5 instances are designed for large-scale training and cost far more per inference."
+        "why": "Textract extracts text from documents. It doesn't detect unsafe image content."
       },
       {
         "key": "C",
-        "text": "Trn1 instances with AWS Trainium chips.",
+        "text": "Store the photos in Amazon S3, and have Amazon Macie scan them for inappropriate content.",
         "correct": false,
-        "why": "Trainium is purpose-built for training models, not for serving inference."
+        "why": "Macie finds sensitive data such as personal information in S3. It doesn't moderate images."
       },
       {
         "key": "D",
-        "text": "Inf2 instances with AWS Inferentia2 chips.",
+        "text": "Send each uploaded photo to Amazon Rekognition content moderation from an AWS Lambda function triggered by the S3 upload.",
         "correct": true,
-        "why": "Inferentia chips are built for deep learning inference, with high throughput and low cost per inference, and the Neuron SDK supports PyTorch."
+        "why": "Rekognition's pretrained moderation model labels unsafe content with confidence scores through one API call, with no model to build or host."
       }
     ],
     "explanation": {
-      "answer": "AWS-designed ML chips: Inferentia (Inf1 and Inf2) for inference, and Trainium (Trn1 and Trn2) for training. Both offer strong price performance compared with general GPU instances for supported models. GPU families (P for ML training and HPC, G for graphics and inference) remain options when CUDA-specific tooling is required.",
-      "concept": "Match the accelerator to the job: training needs Trainium or P; inference needs Inferentia, G or P; graphics and rendering need G.",
-      "examTip": "'Lowest-cost high-throughput DL inference on EC2' means Inf2 (Inferentia). 'Training' means Trn (Trainium) or P.",
+      "answer": "Amazon Rekognition is a pretrained computer vision service. Its image moderation API returns labels and confidence scores for unsafe content, so an S3 upload event can trigger a Lambda function that calls Rekognition and blocks or quarantines the image. Rekognition also detects objects, faces and text in images and video.",
+      "concept": "AWS AI services are pretrained and called through an API, so no ML expertise is needed. Use SageMaker AI only when you need to build a custom model.",
+      "examTip": "'Detect unsafe images, objects or faces without ML expertise' means Amazon Rekognition.",
       "references": [
         {
-          "title": "Amazon EC2 Inf2 instances",
-          "url": "https://aws.amazon.com/ec2/instance-types/inf2/"
+          "title": "Moderating content with Amazon Rekognition",
+          "url": "https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html"
         }
       ]
     }
@@ -1407,7 +1408,7 @@
     ],
     "explanation": {
       "answer": "Redshift materialized views store precomputed query results and can be refreshed automatically, incrementally where possible. Automatic query rewrite can use them transparently. Result caching helps identical queries too, while materialized views help broader repeated patterns.",
-      "concept": "For repeated expensive analytics, precompute (materialized views, aggregate tables, QuickSight SPICE) instead of recalculating each time.",
+      "concept": "For repeated expensive analytics, precompute (materialized views, aggregate tables, Quick Sight SPICE) instead of recalculating each time.",
       "examTip": "'Same heavy aggregations repeatedly, data changes periodically' means Redshift materialized views.",
       "references": [
         {
@@ -1577,50 +1578,50 @@
   {
     "id": "saa-perf-116",
     "domain": "performance",
-    "topic": "IoT",
+    "topic": "Video Streaming",
     "tags": [
-      "iot-core",
-      "mqtt",
-      "device-ingestion"
+      "kinesis-video-streams",
+      "video",
+      "ml"
     ],
-    "difficulty": "easy",
+    "difficulty": "medium",
     "type": "single",
-    "stem": "A utility company is connecting 2 million smart meters that send small readings every minute over MQTT and sometimes receive commands. It needs secure device authentication, a managed message broker that scales to millions of connections, and routing of messages to AWS services.",
-    "prompt": "Which service should be the entry point for the devices?",
+    "stem": "A warehouse company has 300 security cameras. It wants to stream live video from each camera to AWS, store the video for 7 days, play back footage on demand, and let its ML team run computer vision on the streams. The company doesn't want to build its own ingestion servers or storage pipeline.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "An Application Load Balancer in front of MQTT brokers running on EC2 instances.",
-        "correct": false,
-        "why": "Running your own brokers for 2 million devices is a major operational burden."
+        "text": "Stream each camera into Amazon Kinesis Video Streams, and set a 7-day data retention period.",
+        "correct": true,
+        "why": "Kinesis Video Streams is built to ingest live video from millions of devices, stores it durably for the retention period you set, and gives APIs for playback and ML processing."
       },
       {
         "key": "B",
-        "text": "An Amazon API Gateway REST API that the meters call for each reading.",
+        "text": "Send each video frame to Amazon Kinesis Data Streams as a record, and store the frames in Amazon S3 with AWS Lambda.",
         "correct": false,
-        "why": "REST requests don't fit persistent MQTT connections or sending commands to devices."
+        "why": "Kinesis Data Streams is meant for small data records, not continuous video, so the team would have to build its own video handling and playback."
       },
       {
         "key": "C",
-        "text": "An Amazon SQS queue that the meters send readings to directly.",
+        "text": "Upload video files from each camera to Amazon S3 every hour, and use S3 Lifecycle rules to delete them after 7 days.",
         "correct": false,
-        "why": "SQS doesn't support MQTT, device identities or sending commands back to devices."
+        "why": "Hourly uploads aren't live streaming, and the team would still need to build playback and real-time processing."
       },
       {
         "key": "D",
-        "text": "AWS IoT Core, with a rule that routes readings to other AWS services.",
-        "correct": true,
-        "why": "IoT Core provides a managed MQTT broker for millions of devices, certificate-based authentication, and rules that route messages to AWS services."
+        "text": "Run media servers on Amazon EC2 instances that receive the camera streams and write them to Amazon EBS volumes.",
+        "correct": false,
+        "why": "This is the self-managed ingestion and storage the company wants to avoid, and EBS volumes don't scale easily for 300 streams."
       }
     ],
     "explanation": {
-      "answer": "AWS IoT Core connects IoT devices securely at scale using MQTT, HTTPS or LoRaWAN. It includes a device gateway, message broker, device shadows (state) and a rules engine for routing and transformation. Other IoT services (Greengrass, Device Management, Device Defender) add edge compute and fleet management.",
-      "concept": "Device ingestion (IoT Core) feeds streaming (Kinesis), then storage and analytics (S3, OpenSearch, and so on).",
-      "examTip": "'Millions of devices using MQTT' means AWS IoT Core.",
+      "answer": "Amazon Kinesis Video Streams securely ingests live video and other time-encoded data from cameras and devices. It scales automatically, stores and indexes the media for a retention period you choose, and supports live and on-demand playback (HLS and DASH) and integration with computer vision services such as Amazon Rekognition and Amazon SageMaker AI.",
+      "concept": "Pick the Kinesis family member by data type: Kinesis Data Streams for records and events, Amazon Data Firehose for loading data into storage, and Kinesis Video Streams for video and audio.",
+      "examTip": "'Stream live video from cameras to AWS for storage, playback and ML' means Kinesis Video Streams.",
       "references": [
         {
-          "title": "What is AWS IoT Core?",
-          "url": "https://docs.aws.amazon.com/iot/latest/developerguide/what-is-aws-iot.html"
+          "title": "What is Amazon Kinesis Video Streams?",
+          "url": "https://docs.aws.amazon.com/kinesisvideostreams/latest/dg/what-is-kinesis-video.html"
         }
       ]
     }
@@ -1827,6 +1828,261 @@
         {
           "title": "Performance efficiency pillar: design principles",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/design-principles.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-121",
+    "domain": "performance",
+    "topic": "Speech Analytics",
+    "tags": [
+      "transcribe",
+      "comprehend",
+      "contact-center"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A contact center records 20,000 customer calls each day as audio files in Amazon S3. Managers want each call turned into text with the speakers labeled, so they can search the text and measure customer sentiment. The company has no machine learning team.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use Amazon Polly to process the audio files and produce transcripts.",
+        "correct": false,
+        "why": "Polly does the opposite: it turns text into lifelike speech."
+      },
+      {
+        "key": "B",
+        "text": "Use Amazon Transcribe to convert each call to text with speaker labels, then run Amazon Comprehend sentiment analysis on the transcripts.",
+        "correct": true,
+        "why": "Transcribe turns speech into text and can label speakers, and Comprehend then measures sentiment in that text, with no models to build."
+      },
+      {
+        "key": "C",
+        "text": "Train a speech recognition model in Amazon SageMaker AI, and run batch transform jobs on the audio.",
+        "correct": false,
+        "why": "Building a custom speech model needs ML skills and time the company doesn't have."
+      },
+      {
+        "key": "D",
+        "text": "Use Amazon Lex to listen to the recordings and save what the customers said.",
+        "correct": false,
+        "why": "Lex builds conversational bots. It isn't meant for transcribing recorded calls."
+      }
+    ],
+    "explanation": {
+      "answer": "Amazon Transcribe is automatic speech recognition. It turns audio and video into text, supports speaker labeling (diarization), custom vocabularies and PII redaction, and processes files in S3 in batch or streams in real time. Feeding the transcripts into Amazon Comprehend adds sentiment, key phrases and entities.",
+      "concept": "Chain the AI services: Transcribe (speech to text), then Comprehend (meaning) or Translate (language). Polly goes the other way, from text to speech.",
+      "examTip": "'Convert speech or call recordings to text' means Amazon Transcribe.",
+      "references": [
+        {
+          "title": "What is Amazon Transcribe?",
+          "url": "https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-122",
+    "domain": "performance",
+    "topic": "Conversational Interfaces",
+    "tags": [
+      "lex",
+      "chatbot",
+      "managed-ai"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A bank wants a chatbot on its website and in its phone system that can answer questions such as \"What's my balance?\" and help customers reset a card PIN. The chatbot must understand what the customer is asking for, ask follow-up questions to collect missing details, and call AWS Lambda functions to look up account data.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Build the chatbot with Amazon Polly, and call Lambda for each customer message.",
+        "correct": false,
+        "why": "Polly only turns text into speech. It can't understand what a customer is asking or manage a conversation."
+      },
+      {
+        "key": "B",
+        "text": "Use Amazon Comprehend to classify each message, and write custom code to manage the conversation.",
+        "correct": false,
+        "why": "Comprehend can classify text, but the team would still build all the conversation logic and voice support itself."
+      },
+      {
+        "key": "C",
+        "text": "Build the chatbot with Amazon Lex, using intents and slots, and use Lambda functions for fulfillment.",
+        "correct": true,
+        "why": "Lex understands intents from voice or text, prompts for missing slots, calls Lambda for fulfillment and works on the web and in phone systems."
+      },
+      {
+        "key": "D",
+        "text": "Use Amazon Transcribe to convert the customer's speech to text, and match keywords to answers in DynamoDB.",
+        "correct": false,
+        "why": "Keyword matching doesn't understand intent or handle follow-up questions, and it only covers voice."
+      }
+    ],
+    "explanation": {
+      "answer": "Amazon Lex builds conversational interfaces for voice and text. You define intents (what the user wants) and slots (the details needed), and Lex handles understanding, follow-up prompts and conversation state. It calls Lambda to validate input and fulfill requests, and it integrates with contact centers such as Amazon Connect.",
+      "concept": "Lex is the conversation engine. It uses speech recognition and language understanding behind the scenes, so you don't wire Transcribe and Polly together yourself.",
+      "examTip": "'Chatbot or voice bot that understands intent' means Amazon Lex.",
+      "references": [
+        {
+          "title": "What is Amazon Lex V2?",
+          "url": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-123",
+    "domain": "performance",
+    "topic": "Text to Speech",
+    "tags": [
+      "polly",
+      "accessibility",
+      "managed-ai"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A news website publishes 500 articles each day. To improve accessibility, it wants an audio version of every article available within minutes of publishing, in natural-sounding voices. Hiring voice actors is too slow and expensive.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use Amazon Transcribe to create an audio file for each article.",
+        "correct": false,
+        "why": "Transcribe goes the other way: it turns speech into text."
+      },
+      {
+        "key": "B",
+        "text": "Use Amazon Translate to convert each article into an audio format.",
+        "correct": false,
+        "why": "Translate changes text from one language to another. It doesn't produce audio."
+      },
+      {
+        "key": "C",
+        "text": "Train a text-to-speech model in Amazon SageMaker AI, and run it on each new article.",
+        "correct": false,
+        "why": "A custom model is slow and costly to build when a pretrained service already does this."
+      },
+      {
+        "key": "D",
+        "text": "When an article is published, call Amazon Polly to synthesize the text to an MP3 file, store it in Amazon S3, and serve it through Amazon CloudFront.",
+        "correct": true,
+        "why": "Polly turns text into lifelike speech with neural voices in seconds, and S3 with CloudFront delivers the audio files globally."
+      }
+    ],
+    "explanation": {
+      "answer": "Amazon Polly turns text into lifelike speech in many languages and voices, including neural voices. Its asynchronous synthesis tasks write long audio directly to Amazon S3, and SSML lets you control pronunciation, pauses and emphasis.",
+      "concept": "Polly: text to speech. Transcribe: speech to text. Translate: one language to another.",
+      "examTip": "'Convert text to natural-sounding speech' means Amazon Polly.",
+      "references": [
+        {
+          "title": "What is Amazon Polly?",
+          "url": "https://docs.aws.amazon.com/polly/latest/dg/what-is.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-124",
+    "domain": "performance",
+    "topic": "Mobile App Testing",
+    "tags": [
+      "device-farm",
+      "testing",
+      "mobile"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A company's mobile app crashes on some Android and iOS phones, and support can't reproduce the crashes on the few test phones the team owns. Before each release, the team wants to run its automated tests at the same time on hundreds of real phone and tablet models, and get logs, videos and performance data from each device.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run AWS Device Farm test runs on a pool of real devices, using the team's existing test scripts.",
+        "correct": true,
+        "why": "Device Farm runs automated tests in parallel on real phones and tablets hosted by AWS, and returns logs, videos, screenshots and performance data for each device."
+      },
+      {
+        "key": "B",
+        "text": "Run Android and iOS emulators on a fleet of Amazon EC2 instances.",
+        "correct": false,
+        "why": "Emulators miss many real-device problems, and the team would build and manage the fleet itself."
+      },
+      {
+        "key": "C",
+        "text": "Use Amazon CloudWatch Synthetics canaries to test the app on mobile devices.",
+        "correct": false,
+        "why": "Synthetics canaries test web endpoints and APIs from scripts, not native apps on real phones."
+      },
+      {
+        "key": "D",
+        "text": "Buy more test phones, and ask employees to test on their own devices before each release.",
+        "correct": false,
+        "why": "This is slow, can't cover hundreds of models, and doesn't produce consistent logs and videos."
+      }
+    ],
+    "explanation": {
+      "answer": "AWS Device Farm is an app testing service. It runs automated tests or remote manual sessions for Android, iOS and web apps on real physical devices in the AWS Cloud, in parallel, and records logs, video, screenshots and performance data so you can find device-specific bugs before release.",
+      "concept": "Device Farm is in the Front-End Web and Mobile category, alongside Amplify (build and host apps) and API Gateway (APIs).",
+      "examTip": "'Test a mobile app on many real devices' means AWS Device Farm.",
+      "references": [
+        {
+          "title": "What is AWS Device Farm?",
+          "url": "https://docs.aws.amazon.com/devicefarm/latest/developerguide/welcome.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-125",
+    "domain": "performance",
+    "topic": "Monitoring Dashboards",
+    "tags": [
+      "managed-grafana",
+      "dashboards",
+      "observability"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A platform team collects metrics in Amazon CloudWatch, Amazon Managed Service for Prometheus and Amazon OpenSearch Service. Engineers want one set of interactive dashboards across all three sources, using the open-source Grafana dashboards they already know. Users must sign in with IAM Identity Center, and the team doesn't want to run or upgrade Grafana servers.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run Grafana in containers on Amazon ECS, and connect it to each data source.",
+        "correct": false,
+        "why": "This works, but the team would run, scale, secure and upgrade Grafana itself."
+      },
+      {
+        "key": "B",
+        "text": "Create an Amazon Managed Grafana workspace with IAM Identity Center authentication, and add the three data sources.",
+        "correct": true,
+        "why": "Managed Grafana is a fully managed Grafana service with built-in data sources for CloudWatch, Prometheus and OpenSearch, and it signs users in through IAM Identity Center."
+      },
+      {
+        "key": "C",
+        "text": "Build CloudWatch dashboards, and copy the Prometheus and OpenSearch data into CloudWatch every minute.",
+        "correct": false,
+        "why": "Copying data adds cost and custom code, and engineers lose the Grafana dashboards they already use."
+      },
+      {
+        "key": "D",
+        "text": "Export all metrics to Amazon S3, and build dashboards in Amazon Quick Sight.",
+        "correct": false,
+        "why": "Quick Sight is for business intelligence, not live operational dashboards, and exporting adds delay and pipeline work."
+      }
+    ],
+    "explanation": {
+      "answer": "Amazon Managed Grafana is a fully managed service for open-source Grafana. AWS runs, scales and patches the workspace, which connects to data sources such as CloudWatch, Amazon Managed Service for Prometheus, OpenSearch Service, X-Ray and Athena, and authenticates users with IAM Identity Center or SAML.",
+      "concept": "Prometheus stores metrics. Grafana visualizes them. AWS offers both as managed services.",
+      "examTip": "'Grafana dashboards without managing Grafana servers' means Amazon Managed Grafana.",
+      "references": [
+        {
+          "title": "What is Amazon Managed Grafana?",
+          "url": "https://docs.aws.amazon.com/grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html"
         }
       ]
     }

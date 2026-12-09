@@ -1986,5 +1986,159 @@
         }
       ]
     }
+  },
+  {
+    "id": "saa-res-131",
+    "domain": "resilient",
+    "topic": "Hybrid Kubernetes",
+    "tags": [
+      "eks-anywhere",
+      "eks-distro",
+      "hybrid",
+      "kubernetes"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A manufacturer runs Amazon EKS in AWS for most applications. Its factories must also run Kubernetes clusters on their own servers because of strict latency and data residency rules. The platform team wants the on-premises clusters to use the same Kubernetes distribution and tooling as Amazon EKS, with optional AWS support, and to be visible in the EKS console.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Install a different open-source Kubernetes distribution in each factory, and manage each cluster separately.",
+        "correct": false,
+        "why": "Each factory would drift from EKS, and the team loses consistent tooling and AWS support."
+      },
+      {
+        "key": "B",
+        "text": "Run the factory workloads on AWS Fargate in the nearest AWS Region.",
+        "correct": false,
+        "why": "Fargate runs in AWS Regions, so it can't meet the on-premises latency and data residency rules."
+      },
+      {
+        "key": "C",
+        "text": "Use Amazon EKS Anywhere to create and manage the Kubernetes clusters on the factory servers.",
+        "correct": true,
+        "why": "EKS Anywhere creates and runs clusters on your own infrastructure using Amazon EKS Distro, the same Kubernetes distribution EKS uses, and clusters can connect to the EKS console."
+      },
+      {
+        "key": "D",
+        "text": "Use Amazon ECS Anywhere to run the factory workloads as ECS tasks.",
+        "correct": false,
+        "why": "ECS Anywhere runs ECS tasks, not Kubernetes, so the team couldn't use its Kubernetes tooling and manifests."
+      }
+    ],
+    "explanation": {
+      "answer": "Amazon EKS Anywhere lets you create and operate Kubernetes clusters on your own infrastructure (VMware vSphere, bare metal and others). It's built on Amazon EKS Distro, the open-source Kubernetes distribution that Amazon EKS uses, so versions and tooling match EKS. Clusters can be registered with the EKS console through EKS Connector, and AWS support subscriptions are available.",
+      "concept": "EKS Distro is the Kubernetes distribution itself. EKS Anywhere is the tooling to run clusters with it on-premises. ECS Anywhere is the ECS equivalent.",
+      "examTip": "'Kubernetes on-premises, consistent with EKS' means EKS Anywhere (built on EKS Distro).",
+      "references": [
+        {
+          "title": "What is Amazon EKS Anywhere?",
+          "url": "https://anywhere.eks.amazonaws.com/docs/overview/"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-132",
+    "domain": "resilient",
+    "topic": "Data Center Exit",
+    "tags": [
+      "vmware-cloud-on-aws",
+      "migration",
+      "vsphere"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A company must leave its data center in four months when the lease ends. It runs 1,200 virtual machines on VMware vSphere, and its operations team knows vCenter and VMware tools well. There's no time to convert or refactor the virtual machines, and the company wants to keep its existing VMware skills and processes.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Rebuild every application as containers on Amazon EKS before the lease ends.",
+        "correct": false,
+        "why": "Refactoring 1,200 VMs in four months isn't realistic, and the requirement rules out refactoring."
+      },
+      {
+        "key": "B",
+        "text": "Move the virtual machines to VMware Cloud on AWS, and migrate them with VMware HCX.",
+        "correct": true,
+        "why": "VMware Cloud on AWS runs the VMware stack on dedicated AWS infrastructure, so VMs move without conversion and the team keeps using vCenter."
+      },
+      {
+        "key": "C",
+        "text": "Export each VM as an image, and import it into Amazon EC2 with VM Import/Export.",
+        "correct": false,
+        "why": "Converting 1,200 VMs one by one is slow, and the team would have to learn new tools and processes for EC2."
+      },
+      {
+        "key": "D",
+        "text": "Copy the virtual machine files to Amazon S3 with AWS DataSync, and run them later.",
+        "correct": false,
+        "why": "Copying VM files to S3 doesn't run them, so the applications would stop working after the move."
+      }
+    ],
+    "explanation": {
+      "answer": "VMware Cloud on AWS runs VMware's software-defined data center (vSphere, vSAN, NSX and vCenter) on dedicated bare-metal AWS infrastructure. Workloads move with tools such as VMware HCX, including live migration, without changing VM formats, and they can still reach native AWS services over high-bandwidth, low-latency connections.",
+      "concept": "For a fast data center exit with VMware skills and no refactoring, move to VMware Cloud on AWS first, then modernize to native services over time.",
+      "examTip": "'Move VMware workloads quickly, keep vCenter and VMware tools' means VMware Cloud on AWS.",
+      "references": [
+        {
+          "title": "VMware on AWS",
+          "url": "https://aws.amazon.com/vmware/"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-133",
+    "domain": "resilient",
+    "topic": "Serverless Reuse",
+    "tags": [
+      "serverless-application-repository",
+      "sam",
+      "reuse"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A company's platform team has built a standard serverless log-processing application with AWS Lambda, Amazon SQS and Amazon DynamoDB. Twenty product teams in other AWS accounts each copy the code by hand and change it, so fixes never reach everyone. The platform team wants to publish the application once, with versions, and let other accounts in the organization deploy it with their own parameters.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Email a ZIP file of the code to each team after every change.",
+        "correct": false,
+        "why": "Manual copies are exactly how teams drift apart and miss fixes."
+      },
+      {
+        "key": "B",
+        "text": "Store the code in an S3 bucket, and ask each team to rebuild the stack by hand.",
+        "correct": false,
+        "why": "Teams would still rebuild and change the application themselves, with no versioning or standard deployment."
+      },
+      {
+        "key": "C",
+        "text": "Package the application with AWS SAM, and publish versions to the AWS Serverless Application Repository shared with the organization.",
+        "correct": true,
+        "why": "The Serverless Application Repository stores versioned serverless apps, can be shared privately with accounts or an organization, and deploys each app with its own parameters."
+      },
+      {
+        "key": "D",
+        "text": "Copy the platform team's Lambda functions into every account with a weekly AWS Backup job.",
+        "correct": false,
+        "why": "AWS Backup protects data and resources. It isn't a way to publish and deploy application versions."
+      }
+    ],
+    "explanation": {
+      "answer": "The AWS Serverless Application Repository is a managed repository for serverless applications defined with AWS SAM. Publishers upload versioned applications, and they can keep them private, share them with specific accounts or an organization, or make them public. Consumers deploy an application with their own parameter values, and SAM templates can nest repository applications as components.",
+      "concept": "Reuse beats copying. For serverless components, publish once to the Serverless Application Repository. For approved infrastructure products with governance, use AWS Service Catalog.",
+      "examTip": "'Share and deploy reusable serverless applications across accounts' means AWS Serverless Application Repository.",
+      "references": [
+        {
+          "title": "What is the AWS Serverless Application Repository?",
+          "url": "https://docs.aws.amazon.com/serverlessrepo/latest/devguide/what-is-serverlessrepo.html"
+        }
+      ]
+    }
   }
 ]

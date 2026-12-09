@@ -1683,7 +1683,7 @@
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "AWS CodePipeline in a central tooling account must deploy CloudFormation stacks into separate development, staging and production accounts. The design must follow least privilege and must not use IAM users in the target accounts.",
+    "stem": "A deployment pipeline in a central tooling account must deploy AWS CloudFormation stacks into separate development, staging and production accounts. The design must follow least privilege and must not use IAM users in the target accounts.",
     "prompt": "Which combination of configurations is required? (Select TWO.)",
     "options": [
       {
@@ -1718,13 +1718,13 @@
       }
     ],
     "explanation": {
-      "answer": "Multi-account CI/CD uses cross-account roles. The pipeline (or CloudFormation StackSets) in a tooling account assumes scoped deployment roles in each target account. When artifacts are encrypted, the artifact bucket and KMS key policies must also allow the target accounts' roles.",
+      "answer": "Multi-account CI/CD uses cross-account roles. The pipeline's role (or CloudFormation StackSets) in a tooling account assumes scoped deployment roles in each target account. When artifacts are encrypted, the artifact bucket and KMS key policies must also allow the target accounts' roles.",
       "concept": "Separating tooling, development, staging and production accounts limits blast radius, and cross-account roles keep deployments auditable and least-privileged.",
       "examTip": "Cross-account deployments mean a trusting role in the target account plus sts:AssumeRole permission in the tooling account.",
       "references": [
         {
-          "title": "Create a pipeline that uses resources from another AWS account",
-          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html"
+          "title": "Granting a user permissions to switch roles (cross-account access)",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_permissions-to-switch.html"
         }
       ]
     }
@@ -1783,50 +1783,50 @@
   {
     "id": "saa-sec-141",
     "domain": "secure",
-    "topic": "Application Authorization",
+    "topic": "Governance",
     "tags": [
-      "verified-permissions",
-      "cedar",
-      "fine-grained-authz"
+      "service-catalog",
+      "self-service",
+      "governance"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A SaaS document platform needs fine-grained authorization in its own application, such as \"editors can modify documents in their team's folders unless the document is locked.\" Developers hardcode these rules across microservices, and they're inconsistent and hard to audit.",
-    "prompt": "Which AWS service will help externalize and centrally manage these application permissions?",
+    "stem": "A company's development teams keep launching their own AWS resources, and auditors keep finding unencrypted databases and S3 buckets without logging. The central cloud team wants developers to launch only approved, preconfigured stacks, such as an encrypted RDS database, from a self-service catalog, without giving developers broad permissions to create resources directly.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Verified Permissions.",
+        "text": "Publish the approved AWS CloudFormation templates as products in AWS Service Catalog, and grant the developers access to the portfolio with a launch constraint role.",
         "correct": true,
-        "why": "Verified Permissions evaluates Cedar policies centrally for your own app, which makes rules consistent and auditable."
+        "why": "Service Catalog gives developers a self-service catalog of approved products, and the launch constraint role creates the resources, so developers don't need broad permissions."
       },
       {
         "key": "B",
-        "text": "AWS Config.",
+        "text": "Share the approved CloudFormation templates in an S3 bucket, and give developers AdministratorAccess so they can deploy them.",
         "correct": false,
-        "why": "Config evaluates AWS resource configurations, not application permissions."
+        "why": "Nothing stops developers from changing the templates or launching other resources with administrator access."
       },
       {
         "key": "C",
-        "text": "AWS Identity and Access Management (IAM).",
+        "text": "Turn on AWS Config rules to find unencrypted resources each night, and email the developers who created them.",
         "correct": false,
-        "why": "IAM controls access to AWS resources, not in-app permissions for the app's end users."
+        "why": "Config detects problems after the fact, but developers can still launch unapproved resources."
       },
       {
         "key": "D",
-        "text": "AWS WAF.",
+        "text": "Use AWS Trusted Advisor to review the resources each week, and delete the ones that aren't compliant.",
         "correct": false,
-        "why": "AWS WAF filters HTTP traffic and can't evaluate business authorization rules."
+        "why": "This is a manual, after-the-fact review that doesn't control what developers can launch."
       }
     ],
     "explanation": {
-      "answer": "Amazon Verified Permissions provides a policy store and decision engine for application-level authorization. Applications call IsAuthorized with principal, action, resource and context, and the service evaluates Cedar policies supporting RBAC and ABAC patterns. It integrates with Cognito and other identity providers.",
-      "concept": "Authentication proves who someone is (Cognito, Identity Center). Authorization decides what they can do: IAM for AWS resources, Verified Permissions for your app's resources.",
-      "examTip": "'Centralize fine-grained authorization inside my app' means Amazon Verified Permissions (Cedar).",
+      "answer": "AWS Service Catalog lets administrators publish approved CloudFormation templates as products in portfolios. Users launch products from the catalog, and a launch constraint lets Service Catalog create the resources with a specific IAM role, so end users need only permission to use the catalog. Template constraints can restrict parameters such as instance types.",
+      "concept": "Preventive governance controls what can be created (Service Catalog, SCPs, Control Tower controls). Detective governance finds problems afterward (AWS Config, Security Hub).",
+      "examTip": "'Let users launch only approved, preconfigured products, self-service' means AWS Service Catalog.",
       "references": [
         {
-          "title": "What is Amazon Verified Permissions?",
-          "url": "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html"
+          "title": "What is AWS Service Catalog?",
+          "url": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html"
         }
       ]
     }

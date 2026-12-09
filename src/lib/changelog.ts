@@ -12,6 +12,18 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-08",
+    exams: ["saa-c03"],
+    title: "SAA-C03 checked against AWS's in-scope and out-of-scope service lists",
+    body: "We checked every SAA-C03 question against AWS's official lists of in-scope and out-of-scope services. Questions whose answer depended on an out-of-scope service (such as AWS CodeDeploy, AWS Fault Injection Service, AWS IoT Core and AWS Inferentia) or on a service AWS doesn't list for this exam were replaced with questions on in-scope services that we didn't cover yet, including Amazon Rekognition, Textract, Comprehend, Translate, Kinesis Video Streams, AppFlow, Lake Formation, Service Catalog and AWS Data Exchange. We also added 8 new questions on Amazon Transcribe, Lex, Polly, AWS Device Farm, Amazon Managed Grafana, EKS Anywhere, VMware Cloud on AWS and the AWS Serverless Application Repository, removed Amazon Lightsail from answer choices, and renamed Amazon QuickSight to Amazon Quick Sight.",
+    questionIds: [
+      "saa-res-028 saa-res-082 saa-res-085 saa-res-086 saa-perf-075 saa-perf-089 saa-perf-094 saa-perf-116",
+      "saa-sec-087 saa-sec-094 saa-sec-097 saa-sec-098 saa-sec-141 saa-cost-040 saa-cost-069 saa-cost-082",
+      "saa-sec-139 saa-cost-007 saa-perf-078 saa-cost-050 saa-cost-098 saa-perf-068 saa-perf-112",
+      "saa-perf-121 saa-perf-122 saa-perf-123 saa-perf-124 saa-perf-125 saa-res-131 saa-res-132 saa-res-133",
+    ],
+  },
+  {
     date: "2026-12-02",
     exams: ["saa-c03"],
     title: "SAA-C03 rewritten in the real exam's style",

@@ -561,7 +561,8 @@
     "domain": "cost",
     "topic": "Serverless Cost",
     "tags": [
-      "lambda-power-tuning",
+      "compute-optimizer",
+      "lambda-memory",
       "memory-optimization"
     ],
     "difficulty": "medium",
@@ -583,9 +584,9 @@
       },
       {
         "key": "C",
-        "text": "Test the functions with the AWS Lambda Power Tuning tool, and review AWS Compute Optimizer recommendations.",
+        "text": "Turn on AWS Compute Optimizer, and set each function's memory based on its Lambda recommendations.",
         "correct": true,
-        "why": "Lambda cost is memory times duration. Power Tuning measures cost and speed at several memory sizes, and Compute Optimizer recommends sizes from actual usage."
+        "why": "Lambda cost is memory times duration. Compute Optimizer analyzes each function's actual use and recommends the memory size that lowers cost without hurting performance."
       },
       {
         "key": "D",
@@ -595,9 +596,9 @@
       }
     ],
     "explanation": {
-      "answer": "Lambda cost is memory multiplied by duration. More memory adds CPU, which can shorten duration, so the cheapest setting is found empirically. AWS Lambda Power Tuning, an open-source Step Functions state machine, and AWS Compute Optimizer both help identify optimal memory per function.",
+      "answer": "Lambda cost is memory multiplied by duration. More memory also adds CPU, which can shorten duration, so the cheapest setting depends on the workload. AWS Compute Optimizer analyzes each function's invocation history and recommends a memory size, flagging functions that are over-provisioned or under-provisioned.",
       "concept": "Measure, then right-size. Blanket defaults are rarely optimal for either cost or performance.",
-      "examTip": "'Find the optimal Lambda memory for cost' means Lambda Power Tuning or Compute Optimizer.",
+      "examTip": "'Find the right Lambda memory size from real usage' means AWS Compute Optimizer.",
       "references": [
         {
           "title": "Lambda memory and cost optimization (Compute Optimizer)",
@@ -1396,9 +1397,9 @@
       },
       {
         "key": "C",
-        "text": "Use AWS Data Exports to deliver CUR 2.0 data to Amazon S3, and analyze it with Amazon Athena and Amazon QuickSight.",
+        "text": "Use AWS Data Exports to deliver CUR 2.0 data to Amazon S3, and analyze it with Amazon Athena and Amazon Quick Sight.",
         "correct": true,
-        "why": "CUR 2.0 gives the most detailed billing data, including resource IDs and tags, which Athena and QuickSight can analyze any way the team needs."
+        "why": "CUR 2.0 gives the most detailed billing data, including resource IDs and tags, which Athena and Quick Sight can analyze any way the team needs."
       },
       {
         "key": "D",
@@ -1408,9 +1409,9 @@
       }
     ],
     "explanation": {
-      "answer": "AWS Data Exports delivers the Cost and Usage Report (CUR 2.0) and other exports (such as FOCUS-format data) to S3 in Parquet, with daily or hourly granularity, resource IDs, tags and cost categories. Athena and QuickSight, including the open-source Cloud Intelligence Dashboards (CUDOS), turn it into custom FinOps reporting.",
+      "answer": "AWS Data Exports delivers the Cost and Usage Report (CUR 2.0) and other exports (such as FOCUS-format data) to S3 in Parquet, with daily or hourly granularity, resource IDs, tags and cost categories. Athena and Quick Sight, including the open-source Cloud Intelligence Dashboards (CUDOS), turn it into custom FinOps reporting.",
       "concept": "Cost data maturity: Cost Explorer (built-in views), then Budgets and Anomaly Detection, then Data Exports with BI for custom analytics.",
-      "examTip": "'Most detailed billing data for custom dashboards' means Data Exports (CUR 2.0) to S3, with Athena and QuickSight.",
+      "examTip": "'Most detailed billing data for custom dashboards' means Data Exports (CUR 2.0) to S3, with Athena and Quick Sight.",
       "references": [
         {
           "title": "What is AWS Data Exports?",

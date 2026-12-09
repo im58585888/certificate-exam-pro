@@ -345,9 +345,9 @@
       },
       {
         "key": "D",
-        "text": "Run the API and a self-managed database on one Amazon Lightsail instance, and take manual snapshots each week.",
+        "text": "Run the API and a self-managed MySQL database on one t3.small Amazon EC2 instance, and take manual snapshots each week.",
         "correct": false,
-        "why": "Lightsail is cheap, but it has a fixed monthly cost, doesn't scale for spikes, is a single point of failure, and needs self-managed patching and backups."
+        "why": "One small instance still bills every hour, doesn't scale for fundraising spikes, is a single point of failure, and needs self-managed patching and backups."
       }
     ],
     "explanation": {

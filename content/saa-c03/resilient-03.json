@@ -1498,50 +1498,50 @@
   {
     "id": "saa-res-082",
     "domain": "resilient",
-    "topic": "Deployment",
+    "topic": "Migration Planning",
     "tags": [
-      "codedeploy",
-      "lambda-canary",
-      "automatic-rollback"
+      "application-discovery-service",
+      "migration-planning",
+      "dependency-mapping"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A team deploys new versions of a critical AWS Lambda function several times a day. Each deployment must send 10% of traffic to the new version for 10 minutes and then shift fully if an error rate alarm stays OK. Otherwise, the deployment must roll back automatically.",
+    "stem": "A company plans to move about 400 on-premises servers to AWS over the next year. Nobody has an up-to-date inventory, and the team doesn't know which servers talk to each other. Moving a server without its dependencies has caused outages before. The team wants server utilization data and a map of network connections so it can group servers into migration waves.",
     "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Configure a weighted alias that sends 10% of traffic to the new version, and change the weight by hand.",
-        "correct": false,
-        "why": "A weighted alias splits traffic, but it doesn't shift or roll back automatically."
+        "text": "Install the AWS Application Discovery Service agents on the servers, and review the collected data and dependency maps in AWS Migration Hub.",
+        "correct": true,
+        "why": "Discovery agents collect configuration, utilization and network connection data from each server, which shows which servers depend on each other and should move together."
       },
       {
         "key": "B",
-        "text": "Use AWS CodeDeploy with the Canary10Percent10Minutes configuration and the alarm for automatic rollback.",
-        "correct": true,
-        "why": "CodeDeploy shifts alias traffic between versions in canary steps, watches alarms, and rolls back automatically on failure."
+        "text": "Use AWS Application Migration Service to replicate all 400 servers to AWS, and find the dependencies when applications break after cutover.",
+        "correct": false,
+        "why": "Application Migration Service moves servers but doesn't plan waves, and discovering dependencies through failed cutovers repeats the outages the company wants to avoid."
       },
       {
         "key": "C",
-        "text": "Deploy the new version as a separate function, and switch the API Gateway integration to it by hand.",
+        "text": "Turn on VPC Flow Logs, and analyze the traffic between the servers with Amazon Athena.",
         "correct": false,
-        "why": "A manual switch isn't gradual or monitored, and it doesn't roll back automatically."
+        "why": "VPC Flow Logs only capture traffic inside AWS VPCs, so they can't see connections between on-premises servers that haven't moved yet."
       },
       {
         "key": "D",
-        "text": "Point the alias at the new version for all traffic, and roll back by hand if the alarm fires.",
+        "text": "Ask each application owner to fill in a spreadsheet of servers and dependencies, and plan the waves from it.",
         "correct": false,
-        "why": "All users get the new version at once, and rollback depends on someone acting."
+        "why": "Manual inventories are slow and usually incomplete, which is exactly how hidden dependencies cause outages."
       }
     ],
     "explanation": {
-      "answer": "Lambda aliases support weighted routing between two versions. CodeDeploy automates the traffic shifting (canary, linear or all-at-once), runs optional pre- and post-traffic hook functions, watches CloudWatch alarms, and rolls back by resetting the alias weights. AWS SAM makes this a few lines of configuration.",
-      "concept": "Progressive delivery limits blast radius: small exposure first, automated health evaluation, then automatic promotion or rollback.",
-      "examTip": "'Canary Lambda deployment with automatic rollback' means CodeDeploy plus aliases plus alarms.",
+      "answer": "AWS Application Discovery Service gathers data about on-premises servers: configuration, CPU and memory use, running processes and network connections. The agent-based option records the connections between servers, so you can build dependency maps and group tightly coupled servers into the same migration wave. The data appears in AWS Migration Hub and can be exported for analysis.",
+      "concept": "Discover, then plan, then migrate. Application Discovery Service helps you plan (what to move, and in what groups), and AWS Application Migration Service or AWS DMS does the move.",
+      "examTip": "'Inventory and dependency mapping of on-premises servers before migration' means AWS Application Discovery Service.",
       "references": [
         {
-          "title": "Deployments on an AWS Lambda compute platform",
-          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-steps-lambda.html"
+          "title": "What is AWS Application Discovery Service?",
+          "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html"
         }
       ]
     }
@@ -1650,49 +1650,50 @@
   {
     "id": "saa-res-085",
     "domain": "resilient",
-    "topic": "Resilience Testing",
+    "topic": "Hybrid Containers",
     "tags": [
-      "fault-injection-service",
-      "chaos-engineering"
+      "ecs-anywhere",
+      "hybrid",
+      "containers"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "An e-commerce company believes its architecture survives the failure of an Availability Zone and the loss of its ElastiCache primary node, but it has never tested this. It wants to run controlled experiments, such as stopping instances in one AZ, with guardrails that stop the experiment if customer-facing alarms go off.",
-    "prompt": "Which AWS service is designed for this?",
+    "stem": "A retailer runs containerized order services on Amazon ECS in AWS. Its stores must also run a few of the same containers on servers in each store, so checkout keeps working when the store's internet link is slow. The operations team wants to deploy and monitor the in-store containers with the same ECS task definitions, APIs and tools it already uses, without running its own container orchestrator.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Fault Injection Service, with stop conditions based on CloudWatch alarms.",
-        "correct": true,
-        "why": "Fault Injection Service runs managed fault experiments, such as stopping instances or failing over databases, and stops them when alarms fire."
+        "text": "Install Kubernetes on the store servers, and manage each store cluster separately.",
+        "correct": false,
+        "why": "This adds a second orchestrator the team must run and patch, and it doesn't use the ECS tools and task definitions the team already has."
       },
       {
         "key": "B",
-        "text": "AWS Resilience Hub, with an assessment of the application.",
-        "correct": false,
-        "why": "Resilience Hub assesses an architecture against recovery targets, but it doesn't run failure experiments by itself."
+        "text": "Register the store servers with Amazon ECS Anywhere, and run the containers as ECS tasks on those external instances.",
+        "correct": true,
+        "why": "ECS Anywhere lets on-premises servers join an ECS cluster, so the team deploys and monitors in-store containers with the same task definitions, APIs and console."
       },
       {
         "key": "C",
-        "text": "Amazon CloudWatch Synthetics, with canaries for the main user journeys.",
+        "text": "Run the in-store containers on AWS Fargate in the nearest AWS Region.",
         "correct": false,
-        "why": "Canaries test endpoints continuously. They don't inject faults."
+        "why": "Fargate runs in AWS, so checkout would still depend on the store's slow internet link."
       },
       {
         "key": "D",
-        "text": "AWS Systems Manager Automation, with runbooks that stop instances in one AZ.",
+        "text": "Deploy the containers to AWS Outposts racks in every store.",
         "correct": false,
-        "why": "Runbooks can stop instances, but they don't have built-in guardrails that halt an experiment when alarms fire."
+        "why": "Outposts brings AWS hardware on-site, but a full rack per store is far more than a few small containers need."
       }
     ],
     "explanation": {
-      "answer": "AWS Fault Injection Service is a managed chaos engineering service. Experiment templates define targets, actions and stop conditions. A scenario library includes complex events such as AZ power interruption and cross-Region connectivity loss. Experiments prove, rather than assume, that recovery mechanisms work.",
-      "concept": "AWS Resilience Hub assesses workloads against RTO and RPO targets and recommends improvements and FIS experiments. Together they close the resilience feedback loop.",
-      "examTip": "'Test resilience by injecting failures safely' means AWS Fault Injection Service.",
+      "answer": "Amazon ECS Anywhere extends the ECS control plane to your own servers. You install the ECS and SSM agents, register the server as an external instance, and run tasks with the same task definitions, service scheduling and monitoring you use in the cloud. AWS manages the control plane, so there's no orchestrator to run on-premises.",
+      "concept": "Hybrid container options: ECS Anywhere (ECS on your own servers), EKS Anywhere (EKS-style Kubernetes on your own servers), and AWS Outposts (AWS-managed hardware on-site).",
+      "examTip": "'Run ECS tasks on our own servers with the same tools' means ECS Anywhere.",
       "references": [
         {
-          "title": "What is AWS Fault Injection Service?",
-          "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+          "title": "Amazon ECS Anywhere: external instances",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html"
         }
       ]
     }
@@ -1700,49 +1701,50 @@
   {
     "id": "saa-res-086",
     "domain": "resilient",
-    "topic": "Resilience Assessment",
+    "topic": "Monitoring",
     "tags": [
-      "resilience-hub",
-      "rto-rpo-policy"
+      "managed-prometheus",
+      "eks",
+      "observability"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company has defined RTO and RPO targets for 30 applications. Leadership wants continuous assessment of whether each application's current AWS architecture can meet its targets, with recommendations when it can't. The assessment must run in the release pipeline.",
-    "prompt": "Which service will meet these requirements?",
+    "stem": "A company runs 40 Amazon EKS clusters across three Regions. Its engineers already write Prometheus queries and alert rules, but the self-managed Prometheus servers keep running out of storage and fail when a cluster grows quickly, leaving gaps in the metrics during incidents. The company wants a highly available, Prometheus-compatible metrics store that scales on its own.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Health Dashboard, with notifications for events that affect the applications.",
+        "text": "Run larger Prometheus servers on Amazon EC2 with bigger Amazon EBS volumes in each cluster.",
         "correct": false,
-        "why": "The Health Dashboard reports AWS service events. It doesn't assess architectures against recovery targets."
+        "why": "Bigger servers delay the problem, but the team still runs, scales and patches every Prometheus server itself."
       },
       {
         "key": "B",
-        "text": "AWS Resilience Hub, with a resiliency policy for each application.",
-        "correct": true,
-        "why": "Resilience Hub assesses applications against RTO and RPO targets, recommends fixes, and can run in CI/CD pipelines."
+        "text": "Replace Prometheus with Amazon CloudWatch Logs Insights queries on the application logs.",
+        "correct": false,
+        "why": "Logs Insights queries logs, not Prometheus metrics, so the engineers would have to rewrite their queries and alert rules."
       },
       {
         "key": "C",
-        "text": "Amazon CloudWatch Synthetics, with canaries for each application.",
+        "text": "Store the metrics in Amazon DynamoDB tables, and query them with Amazon Athena.",
         "correct": false,
-        "why": "Synthetics monitors endpoints. It doesn't assess recovery objectives."
+        "why": "This means building a custom metrics pipeline and throwing away the Prometheus queries the team already uses."
       },
       {
         "key": "D",
-        "text": "AWS Trusted Advisor, with the fault tolerance checks reviewed for each application.",
-        "correct": false,
-        "why": "Trusted Advisor flags some fault tolerance issues, but it doesn't assess each application against its RTO and RPO."
+        "text": "Send the metrics to Amazon Managed Service for Prometheus workspaces, and keep using the existing Prometheus queries and alert rules.",
+        "correct": true,
+        "why": "The managed service is Prometheus-compatible, scales ingestion and storage automatically and stores data across multiple AZs, so the team keeps its queries without running servers."
       }
     ],
     "explanation": {
-      "answer": "AWS Resilience Hub gives a central place to define, validate and track application resilience. It estimates achievable RTO and RPO, flags gaps (for example a single-AZ database or missing backups), suggests alarms, SOPs and FIS experiments, and tracks resilience scores over time.",
-      "concept": "Resilience is continuous: define objectives, assess, improve, test (FIS), monitor, and repeat after every change.",
-      "examTip": "'Check if apps meet RTO/RPO continuously' means AWS Resilience Hub.",
+      "answer": "Amazon Managed Service for Prometheus is a serverless, Prometheus-compatible monitoring service. It ingests, stores and queries container metrics at scale, replicates data across Availability Zones, and works with PromQL and Prometheus alert rules. It's often paired with Amazon Managed Grafana for dashboards.",
+      "concept": "Use managed versions of the open-source tools a team already knows: Managed Service for Prometheus for metrics, Managed Grafana for dashboards, and Amazon OpenSearch Service for search and log analytics.",
+      "examTip": "'Prometheus metrics, but no servers to manage' means Amazon Managed Service for Prometheus.",
       "references": [
         {
-          "title": "What is AWS Resilience Hub?",
-          "url": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
+          "title": "What is Amazon Managed Service for Prometheus?",
+          "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html"
         }
       ]
     }

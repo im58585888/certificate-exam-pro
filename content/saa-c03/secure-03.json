@@ -1333,49 +1333,50 @@
   {
     "id": "saa-sec-087",
     "domain": "secure",
-    "topic": "Compliance",
+    "topic": "Sensitive Data in Text",
     "tags": [
-      "audit-manager",
-      "evidence-collection"
+      "comprehend",
+      "pii",
+      "data-protection"
     ],
-    "difficulty": "easy",
+    "difficulty": "medium",
     "type": "single",
-    "stem": "Before each annual SOC 2 audit, a company's compliance team spends weeks collecting screenshots and configuration evidence from AWS by hand. The team wants evidence collected continuously and automatically, mapped to the audit framework's controls.",
-    "prompt": "Which AWS service will meet these requirements?",
+    "stem": "A company stores customer support chat transcripts as text in Amazon S3 and loads them into an analytics system each day. Some customers type their names, phone numbers and credit card numbers into the chat. Before loading, the company must find and mask this personal information in the text itself, so analysts never see it.",
+    "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon Detective.",
+        "text": "Turn on Amazon Macie for the bucket, and have Macie remove the personal information from the transcripts.",
         "correct": false,
-        "why": "Detective investigates security findings. It doesn't collect compliance evidence."
+        "why": "Macie discovers and reports sensitive data in S3, but it doesn't change or mask the contents of objects."
       },
       {
         "key": "B",
-        "text": "AWS Audit Manager.",
-        "correct": true,
-        "why": "Audit Manager collects evidence from AWS services continuously and maps it to frameworks such as SOC 2."
+        "text": "Encrypt the transcripts with an AWS KMS key, and give analysts permission to decrypt them.",
+        "correct": false,
+        "why": "Encryption protects data at rest, but analysts who can decrypt would still see all the personal information."
       },
       {
         "key": "C",
-        "text": "AWS Trusted Advisor.",
-        "correct": false,
-        "why": "Trusted Advisor runs best-practice checks, not framework-mapped audit evidence."
+        "text": "Use an AWS Lambda function that calls Amazon Comprehend PII detection, and replace each detected entity before loading the transcripts.",
+        "correct": true,
+        "why": "Comprehend detects PII entities such as names, phone numbers and card numbers in text and returns their positions, so the function can mask them."
       },
       {
         "key": "D",
-        "text": "AWS Artifact.",
+        "text": "Put AWS WAF in front of the chat application to block messages that contain personal information.",
         "correct": false,
-        "why": "Artifact provides AWS's own audit reports, not evidence about your environment."
+        "why": "WAF filters web requests for attacks. It isn't built to find and mask PII in stored text, and blocking customers' messages would break support."
       }
     ],
     "explanation": {
-      "answer": "AWS Audit Manager automates evidence collection to show how your AWS usage meets controls in frameworks like SOC 2, PCI DSS, HIPAA and GDPR. It organizes evidence into assessments and lets you delegate control reviews and generate assessment reports.",
-      "concept": "AWS's compliance comes from Artifact. Your compliance evidence comes from Audit Manager. Continuous posture comes from Security Hub and Config.",
-      "examTip": "'Automate audit evidence collection mapped to a framework' means Audit Manager.",
+      "answer": "Amazon Comprehend is a natural language processing service. Its PII detection finds entities such as names, addresses, phone numbers and bank card numbers in text and returns where they are, so you can redact them before the data moves on. Amazon Macie complements it by discovering which S3 buckets hold sensitive data in the first place.",
+      "concept": "Macie tells you where sensitive data is in S3. Comprehend finds and redacts PII inside text. Comprehend also detects sentiment, key phrases, entities and language.",
+      "examTip": "'Find or redact PII in text, or analyze sentiment' means Amazon Comprehend. 'Discover sensitive data in S3 buckets' means Amazon Macie.",
       "references": [
         {
-          "title": "What is AWS Audit Manager?",
-          "url": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html"
+          "title": "Detecting PII entities (Amazon Comprehend)",
+          "url": "https://docs.aws.amazon.com/comprehend/latest/dg/how-pii.html"
         }
       ]
     }
@@ -1688,50 +1689,50 @@
   {
     "id": "saa-sec-094",
     "domain": "secure",
-    "topic": "Software Supply Chain",
+    "topic": "Data Lake Security",
     "tags": [
-      "code-signing",
-      "aws-signer",
-      "lambda"
+      "lake-formation",
+      "fine-grained-access",
+      "data-lake"
     ],
-    "difficulty": "hard",
+    "difficulty": "medium",
     "type": "single",
-    "stem": "A bank deploys AWS Lambda functions through a CI/CD pipeline. After an incident in another business unit, the risk office requires that production functions run only deployment packages that the release pipeline has approved and signed. Any unsigned package, or any package changed after signing, must be rejected at deployment time.",
+    "stem": "A healthcare company has a data lake in Amazon S3 that is cataloged in the AWS Glue Data Catalog and queried with Amazon Athena. Analysts in the marketing team may query the patients table but must not see the diagnosis and SSN columns, and they may only see rows for their own Region. Today, access is managed with S3 bucket policies, which can only grant or deny whole files.",
     "prompt": "Which solution will meet these requirements?",
     "options": [
       {
         "key": "A",
-        "text": "Create a signing profile in AWS Signer for the pipeline, and attach a code signing configuration that enforces that profile to each production function.",
-        "correct": true,
-        "why": "With enforce mode, Lambda checks each package's signature, integrity and signing profile at deployment, and rejects packages that are unsigned, altered or signed by another profile."
+        "text": "Create a separate S3 bucket for each team with copies of the allowed columns and rows.",
+        "correct": false,
+        "why": "Copies are hard to keep in sync, they cost more, and every new rule means another copy."
       },
       {
         "key": "B",
-        "text": "Enable Amazon GuardDuty Lambda Protection for the production account, and send findings about the functions to the security team through Amazon SNS.",
-        "correct": false,
-        "why": "GuardDuty Lambda Protection watches the functions' network activity for threats. It doesn't check deployment packages or block unsigned code."
+        "text": "Use AWS Lake Formation to grant the marketing team column-level and row-level permissions on the patients table.",
+        "correct": true,
+        "why": "Lake Formation manages permissions on Data Catalog tables down to columns, rows and cells, and Athena enforces them when analysts query."
       },
       {
         "key": "C",
-        "text": "Allow lambda:UpdateFunctionCode only for the pipeline's IAM role, and deny it for every other principal with a service control policy.",
+        "text": "Encrypt the diagnosis and SSN columns with a different AWS KMS key that the marketing team can't use.",
         "correct": false,
-        "why": "This limits who can deploy, but it doesn't prove the package is the approved, unaltered build. A compromised pipeline role could still deploy any code."
+        "why": "Athena queries on the table would fail or return unreadable data. This isn't how column access is managed in a data lake."
       },
       {
         "key": "D",
-        "text": "Store deployment packages in an Amazon S3 bucket encrypted with a customer managed AWS KMS key that only the pipeline's role can use.",
+        "text": "Add IAM policies that deny the marketing team's role access to the S3 prefixes that hold patient data.",
         "correct": false,
-        "why": "Encryption protects packages at rest. Lambda doesn't verify that a package was approved or unchanged just because it came from an encrypted bucket."
+        "why": "S3 and IAM policies work on objects and prefixes, so they would block the whole table instead of specific columns and rows."
       }
     ],
     "explanation": {
-      "answer": "AWS Signer is a managed code-signing service. Lambda code signing configurations define allowed signing profiles and the action for failed validation (warn or enforce). Lambda then checks the signature, expiry and revocation status on each code deployment.",
-      "concept": "Supply-chain controls: signed artifacts (Signer, container image signing), scanned images (Inspector), least-privilege deployment roles, and immutable, versioned releases.",
-      "examTip": "'Only trusted/signed code may be deployed to Lambda' means AWS Signer plus a Lambda code signing configuration.",
+      "answer": "AWS Lake Formation centralizes permissions for a data lake. You grant access to databases, tables, columns, rows (with data filters) and cells, and integrated services such as Athena, Amazon Redshift Spectrum, Amazon EMR and AWS Glue enforce those grants. Tag-based access control scales the grants across many tables.",
+      "concept": "S3 policies are coarse (buckets, prefixes, objects). Lake Formation adds fine-grained, table-aware permissions on top of the Glue Data Catalog.",
+      "examTip": "'Column-level or row-level access to data lake tables' means AWS Lake Formation.",
       "references": [
         {
-          "title": "Configuring code signing for Lambda",
-          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html"
+          "title": "Data filtering and cell-level security in Lake Formation",
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html"
         }
       ]
     }
@@ -1841,50 +1842,50 @@
   {
     "id": "saa-sec-097",
     "domain": "secure",
-    "topic": "Certificates",
+    "topic": "Directory Integration",
     "tags": [
-      "private-ca",
-      "internal-tls",
-      "mtls"
+      "directory-service",
+      "managed-microsoft-ad",
+      "trust"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company wants TLS for internal microservices on private domain names such as orders.internal.corp, plus mutual TLS between services. Public certificate authorities won't issue certificates for these names, and the company doesn't want to run its own CA servers.",
-    "prompt": "Which solution will meet these requirements?",
+    "stem": "A company is moving Windows workloads to Amazon EC2. The applications need Active Directory for domain join, Kerberos authentication and Group Policy. Employees must keep signing in with their existing on-premises AD accounts, and the company doesn't want to run and patch domain controllers on EC2.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "Generate self-signed certificates on each service.",
-        "correct": false,
-        "why": "These are hard to trust, rotate and revoke at scale."
+        "text": "Deploy AWS Managed Microsoft AD, and create a trust relationship with the on-premises Active Directory.",
+        "correct": true,
+        "why": "AWS Managed Microsoft AD is a real, AWS-managed Active Directory across two AZs, and a trust lets on-premises users access AWS resources with their existing accounts."
       },
       {
         "key": "B",
-        "text": "Run a certificate authority on EC2 with its keys in AWS CloudHSM.",
+        "text": "Install Active Directory domain controllers on EC2 instances in two Availability Zones, and join them to the on-premises domain.",
         "correct": false,
-        "why": "CloudHSM protects keys, but the company would still run its own CA servers."
+        "why": "This works, but the company would run, patch and back up the domain controllers itself."
       },
       {
         "key": "C",
-        "text": "Request public ACM certificates for the private domain names.",
+        "text": "Create an Amazon Cognito user pool, and import the employees' accounts into it.",
         "correct": false,
-        "why": "Public certificates need validation of public domain names, so they can't be issued for private ones."
+        "why": "Cognito handles sign-in for web and mobile apps. It doesn't provide domain join, Kerberos or Group Policy for Windows servers."
       },
       {
         "key": "D",
-        "text": "Issue the certificates from AWS Private Certificate Authority.",
-        "correct": true,
-        "why": "AWS Private CA is a managed private CA for internal names and mTLS client certificates, with no CA servers to run."
+        "text": "Create IAM users for all employees, and use them to sign in to the Windows servers.",
+        "correct": false,
+        "why": "IAM users control access to AWS APIs. They can't be used for Windows domain sign-in, Kerberos or Group Policy."
       }
     ],
     "explanation": {
-      "answer": "AWS Private CA lets you create private CA hierarchies, issue and revoke private certificates, and integrate with ACM (for automatic renewal on ALB, NLB, API Gateway and others), IoT, Kubernetes and more. It's commonly used for internal TLS, mTLS and device identities.",
-      "concept": "Public ACM certificates are free and suit internet-facing names. Private CA certificates suit internal identities.",
-      "examTip": "'TLS for private/internal names or mTLS client certificates, managed' means AWS Private CA.",
+      "answer": "AWS Directory Service offers AWS Managed Microsoft AD, which AWS runs across two Availability Zones with patching, monitoring and backups. It supports domain join, Kerberos, LDAP and Group Policy, and a forest trust with on-premises AD lets users keep their existing credentials. AD Connector is the lighter option when you only need to forward authentication requests to on-premises AD.",
+      "concept": "Managed Microsoft AD: a real AD in AWS, with trusts. AD Connector: a proxy to on-premises AD with no directory in AWS. Simple AD: a small, Samba-based directory for basic needs.",
+      "examTip": "'Windows apps need AD in AWS, managed, with a trust to on-premises' means AWS Managed Microsoft AD.",
       "references": [
         {
-          "title": "What is AWS Private CA?",
-          "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html"
+          "title": "AWS Managed Microsoft AD",
+          "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html"
         }
       ]
     }
@@ -1892,50 +1893,50 @@
   {
     "id": "saa-sec-098",
     "domain": "secure",
-    "topic": "Zero Trust Access",
+    "topic": "Remote Access",
     "tags": [
-      "verified-access",
-      "no-vpn",
-      "device-posture"
+      "client-vpn",
+      "identity-center",
+      "remote-access"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A company wants employees and contractors to reach internal web applications in private subnets without a VPN. Each request must be evaluated against the user's identity from IAM Identity Center or an OIDC provider and the security posture of the user's device.",
-    "prompt": "Which AWS service will meet these requirements?",
+    "stem": "A company's 600 remote employees need secure access to internal applications in private subnets of a VPC. Employees must sign in with their corporate identities and MFA through IAM Identity Center. The company wants a managed, scalable VPN service and doesn't want to run VPN servers on Amazon EC2.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Verified Access.",
-        "correct": true,
-        "why": "Verified Access gives VPN-less access to internal apps and checks every request against identity and device policies."
+        "text": "Create an AWS Site-to-Site VPN connection from each employee's home router to the VPC.",
+        "correct": false,
+        "why": "Site-to-Site VPN connects networks, such as an office to a VPC. It isn't meant for hundreds of individual laptops."
       },
       {
         "key": "B",
-        "text": "Security groups that allow employees' home IP addresses.",
+        "text": "Put the internal applications in public subnets, and restrict the security groups to the employees' home IP addresses.",
         "correct": false,
-        "why": "IP rules are unmanageable and don't check identity or device posture."
+        "why": "Home IP addresses change often, and this exposes internal applications to the internet."
       },
       {
         "key": "C",
-        "text": "AWS Client VPN.",
+        "text": "Run an OpenVPN server on an EC2 instance in a public subnet, and create accounts for each employee.",
         "correct": false,
-        "why": "Client VPN is a VPN, which the company wants to avoid, and it doesn't evaluate each request."
+        "why": "This is a self-managed VPN server that needs patching and scaling, and it uses separate accounts instead of corporate identities."
       },
       {
         "key": "D",
-        "text": "AWS Site-to-Site VPN.",
-        "correct": false,
-        "why": "Site-to-Site VPN connects networks, not individual users, and doesn't evaluate each request."
+        "text": "Create an AWS Client VPN endpoint that uses SAML federation with IAM Identity Center, and associate it with the VPC subnets.",
+        "correct": true,
+        "why": "Client VPN is a managed, elastic VPN for individual users, and SAML federation lets employees sign in with corporate identities and MFA."
       }
     ],
     "explanation": {
-      "answer": "AWS Verified Access applies zero-trust principles. Applications are exposed through Verified Access endpoints, and every request is evaluated using Cedar policies that combine identity provider claims with device management signals (from providers such as CrowdStrike or Jamf). All access is logged.",
-      "concept": "VPNs grant network access and then trust. Zero trust grants per-request application access based on continuous verification.",
-      "examTip": "'Access internal apps without VPN, based on identity and device posture' means AWS Verified Access.",
+      "answer": "AWS Client VPN is a managed client-based VPN that scales automatically. Users connect with an OpenVPN-based client, and you authenticate them with Active Directory, mutual certificates or SAML 2.0 federation (for example through IAM Identity Center). Authorization rules and security groups control which networks each group can reach.",
+      "concept": "Client VPN connects people (laptops) to AWS. Site-to-Site VPN connects networks (offices or data centers) to AWS. Direct Connect is a private, dedicated network link.",
+      "examTip": "'Remote users need secure access to a VPC with SSO' means AWS Client VPN with SAML federation.",
       "references": [
         {
-          "title": "What is AWS Verified Access?",
-          "url": "https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html"
+          "title": "What is AWS Client VPN?",
+          "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html"
         }
       ]
     }

@@ -1485,50 +1485,50 @@
   {
     "id": "saa-cost-040",
     "domain": "cost",
-    "topic": "Cost Planning",
+    "topic": "Third-party Data",
     "tags": [
-      "pricing-calculator",
-      "estimate",
-      "migration-planning"
+      "data-exchange",
+      "third-party-data",
+      "s3"
     ],
-    "difficulty": "easy",
+    "difficulty": "medium",
     "type": "single",
-    "stem": "Before a migration, a company's CFO wants an estimate of the monthly AWS cost for a proposed architecture: 20 Amazon EC2 instances, an Amazon Aurora cluster, 50 TB of Amazon S3 storage and an Amazon CloudFront distribution. Nothing has been deployed yet.",
-    "prompt": "Which solution will meet this requirement?",
+    "stem": "A financial research firm buys daily market data from three vendors. Each vendor sends files differently: one by SFTP, one by email attachments, and one through its own API. The firm pays two engineers to maintain the custom ingestion code, which often breaks. All three vendors offer their data on AWS. The firm wants the subscribed data delivered straight to its own Amazon S3 bucket with the least custom code.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "key": "A",
-        "text": "Model each component in the AWS Pricing Calculator, and share the saved estimate with the CFO.",
-        "correct": true,
-        "why": "The Pricing Calculator models the cost of planned architectures service by service, with shareable estimates, and needs no deployed resources."
+        "text": "Rewrite the ingestion code as AWS Lambda functions that call each vendor's API on a schedule.",
+        "correct": false,
+        "why": "This moves the code to Lambda, but the firm still maintains a separate integration for every vendor."
       },
       {
         "key": "B",
-        "text": "Create an AWS Budgets cost budget for the new architecture, and use its forecast as the estimate.",
+        "text": "Set up AWS Transfer Family SFTP servers so that every vendor uploads its files to Amazon S3.",
         "correct": false,
-        "why": "Budgets track actual and forecast spend against thresholds. They can't estimate resources that don't exist yet."
+        "why": "Vendors would have to change how they deliver, and the firm pays for always-on SFTP endpoints and still manages each feed."
       },
       {
         "key": "C",
-        "text": "Deploy a small test copy of the architecture, and use AWS Compute Optimizer to estimate the full-size cost.",
+        "text": "Use AWS DataSync to copy the files from each vendor to Amazon S3.",
         "correct": false,
-        "why": "Compute Optimizer recommends sizes for running resources. It doesn't price a full design, and deploying a test copy adds cost and delay."
+        "why": "DataSync copies data from storage systems the firm can reach, such as NFS or SMB shares. It can't subscribe to vendor data products."
       },
       {
         "key": "D",
-        "text": "Use the AWS Cost Explorer forecast for the account to estimate what the new architecture will cost.",
-        "correct": false,
-        "why": "Cost Explorer forecasts from actual past spend, and there's none yet for this architecture."
+        "text": "Subscribe to the vendors' data products in AWS Data Exchange, and export new revisions to the firm's S3 bucket automatically.",
+        "correct": true,
+        "why": "Data Exchange lets the firm find, subscribe to and receive third-party data in one place, and new data can be exported to S3 automatically, which removes the custom ingestion code."
       }
     ],
     "explanation": {
-      "answer": "AWS Pricing Calculator lets you configure services with your expected usage and see monthly and upfront costs, compare purchase options, and export or share estimates. It's the tool for planning. Cost Explorer, Budgets and Anomaly Detection manage costs after deployment.",
-      "concept": "Cost lifecycle: plan (Pricing Calculator, Migration Evaluator), operate (Cost Explorer, Budgets, CUR / Data Exports), and optimize (Compute Optimizer, Trusted Advisor, Savings Plans recommendations).",
-      "examTip": "'Estimate cost before deploying' means AWS Pricing Calculator.",
+      "answer": "AWS Data Exchange is a catalog where you find, subscribe to and use third-party data. Providers publish data sets and revisions, and subscribers can export them to Amazon S3 automatically, query them through Amazon Redshift data shares, or call provider APIs, all with one billing relationship through AWS.",
+      "concept": "Cost isn't only the AWS bill. Removing custom code that engineers must maintain is also a cost saving.",
+      "examTip": "'Subscribe to third-party data and receive it in AWS' means AWS Data Exchange.",
       "references": [
         {
-          "title": "What is AWS Pricing Calculator?",
-          "url": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html"
+          "title": "What is AWS Data Exchange?",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/what-is.html"
         }
       ]
     }

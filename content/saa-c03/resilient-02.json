@@ -710,50 +710,51 @@
   {
     "id": "saa-res-028",
     "domain": "resilient",
-    "topic": "Disaster Recovery",
+    "topic": "SaaS Integration",
     "tags": [
-      "elastic-disaster-recovery",
-      "drs",
-      "on-premises"
+      "appflow",
+      "saas",
+      "salesforce",
+      "data-integration"
     ],
-    "difficulty": "medium",
+    "difficulty": "easy",
     "type": "single",
-    "stem": "A manufacturer runs 80 on-premises Windows and Linux servers with a variety of applications. It wants AWS to be its disaster recovery site, with an RPO of seconds and an RTO of minutes, while paying minimal compute costs until a disaster occurs.",
-    "prompt": "Which AWS service is designed for this?",
+    "stem": "A sales operations team copies opportunity data from Salesforce into Amazon S3 every night with a custom script on an EC2 instance. The script fails whenever Salesforce changes its API limits, and nobody notices for days. The team wants a managed, scheduled transfer from Salesforce to S3 that retries on its own and needs no code.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "AWS Elastic Disaster Recovery (AWS DRS), with the replication agent on each server.",
-        "correct": true,
-        "why": "DRS continuously replicates each server's disks to low-cost staging storage in AWS and launches recovery instances within minutes when needed."
+        "text": "Move the script to an AWS Lambda function that Amazon EventBridge runs each night.",
+        "correct": false,
+        "why": "This removes the server, but the team still owns custom code that breaks when the Salesforce API changes."
       },
       {
         "key": "B",
-        "text": "AWS DataSync, with tasks that copy each server's files to Amazon S3.",
+        "text": "Use AWS DataSync to copy the Salesforce data to Amazon S3 each night.",
         "correct": false,
-        "why": "DataSync moves files and objects, not whole servers with continuous block replication and orchestrated recovery."
+        "why": "DataSync moves files from storage systems such as NFS, SMB and HDFS. It doesn't connect to SaaS applications like Salesforce."
       },
       {
         "key": "C",
-        "text": "AWS Storage Gateway Volume Gateway, with volumes for each server's data.",
-        "correct": false,
-        "why": "Volume Gateway provides block storage backed by AWS, but it doesn't orchestrate recovery of 80 different servers."
+        "text": "Create an Amazon AppFlow flow from Salesforce to Amazon S3 that runs on a schedule.",
+        "correct": true,
+        "why": "AppFlow is a managed, no-code integration service with a built-in Salesforce connector. It runs flows on a schedule or an event and handles the API calls for you."
       },
       {
         "key": "D",
-        "text": "AWS Backup, with daily backups of each server copied to AWS.",
+        "text": "Use AWS Database Migration Service with Salesforce as the source endpoint.",
         "correct": false,
-        "why": "Daily backups allow up to 24 hours of data loss, not seconds."
+        "why": "DMS migrates databases. Salesforce isn't a supported DMS source."
       }
     ],
     "explanation": {
-      "answer": "AWS Elastic Disaster Recovery replicates physical, virtual and cloud servers continuously at the block level into lightweight staging resources. Recovery instances are launched only during drills or disasters, and failback is supported. It minimizes idle compute cost while delivering an RPO of seconds and an RTO of minutes.",
-      "concept": "Migration and DR tools are close cousins: AWS Application Migration Service (MGN) rehosts servers permanently, while DRS keeps them recoverable in AWS.",
-      "examTip": "'On-premises servers' plus 'DR to AWS' plus 'RPO seconds, RTO minutes' means AWS Elastic Disaster Recovery.",
+      "answer": "Amazon AppFlow securely moves data between SaaS applications (such as Salesforce, ServiceNow, Slack and Zendesk) and AWS services (such as Amazon S3 and Amazon Redshift) without code. Flows run on demand, on a schedule or on an event, and can filter, map and validate fields on the way.",
+      "concept": "Use managed integrations instead of glue code. AppFlow is for SaaS data, DataSync is for file and object storage, and DMS is for databases.",
+      "examTip": "'Move data from a SaaS app such as Salesforce to S3 without code' means Amazon AppFlow.",
       "references": [
         {
-          "title": "What is AWS Elastic Disaster Recovery?",
-          "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+          "title": "What is Amazon AppFlow?",
+          "url": "https://docs.aws.amazon.com/appflow/latest/userguide/what-is-appflow.html"
         }
       ]
     }

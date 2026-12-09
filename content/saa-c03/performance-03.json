@@ -998,9 +998,9 @@
       },
       {
         "key": "C",
-        "text": "Use Amazon QuickSight dashboards with data imported into SPICE.",
+        "text": "Use Amazon Quick Sight dashboards with data imported into SPICE.",
         "correct": true,
-        "why": "QuickSight is a serverless BI service that scales to thousands of users, and SPICE, its in-memory engine, keeps dashboards fast."
+        "why": "Quick Sight is a serverless BI service that scales to thousands of users, and SPICE, its in-memory engine, keeps dashboards fast."
       },
       {
         "key": "D",
@@ -1010,12 +1010,12 @@
       }
     ],
     "explanation": {
-      "answer": "Amazon QuickSight provides dashboards, embedded analytics, pixel-perfect reports and natural-language querying. SPICE (Super-fast, Parallel, In-memory Calculation Engine) imports data for fast interactivity, and direct query is available when freshness matters more.",
-      "concept": "Analytics stack: storage (S3, Redshift), catalog (Glue), query (Athena, Redshift), visualization (QuickSight).",
-      "examTip": "'Serverless BI dashboards for many users' means QuickSight (SPICE for speed).",
+      "answer": "Amazon Quick Sight provides dashboards, embedded analytics, pixel-perfect reports and natural-language querying. SPICE (Super-fast, Parallel, In-memory Calculation Engine) imports data for fast interactivity, and direct query is available when freshness matters more.",
+      "concept": "Analytics stack: storage (S3, Redshift), catalog (Glue), query (Athena, Redshift), visualization (Quick Sight).",
+      "examTip": "'Serverless BI dashboards for many users' means Quick Sight (SPICE for speed).",
       "references": [
         {
-          "title": "What is Amazon QuickSight?",
+          "title": "What is Amazon Quick Sight?",
           "url": "https://docs.aws.amazon.com/quicksight/latest/user/welcome.html"
         }
       ]
@@ -1337,50 +1337,50 @@
   {
     "id": "saa-perf-075",
     "domain": "performance",
-    "topic": "Real-time APIs",
+    "topic": "Front-end Hosting",
     "tags": [
-      "appsync",
-      "graphql",
-      "multiple-data-sources"
+      "amplify",
+      "web-hosting",
+      "ci-cd"
     ],
-    "difficulty": "medium",
+    "difficulty": "easy",
     "type": "single",
-    "stem": "A mobile app's home screen needs data from Amazon DynamoDB (profile), an Amazon Aurora database (orders) and a REST microservice (recommendations). The app currently makes several round trips, which is slow on mobile networks. The app also needs real-time updates when an order's status changes.",
-    "prompt": "Which solution will meet these requirements with a single, efficient API?",
+    "stem": "A small team is building a React web app with a REST API on AWS. They want every push to their Git repository to build and deploy the front end automatically, serve it globally over HTTPS with a custom domain, and get a preview URL for each pull request. They don't want to set up build servers, S3 buckets or CloudFront distributions themselves.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "key": "A",
-        "text": "Create an AWS AppSync GraphQL API with resolvers for each data source and subscriptions for order updates.",
-        "correct": true,
-        "why": "AppSync lets the app fetch exactly the fields it needs from several sources in one request, and subscriptions push real-time updates."
+        "text": "Build the app on an Amazon EC2 instance with a cron job, and copy the files to an Amazon S3 bucket behind a CloudFront distribution.",
+        "correct": false,
+        "why": "This works, but the team would manage the build server, bucket, distribution and certificates, and they'd get no pull request previews."
       },
       {
         "key": "B",
-        "text": "Put an Amazon CloudFront distribution in front of the three backends to cache their responses.",
-        "correct": false,
-        "why": "Caching doesn't combine personalized data from several sources or push updates."
+        "text": "Connect the repository to AWS Amplify Hosting, and add the custom domain in the Amplify console.",
+        "correct": true,
+        "why": "Amplify Hosting builds and deploys on every push, serves the app through a global CDN with managed HTTPS, and creates preview URLs for pull requests."
       },
       {
         "key": "C",
-        "text": "Create a Lambda function URL that calls the three backends and returns the combined result.",
+        "text": "Package the front end in a container, and run it on Amazon ECS on AWS Fargate behind an Application Load Balancer.",
         "correct": false,
-        "why": "One function could combine the calls, but it needs custom code and provides no real-time updates."
+        "why": "Containers and a load balancer are more cost and work than serving static files, and there's no global caching or preview environment."
       },
       {
         "key": "D",
-        "text": "Create an API Gateway REST API for each backend, and have the app call all three in parallel.",
+        "text": "Deploy the front end with AWS Elastic Beanstalk, and turn on rolling deployments.",
         "correct": false,
-        "why": "This keeps several round trips and adds no real-time push."
+        "why": "Elastic Beanstalk runs server-side applications on EC2. It's not built for static front ends and doesn't create per-branch previews."
       }
     ],
     "explanation": {
-      "answer": "AWS AppSync is a managed GraphQL (and Pub/Sub API) service. Resolvers connect to DynamoDB, Aurora (through the Data API), Lambda, OpenSearch, HTTP endpoints and more. Clients request exactly what they need in one call, which reduces over-fetching and round trips, and subscriptions deliver real-time data over WebSockets.",
-      "concept": "GraphQL through AppSync suits aggregating multiple backends for bandwidth-constrained clients. REST through API Gateway suits resource-oriented APIs.",
-      "examTip": "'One API over multiple data sources' plus 'real-time' plus 'mobile' means AWS AppSync (GraphQL).",
+      "answer": "AWS Amplify Hosting is a managed CI/CD and hosting service for web front ends. It connects to a Git repository, builds and deploys every commit, serves the app over HTTPS through a global CDN, supports custom domains and creates preview environments for pull requests. Amplify can also add backends such as authentication and APIs.",
+      "concept": "Choose the most managed option that meets the requirement. For static or single-page web apps with Git-based deployments, Amplify Hosting removes the S3, CloudFront and build pipeline setup.",
+      "examTip": "'Front-end or mobile app, Git-based CI/CD and hosting with no infrastructure' means AWS Amplify.",
       "references": [
         {
-          "title": "What is AWS AppSync?",
-          "url": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html"
+          "title": "What is AWS Amplify Hosting?",
+          "url": "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html"
         }
       ]
     }
@@ -1508,9 +1508,9 @@
       },
       {
         "key": "B",
-        "text": "A single Amazon Lightsail instance running the application.",
+        "text": "A single Amazon EC2 instance running the application, set up by hand.",
         "correct": false,
-        "why": "Lightsail is simple, but one instance has no auto scaling or high availability."
+        "why": "One instance is simple, but it has no load balancing, auto scaling or high availability, and the team would set everything up itself."
       },
       {
         "key": "C",
