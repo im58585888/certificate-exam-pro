@@ -269,7 +269,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company runs about 200 memory-heavy Java applications on Amazon EC2. AWS Compute Optimizer recommends downsizing many of the instances because their CPU utilization is low. The operations team is concerned that the recommendations don't consider memory use, and that smaller instances could run out of RAM.",
+    "stem": "A company runs about 200 memory-heavy Java applications on Amazon EC2. AWS Compute Optimizer recommends downsizing many of the instances because their CPU utilization is low. The operations team is concerned that the recommendations don't consider memory use, and that smaller instances could run out of RAM. The instances run in three Availability Zones behind Application Load Balancers.",
     "prompt": "What should the team do to get rightsizing recommendations that account for memory?",
     "options": [
       {
@@ -882,7 +882,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "Two VPCs in the same Region exchange about 400 TB of replication traffic each month through an AWS Transit Gateway. No other VPCs need to communicate with these two, and their CIDR ranges don't overlap.",
+    "stem": "Two VPCs in the same Region exchange about 400 TB of replication traffic each month through an AWS Transit Gateway. No other VPCs need to communicate with these two, and their CIDR ranges don't overlap. Both VPCs are in the same AWS account, and their security groups already allow the replication ports.",
     "prompt": "Which solution will reduce the cost of this traffic the MOST?",
     "options": [
       {

@@ -173,19 +173,19 @@
       },
       {
         "key": "B",
-        "text": "Attach a permissions boundary to operators that removes ec2:TerminateInstances.",
+        "text": "Attach a permissions boundary that allows ec2:TerminateInstances only when aws:MultiFactorAuthPresent is true.",
         "correct": false,
-        "why": "This blocks termination for everyone, even operators who signed in with MFA."
+        "why": "A boundary can only limit permissions, so it works only if no other policy grants the action without MFA. A deny statement is the direct, reliable control."
       },
       {
         "key": "C",
-        "text": "Turn on MFA Delete for the account's S3 buckets.",
+        "text": "Require MFA for the operators' console sign-in in the IAM account settings.",
         "correct": false,
-        "why": "MFA Delete protects S3 object versions, not EC2 actions."
+        "why": "MFA at sign-in doesn't stop sessions created with access keys, and there's no per-action requirement."
       },
       {
         "key": "D",
-        "text": "Require MFA for every action in the account with an SCP.",
+        "text": "Attach an SCP that denies every action when aws:MultiFactorAuthPresent isn't true.",
         "correct": false,
         "why": "This forces MFA for everyday actions, which the company doesn't want."
       }
@@ -326,9 +326,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Switch to AWS managed keys, and rotate them manually each year.",
+        "text": "Switch to AWS managed keys, which AWS rotates automatically every year.",
         "correct": false,
-        "why": "AWS rotates AWS managed keys itself. You can't rotate or control them manually."
+        "why": "AWS managed keys do rotate, but the key IDs would change from the ones applications use today, and the company loses control over the key policy."
       },
       {
         "key": "B",
@@ -344,9 +344,9 @@
       },
       {
         "key": "D",
-        "text": "Create new keys each year, and update every application to use the new key IDs.",
+        "text": "Create new keys each year, and update the aliases to point to them.",
         "correct": false,
-        "why": "Manual rotation changes key IDs, so applications or aliases must be updated each time."
+        "why": "Aliases hide the change from some applications, but data encrypted under old keys still needs those keys, and applications that use key IDs must change."
       }
     ],
     "explanation": {
@@ -478,9 +478,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Store the credentials in an S3 bucket with Cross-Region Replication to us-west-2.",
+        "text": "Use Secrets Manager multi-Region replication, and have the standby read from us-east-1.",
         "correct": false,
-        "why": "This could work, but S3 isn't a secret store and has no rotation support."
+        "why": "The replica exists, but the standby still points at us-east-1, which is down during the disaster."
       },
       {
         "key": "B",
@@ -490,15 +490,15 @@
       },
       {
         "key": "C",
-        "text": "Rotate the secret more often in us-east-1.",
+        "text": "Turn on automatic rotation for the secret, and rotate it more often in us-east-1.",
         "correct": false,
-        "why": "Rotation frequency doesn't make the secret available in another Region."
+        "why": "Rotation changes the password, but the secret is still only readable from us-east-1."
       },
       {
         "key": "D",
-        "text": "Copy the secret to us-west-2 by hand after each rotation.",
+        "text": "Copy the secret to us-west-2 with a scheduled Lambda function after each rotation.",
         "correct": false,
-        "why": "Manual copies go stale between rotations, so the standby could get old credentials."
+        "why": "This can work, but it's custom code that can fall out of sync. Built-in replication keeps the copy updated automatically."
       }
     ],
     "explanation": {
@@ -835,15 +835,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Add outbound rules for port 443 to the instances' security groups.",
+        "text": "Add outbound rules for TCP 1024-65535 to the instances' security groups.",
         "correct": false,
-        "why": "Security groups are stateful and already allow responses. The problem is the stateless NACL."
+        "why": "Security groups are stateful, so return traffic is already allowed. The stateless network ACL is the problem."
       },
       {
         "key": "B",
-        "text": "Remove the subnet's route to the internet gateway.",
+        "text": "Add an outbound NACL rule that allows TCP 80 to 0.0.0.0/0.",
         "correct": false,
-        "why": "This would cut off all internet connectivity."
+        "why": "Port 80 doesn't help: the website responses and the update downloads both use ephemeral ports for return traffic."
       },
       {
         "key": "C",
@@ -859,9 +859,9 @@
       },
       {
         "key": "E",
-        "text": "Add an inbound NACL rule that allows TCP 22 from 0.0.0.0/0.",
+        "text": "Add an inbound NACL rule that allows TCP 443 from the VPC CIDR range.",
         "correct": false,
-        "why": "SSH isn't involved, and opening it widely is a security risk."
+        "why": "Inbound 443 from the internet is already allowed, and the missing piece is the ephemeral-port return traffic."
       }
     ],
     "explanation": {
@@ -1043,15 +1043,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on Amazon GuardDuty in each VPC, and automate blocking of malicious traffic.",
+        "text": "Send VPC Flow Logs from all 50 VPCs to one account, and analyze them centrally.",
         "correct": false,
-        "why": "GuardDuty detects threats, but it doesn't inspect or filter traffic inline."
+        "why": "Flow Logs record traffic after it happens. They don't inspect or block anything."
       },
       {
         "key": "B",
-        "text": "Add security group rules that deny traffic between the VPCs.",
+        "text": "Use AWS Firewall Manager to deploy Network Firewall endpoints into all 50 VPCs.",
         "correct": false,
-        "why": "Security groups support only allow rules, and they don't provide central inspection."
+        "why": "Firewall Manager makes the rollout easier, but there would still be a firewall in every VPC instead of one central inspection point."
       },
       {
         "key": "C",
@@ -1346,27 +1346,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on Amazon Macie for the bucket, and have Macie remove the personal information from the transcripts.",
+        "text": "Use Amazon Macie on the bucket, and have Macie redact the personal information it finds.",
         "correct": false,
         "why": "Macie discovers and reports sensitive data in S3, but it doesn't change or mask the contents of objects."
       },
       {
         "key": "B",
-        "text": "Encrypt the transcripts with an AWS KMS key, and give analysts permission to decrypt them.",
+        "text": "Use Amazon Comprehend to detect the dominant language and key phrases in each transcript.",
         "correct": false,
-        "why": "Encryption protects data at rest, but analysts who can decrypt would still see all the personal information."
+        "why": "Language and key phrase detection don't find or mask personal information."
       },
       {
         "key": "C",
-        "text": "Use an AWS Lambda function that calls Amazon Comprehend PII detection, and replace each detected entity before loading the transcripts.",
+        "text": "Use AWS Lambda with Amazon Comprehend PII detection, and mask each entity before loading.",
         "correct": true,
         "why": "Comprehend detects PII entities such as names, phone numbers and card numbers in text and returns their positions, so the function can mask them."
       },
       {
         "key": "D",
-        "text": "Put AWS WAF in front of the chat application to block messages that contain personal information.",
+        "text": "Use Amazon Textract to find the personal information in each transcript and mask it.",
         "correct": false,
-        "why": "WAF filters web requests for attacks. It isn't built to find and mask PII in stored text, and blocking customers' messages would break support."
+        "why": "Textract extracts text from scanned documents. The transcripts are already text, and Textract doesn't detect PII."
       }
     ],
     "explanation": {
@@ -1651,9 +1651,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Create AWS Budgets that filter costs by the CostCenter tag.",
+        "text": "Create a tag policy with CostCenter enforcement for the ec2:instance resource type.",
         "correct": false,
-        "why": "Budgets track spending. They don't prevent untagged launches."
+        "why": "Tag policies enforce allowed values when a tag is set, but they don't block launches that leave the tag out entirely."
       },
       {
         "key": "B",
@@ -1855,27 +1855,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Deploy AWS Managed Microsoft AD, and create a trust relationship with the on-premises Active Directory.",
+        "text": "Deploy AWS Managed Microsoft AD, and create a trust with the on-premises AD.",
         "correct": true,
         "why": "AWS Managed Microsoft AD is a real, AWS-managed Active Directory across two AZs, and a trust lets on-premises users access AWS resources with their existing accounts."
       },
       {
         "key": "B",
-        "text": "Install Active Directory domain controllers on EC2 instances in two Availability Zones, and join them to the on-premises domain.",
+        "text": "Run AD domain controllers on EC2 in two AZs, joined to the on-premises domain.",
         "correct": false,
         "why": "This works, but the company would run, patch and back up the domain controllers itself."
       },
       {
         "key": "C",
-        "text": "Create an Amazon Cognito user pool, and import the employees' accounts into it.",
+        "text": "Deploy AD Connector, and point it at the on-premises domain controllers.",
         "correct": false,
-        "why": "Cognito handles sign-in for web and mobile apps. It doesn't provide domain join, Kerberos or Group Policy for Windows servers."
+        "why": "AD Connector forwards sign-ins to on-premises AD but holds no directory in AWS, so domain join and Group Policy depend on the on-premises link."
       },
       {
         "key": "D",
-        "text": "Create IAM users for all employees, and use them to sign in to the Windows servers.",
+        "text": "Deploy Simple AD, and recreate the employees' accounts in it.",
         "correct": false,
-        "why": "IAM users control access to AWS APIs. They can't be used for Windows domain sign-in, Kerberos or Group Policy."
+        "why": "Simple AD is a basic directory that can't trust on-premises AD, so employees would need new accounts."
       }
     ],
     "explanation": {
@@ -2007,9 +2007,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Review Amazon Inspector findings for each role.",
+        "text": "Review IAM Access Analyzer external access findings for each role.",
         "correct": false,
-        "why": "Inspector finds software vulnerabilities, not unused permissions."
+        "why": "External access findings show resources shared outside the account, not which actions a role used."
       },
       {
         "key": "B",
@@ -2019,7 +2019,7 @@
       },
       {
         "key": "C",
-        "text": "Use IAM last accessed data and IAM Access Analyzer policy generation.",
+        "text": "Use IAM last accessed data and Access Analyzer policy generation.",
         "correct": true,
         "why": "Last accessed data shows what each role used, and Access Analyzer can generate a policy from actual activity."
       },
@@ -2058,9 +2058,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on GuardDuty by hand in each account, and invite each one to the security account.",
+        "text": "Set a delegated administrator for GuardDuty, and add existing accounts by hand.",
         "correct": false,
-        "why": "This doesn't scale and misses accounts created later."
+        "why": "This centralizes findings, but accounts created later won't be enabled unless someone adds them."
       },
       {
         "key": "B",
@@ -2076,7 +2076,7 @@
       },
       {
         "key": "D",
-        "text": "Set a delegated administrator for GuardDuty, and turn on auto-enable for members.",
+        "text": "Set a GuardDuty delegated administrator, and turn on auto-enable for members.",
         "correct": true,
         "why": "The delegated administrator sees all findings, and auto-enable covers existing and new accounts."
       }
@@ -2109,7 +2109,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Allow inbound traffic to the load balancer only from the CloudFront managed prefix list.",
+        "text": "Allow inbound traffic to the load balancer only from the CloudFront prefix list.",
         "correct": true,
         "why": "AWS keeps this prefix list of CloudFront's origin-facing addresses up to date, so only CloudFront can connect."
       },
@@ -2127,9 +2127,9 @@
       },
       {
         "key": "D",
-        "text": "Attach a second AWS WAF web ACL with the same rules to the load balancer.",
+        "text": "Add an AWS WAF rule on the load balancer that requires a secret custom header from CloudFront.",
         "correct": false,
-        "why": "This filters attacks at the load balancer too, but it doesn't block direct access at the network level."
+        "why": "A secret header works at the application layer, but the question asks for a network-level control. Traffic still reaches the load balancer."
       }
     ],
     "explanation": {
@@ -2210,9 +2210,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Create an IAM user in your account, and give its access keys to the partner.",
+        "text": "Add a topic policy that allows sns:Publish and sns:Subscribe for the partner's role ARN.",
         "correct": false,
-        "why": "Shared long-term credentials are a worse pattern than a resource policy for the partner's role."
+        "why": "This also lets the partner subscribe, which the requirement forbids."
       },
       {
         "key": "B",
@@ -2261,9 +2261,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on AWS Trusted Advisor alerts for sensitive data in S3.",
+        "text": "Configure Macie to send findings to AWS Security Hub, and review them each day.",
         "correct": false,
-        "why": "Trusted Advisor doesn't use Macie findings or move objects."
+        "why": "Security Hub collects the findings, but someone still has to move each object by hand."
       },
       {
         "key": "B",
@@ -2273,9 +2273,9 @@
       },
       {
         "key": "C",
-        "text": "Run Macie sensitive data discovery jobs more often.",
+        "text": "Configure a Macie allow list for credit card numbers, and run discovery jobs more often.",
         "correct": false,
-        "why": "More frequent jobs find data sooner, but they don't move objects or notify owners."
+        "why": "Allow lists tell Macie what to ignore. They don't move objects or notify owners."
       },
       {
         "key": "D",

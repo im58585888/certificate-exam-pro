@@ -112,7 +112,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A stateless web tier runs on Amazon EC2 in an Auto Scaling group. It needs at least 4 instances at all times for its baseline traffic and scales up to 40 instances during daily peaks. The application handles the loss of individual instances without errors. The company wants to minimize cost while guaranteeing the baseline capacity.",
+    "stem": "A stateless web tier runs on Amazon EC2 in an Auto Scaling group. It needs at least 4 instances at all times for its baseline traffic and scales up to 40 instances during daily peaks. The application handles the loss of individual instances without errors. The company wants to minimize cost while guaranteeing the baseline capacity. The instances run Amazon Linux 2023 and are deployed with AWS CloudFormation.",
     "prompt": "Which Auto Scaling configuration will meet these requirements MOST cost-effectively?",
     "options": [
       {
@@ -223,13 +223,13 @@
       },
       {
         "key": "B",
-        "text": "Switch the cluster to the Aurora I/O-Optimized storage configuration, which has no per-request I/O charges but higher instance and storage prices.",
+        "text": "Switch the cluster to the Aurora I/O-Optimized storage configuration, which has no charges for I/O requests.",
         "correct": true,
         "why": "When I/O is more than about 25% of Aurora spend, I/O-Optimized typically lowers the bill, and with no per-request I/O charges the cost becomes predictable."
       },
       {
         "key": "C",
-        "text": "Migrate the cluster to Aurora Serverless v2 with the Aurora Standard storage configuration and a minimum capacity of 0.5 ACUs.",
+        "text": "Migrate the cluster to Aurora Serverless v2 with the Aurora Standard storage configuration and a minimum of 0.5 ACUs.",
         "correct": false,
         "why": "Serverless v2 changes how compute is billed, but Aurora Standard still bills every I/O request, so the largest and most variable cost remains."
       },
@@ -615,10 +615,10 @@
       "noncurrent-versions",
       "lifecycle"
     ],
-    "difficulty": "medium",
+    "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "The storage cost of a versioned Amazon S3 bucket keeps rising, even though the number of current objects is stable. S3 Storage Lens shows terabytes of noncurrent object versions and incomplete multipart uploads left behind by failed large-file transfers.",
+    "stem": "The storage cost of a versioned Amazon S3 bucket keeps rising, even though the number and total size of current objects have been stable for months. The bucket receives large files from field offices over unreliable connections, and applications overwrite many objects each day. S3 Storage Lens shows that most of the stored bytes don't belong to current objects.",
     "prompt": "Which combination of actions will reduce the bucket's storage cost? (Select TWO.)",
     "options": [
       {
@@ -831,15 +831,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Set 30-day retention on each log group, export the logs to Amazon S3 regularly, and use S3 Lifecycle rules to move them to S3 Glacier Flexible Retrieval.",
+        "text": "Set 30-day retention on each log group, export the logs to Amazon S3, and transition them to S3 Glacier Flexible Retrieval.",
         "correct": true,
         "why": "By default, CloudWatch Logs never expire. Setting retention removes old data automatically, and an S3 Glacier class stores the yearly archive far more cheaply."
       },
       {
         "key": "B",
-        "text": "Keep the default retention setting, and move the log groups to the CloudWatch Logs Infrequent Access log class.",
+        "text": "Set 30-day retention on each log group, and move the log groups to the CloudWatch Logs Infrequent Access log class.",
         "correct": false,
-        "why": "The Infrequent Access class lowers ingestion cost, but with no retention set the stored logs, and the bill, keep growing forever."
+        "why": "The Infrequent Access class lowers ingestion cost, but with 30-day retention there is no 1-year archive, and keeping a year there costs more than Glacier."
       },
       {
         "key": "C",
@@ -849,9 +849,9 @@
       },
       {
         "key": "D",
-        "text": "Set 1-year retention on every log group, and use CloudWatch Logs Insights for both searches and audit requests.",
+        "text": "Set 1-year retention on every log group, and move the log groups to the CloudWatch Logs Infrequent Access log class.",
         "correct": false,
-        "why": "This meets compliance but keeps a full year in CloudWatch Logs storage, when only 30 days need to be searchable there."
+        "why": "This keeps a searchable year of logs, but CloudWatch Logs storage costs far more than an S3 Glacier archive that only needs retrieval within a day."
       }
     ],
     "explanation": {
@@ -932,9 +932,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Review the AWS Trusted Advisor cost optimization checks every week, and investigate any resources that it flags.",
+        "text": "Create an AWS Budgets cost budget for each service, with an alert when actual spend exceeds the previous month's total.",
         "correct": false,
-        "why": "Trusted Advisor flags idle or underused resources, but it doesn't detect sudden changes in spending."
+        "why": "Per-service budgets need a fixed amount set and maintained for every service, which is exactly the upkeep the company wants to avoid."
       },
       {
         "key": "B",
@@ -1091,7 +1091,7 @@
       },
       {
         "key": "B",
-        "text": "Update the launch template to launch instances in private subnets without public IPv4 addresses, and roll the Auto Scaling group.",
+        "text": "Update the launch template so instances launch without public IPv4 addresses, and refresh the Auto Scaling group.",
         "correct": true,
         "why": "AWS charges hourly for every public IPv4 address. Instances behind an ALB don't need them, so removing them saves money and reduces the attack surface."
       },
@@ -1103,9 +1103,9 @@
       },
       {
         "key": "D",
-        "text": "Replace each instance's public IPv4 address with an Elastic IP address that's kept when the instance stops.",
+        "text": "Replace each instance's public IPv4 address with an Elastic IP address that stays attached when the instance stops.",
         "correct": false,
-        "why": "Elastic IP addresses are public IPv4 addresses too and are billed the same way."
+        "why": "Elastic IP addresses are public IPv4 addresses too, so they're billed by the hour in the same way."
       }
     ],
     "explanation": {
@@ -1283,7 +1283,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A data team runs daily Apache Spark jobs on an Amazon EMR cluster with 1 primary node, 4 core nodes and 20 task nodes. The core nodes store HDFS data, and the task nodes only run computation. All nodes are On-Demand Instances. The team wants to reduce cost without risking cluster failure or loss of HDFS data.",
+    "stem": "A data team runs daily Apache Spark jobs on an Amazon EMR cluster with 1 primary node, 4 core nodes and 20 task nodes. The core nodes store HDFS data, and the task nodes only run computation. All nodes are On-Demand Instances. The team wants to reduce cost without risking cluster failure or loss of HDFS data. Job logs are written to Amazon S3, and the cluster runs in a private subnet.",
     "prompt": "Which purchasing strategy will meet these requirements MOST cost-effectively?",
     "options": [
       {
@@ -1498,25 +1498,25 @@
     "options": [
       {
         "key": "A",
-        "text": "Rewrite the ingestion code as AWS Lambda functions that call each vendor's API on a schedule.",
+        "text": "Rewrite the ingestion code as AWS Lambda functions that call each vendor's API on a schedule and write to Amazon S3.",
         "correct": false,
         "why": "This moves the code to Lambda, but the firm still maintains a separate integration for every vendor."
       },
       {
         "key": "B",
-        "text": "Set up AWS Transfer Family SFTP servers so that every vendor uploads its files to Amazon S3.",
+        "text": "Set up an AWS Transfer Family SFTP server so that every vendor uploads its daily files directly to Amazon S3.",
         "correct": false,
         "why": "Vendors would have to change how they deliver, and the firm pays for always-on SFTP endpoints and still manages each feed."
       },
       {
         "key": "C",
-        "text": "Use AWS DataSync to copy the files from each vendor to Amazon S3.",
+        "text": "Use AWS DataSync tasks on a schedule to copy each vendor's daily files from its source location to Amazon S3.",
         "correct": false,
         "why": "DataSync copies data from storage systems the firm can reach, such as NFS or SMB shares. It can't subscribe to vendor data products."
       },
       {
         "key": "D",
-        "text": "Subscribe to the vendors' data products in AWS Data Exchange, and export new revisions to the firm's S3 bucket automatically.",
+        "text": "Subscribe to the vendors' data products in AWS Data Exchange, and set up automatic exports of new revisions to S3.",
         "correct": true,
         "why": "Data Exchange lets the firm find, subscribe to and receive third-party data in one place, and new data can be exported to S3 automatically, which removes the custom ingestion code."
       }

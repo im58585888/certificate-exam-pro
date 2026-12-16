@@ -16,13 +16,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Add bucket policies that allow access from the private IP range of the instances' VPC.",
+        "text": "Store the access keys in AWS Secrets Manager with automatic rotation, and load them at startup.",
         "correct": false,
-        "why": "Bucket policies can't use a VPC CIDR as a principal, and network location isn't an identity."
+        "why": "This protects and rotates the keys, but the application still uses long-term IAM user credentials. Best practice is an IAM role with temporary credentials."
       },
       {
         "key": "B",
-        "text": "Store the access keys as a SecureString in Parameter Store, and load them when the application starts.",
+        "text": "Store the access keys as a SecureString in Parameter Store, and load them at startup.",
         "correct": false,
         "why": "The keys are still long-term credentials, and the instance needs credentials to read Parameter Store in the first place."
       },
@@ -34,7 +34,7 @@
       },
       {
         "key": "D",
-        "text": "Attach an IAM role with the required S3 permissions to the instances through an instance profile.",
+        "text": "Attach an IAM role with the required S3 permissions through an instance profile.",
         "correct": true,
         "why": "An instance profile supplies short-lived, automatically rotated credentials with nothing stored on disk."
       }
@@ -280,21 +280,21 @@
     "options": [
       {
         "key": "A",
-        "text": "Store the credentials in AWS Secrets Manager with managed rotation, and have the function read the secret at runtime.",
+        "text": "Store the credentials in AWS Secrets Manager with managed rotation, and read the secret at runtime.",
         "correct": true,
         "why": "Secrets Manager has built-in rotation for RDS that updates the secret and the database user, so there's no rotation code to write."
       },
       {
         "key": "B",
-        "text": "Turn on IAM database authentication, and rotate an IAM user's access keys every 30 days.",
+        "text": "Store the password as a SecureString in Parameter Store, and read it at runtime.",
         "correct": false,
-        "why": "Lambda should use its execution role, not IAM user keys, and IAM authentication needs code changes to generate tokens."
+        "why": "Parameter Store has no built-in rotation, so the team would have to build and schedule the rotation itself."
       },
       {
         "key": "C",
-        "text": "Store the password as a SecureString in Parameter Store, and write a scheduled Lambda function that changes it.",
+        "text": "Store the credentials in AWS Secrets Manager, and rotate them with a custom scheduled Lambda function.",
         "correct": false,
-        "why": "Parameter Store has no built-in rotation, so the team would have to write and maintain the rotation logic."
+        "why": "Secrets Manager is the right place, but a custom rotation function is more development effort than managed rotation."
       },
       {
         "key": "D",
@@ -384,27 +384,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Rely on AWS Shield Standard, which protects every account automatically.",
+        "text": "Rely on AWS Shield Standard, and add AWS WAF rate-based rules to the Application Load Balancers.",
         "correct": false,
-        "why": "Shield Standard is free and automatic, but it includes no expert response team or cost protection."
+        "why": "Shield Standard and WAF help absorb and filter attacks, but neither includes access to the Shield Response Team or cost protection for scaling charges."
       },
       {
         "key": "B",
-        "text": "Add AWS WAF rate-based rules to the Application Load Balancers.",
+        "text": "Subscribe to an AWS Business Support plan, and open a critical case during the next attack.",
         "correct": false,
-        "why": "Rate-based rules help against HTTP floods, but they don't provide expert response or billing protection."
+        "why": "Support plans give general technical help, not DDoS cost protection or dedicated DDoS experts."
       },
       {
         "key": "C",
-        "text": "Subscribe to AWS Shield Advanced, and add the load balancers and CloudFront distributions as protected resources.",
+        "text": "Subscribe to AWS Shield Advanced, and add the load balancers and distributions as protected resources.",
         "correct": true,
         "why": "Shield Advanced adds 24/7 access to the Shield Response Team and DDoS cost protection for protected resources."
       },
       {
         "key": "D",
-        "text": "Turn on Amazon GuardDuty to detect DDoS traffic and block it automatically.",
+        "text": "Use AWS Firewall Manager to apply AWS WAF rules to every load balancer and distribution.",
         "correct": false,
-        "why": "GuardDuty detects threats from logs. It doesn't block DDoS traffic or provide cost protection."
+        "why": "Firewall Manager applies WAF rules centrally, but WAF doesn't include DDoS experts or cost protection."
       }
     ],
     "explanation": {
@@ -546,21 +546,21 @@
       },
       {
         "key": "B",
-        "text": "Assign an Elastic IP address to the RDS instance so that the application tier can use a fixed address.",
+        "text": "Allow inbound TCP 5432 on the database security group from the CIDR range of the public subnets.",
         "correct": false,
-        "why": "RDS instances don't use Elastic IP addresses, and applications should connect through the RDS endpoint name."
+        "why": "The public subnets hold the web tier and load balancer, not the application tier, so the wrong tier would get access."
       },
       {
         "key": "C",
-        "text": "Allow inbound TCP 5432 on the database security group from 0.0.0.0/0, and rely on the database password.",
+        "text": "Add a network ACL rule to the database subnets that denies all inbound traffic from the internet.",
         "correct": false,
-        "why": "This opens the port to any source that can reach it, when the network layer should block traffic first."
+        "why": "This helps, but on its own it doesn't stop other resources in the VPC connecting, and the database could still be publicly accessible."
       },
       {
         "key": "D",
-        "text": "Place the RDS instance in a public subnet, and add a network ACL rule that denies internet traffic.",
+        "text": "Place the RDS instance in a public subnet, and turn off public accessibility on the instance.",
         "correct": false,
-        "why": "This makes the database public and relies on one NACL entry, which is fragile and easy to get wrong."
+        "why": "Turning off public accessibility helps, but a database belongs in private subnets so it never has a route from the internet."
       },
       {
         "key": "E",
@@ -706,9 +706,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Create IAM users in each account, and sync their passwords from Active Directory each night with a script.",
+        "text": "Use IAM Identity Center with its built-in identity store, and recreate the employees as users.",
         "correct": false,
-        "why": "This creates thousands of IAM users with long-term credentials and a custom sync script to run."
+        "why": "This works but duplicates 3,000 identities and doesn't use AD group membership, so permissions aren't managed through AD."
       },
       {
         "key": "B",
@@ -718,9 +718,9 @@
       },
       {
         "key": "C",
-        "text": "Create Amazon Cognito user pools that federate with Active Directory for each account.",
+        "text": "Use Amazon Cognito user pools that federate with Active Directory, one for each account.",
         "correct": false,
-        "why": "Cognito is built for customer sign-in to your own applications, not workforce access to AWS accounts."
+        "why": "Cognito handles sign-in for customer-facing apps. It doesn't give employees access to AWS accounts."
       },
       {
         "key": "D",

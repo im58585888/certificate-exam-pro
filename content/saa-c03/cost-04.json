@@ -427,21 +427,21 @@
       },
       {
         "key": "B",
-        "text": "Change the hot data nodes to larger instance types with gp3 storage, and use fewer of them.",
+        "text": "Move indexes older than 7 days to fewer, larger hot data nodes that use gp3 EBS volumes instead of instance storage.",
         "correct": false,
         "why": "This changes the storage price a little but keeps all 90 days on expensive hot storage."
       },
       {
         "key": "C",
-        "text": "Take daily snapshots to Amazon S3, and keep only the last 7 days of indexes on the domain.",
+        "text": "Take daily manual snapshots to Amazon S3, delete indexes older than 7 days, and restore snapshots when needed.",
         "correct": false,
-        "why": "Snapshotted indexes can't be searched until they're restored, which is too slow and laborious for regular queries."
+        "why": "Restoring snapshots before every search of older logs is slow and manual, so the older logs aren't directly searchable."
       },
       {
         "key": "D",
-        "text": "Export logs older than 7 days to Amazon S3, and then delete them from the domain.",
+        "text": "Use Index State Management policies to delete indexes older than 7 days after exporting them to Amazon S3.",
         "correct": false,
-        "why": "Exported logs can't be searched in OpenSearch without extra work to load them back."
+        "why": "Once deleted from the domain, the older logs can no longer be searched in OpenSearch."
       }
     ],
     "explanation": {
@@ -673,21 +673,21 @@
     "options": [
       {
         "key": "A",
-        "text": "Store the static files on an Amazon EFS file system that all instances mount.",
+        "text": "Move the static files to an Amazon EFS file system that all instances mount, and reduce the EC2 fleet.",
         "correct": false,
         "why": "EFS adds storage cost, and the instances still have to serve all the static traffic."
       },
       {
         "key": "B",
-        "text": "Serve the static assets from Amazon S3 through Amazon CloudFront, and reduce the size of the EC2 fleet.",
+        "text": "Serve the static assets from Amazon S3 through Amazon CloudFront, and reduce the EC2 fleet.",
         "correct": true,
         "why": "Moving static content to S3 and CloudFront takes most of the load off EC2, so far fewer instances are needed, and edge caching speeds up delivery."
       },
       {
         "key": "C",
-        "text": "Purchase Reserved Instances for all 30 instances to lower their hourly price.",
+        "text": "Purchase Compute Savings Plans that cover all 30 instances to lower their hourly price.",
         "correct": false,
-        "why": "This discounts an oversized fleet instead of shrinking it."
+        "why": "Savings Plans cut the hourly rate, but the fleet stays the same size. Offloading 70% of the traffic lets the fleet shrink, which saves more."
       },
       {
         "key": "D",
@@ -823,19 +823,19 @@
     "options": [
       {
         "key": "A",
-        "text": "Move the writer to a provisioned Aurora instance sized for the steady load, and purchase Reserved Instances for it.",
+        "text": "Move the writer to a provisioned instance sized for the steady load, and buy Reserved Instances for it.",
         "correct": true,
         "why": "For steady, predictable load, provisioned instances with Reserved Instances are usually cheaper than paying per ACU-hour for constant capacity."
       },
       {
         "key": "B",
-        "text": "Lower the cluster's maximum capacity setting to 32 ACUs so that the cost can't go above that level.",
+        "text": "Lower the cluster's maximum capacity setting to 32 ACUs so that its hourly cost can't go above that level.",
         "correct": false,
         "why": "A lower maximum would starve the database below the 64 ACUs it needs, which hurts performance."
       },
       {
         "key": "C",
-        "text": "Add Aurora Serverless v2 readers to the cluster, and send more of the queries to them.",
+        "text": "Add Aurora Serverless v2 readers to the cluster, and send more of the read queries to the reader endpoint.",
         "correct": false,
         "why": "Extra readers add ACU-hours of their own and don't make the writer's steady load any cheaper."
       },
@@ -1385,13 +1385,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Save and share Cost Explorer reports for each team with filters for each application and environment.",
+        "text": "Use AWS Cost Explorer with cost allocation tags and saved reports for each application and environment.",
         "correct": false,
         "why": "These are the Cost Explorer views the team has outgrown, and they don't provide line-item, resource-level data."
       },
       {
         "key": "B",
-        "text": "Create AWS Budgets reports for each application, and email them to the team every day.",
+        "text": "Create AWS Budgets reports for each application and environment, and deliver them to the team daily.",
         "correct": false,
         "why": "Budgets reports track spending against budgets. They don't provide detailed line items for custom analysis."
       },
@@ -1403,7 +1403,7 @@
       },
       {
         "key": "D",
-        "text": "Create an AWS CloudTrail Lake event data store, and query it to work out what each application costs.",
+        "text": "Create an AWS CloudTrail Lake event data store, and query API activity to work out each application's cost.",
         "correct": false,
         "why": "CloudTrail records API activity, not billing line items or costs."
       }
@@ -1523,6 +1523,273 @@
         {
           "title": "Columnar storage formats (Amazon Athena)",
           "url": "https://docs.aws.amazon.com/athena/latest/ug/columnar-storage.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-cost-101",
+    "domain": "cost",
+    "topic": "Cost Visibility",
+    "tags": [
+      "cost-explorer-api",
+      "forecast",
+      "automation"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A company is building an internal tool that generates custom reports on its AWS usage. The tool must retrieve cost and usage data for specific services programmatically and also forecast next month's costs for those services.",
+    "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use AWS Budgets reports for each service, and deliver them to an Amazon SQS queue that the tool reads.",
+        "correct": false,
+        "why": "Budgets reports are delivered by email, not to SQS, and they summarize budgets rather than returning detailed usage data."
+      },
+      {
+        "key": "B",
+        "text": "Download the Cost Explorer CSV reports each day, and calculate the forecast with AWS Budgets.",
+        "correct": false,
+        "why": "Downloading CSV files is manual, and Budgets tracks spending against limits rather than returning forecasts to an application."
+      },
+      {
+        "key": "C",
+        "text": "Call the AWS Cost Explorer API with GetCostAndUsage and GetCostForecast, using pagination for large results.",
+        "correct": true,
+        "why": "The Cost Explorer API returns filtered cost and usage data and forecasts directly to the tool, with no files or pipelines to maintain."
+      },
+      {
+        "key": "D",
+        "text": "Configure AWS Budgets to send cost data for each service to the tool through Amazon SNS.",
+        "correct": false,
+        "why": "Budgets sends alerts when thresholds are crossed. It doesn't send cost data on demand."
+      }
+    ],
+    "explanation": {
+      "answer": "The AWS Cost Explorer API gives programmatic access to the same data as the Cost Explorer console: GetCostAndUsage for historical costs filtered and grouped by service, account or tag, and GetCostForecast for forecasts. Results are paginated, and each request has a small charge. For line-item detail at scale, use AWS Data Exports (CUR 2.0) with Athena instead.",
+      "concept": "Cost Explorer API: on-demand queries and forecasts. Data Exports: bulk line items in S3. Budgets: thresholds and alerts.",
+      "examTip": "'Programmatically access and forecast costs' means the Cost Explorer API.",
+      "references": [
+        {
+          "title": "AWS Cost Explorer API",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-api.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-cost-102",
+    "domain": "cost",
+    "topic": "Savings Plans",
+    "tags": [
+      "compute-savings-plans",
+      "coverage"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "A company spends steadily on Amazon EC2, AWS Fargate, AWS Lambda, Amazon RDS and Amazon DynamoDB. The finance team plans to buy a 3-year Compute Savings Plan and wants to know which other usage, besides EC2, the plan will discount.",
+    "prompt": "Which TWO services will the Compute Savings Plan apply to? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "AWS Fargate",
+        "correct": true,
+        "why": "Compute Savings Plans apply to Fargate tasks on Amazon ECS and Amazon EKS."
+      },
+      {
+        "key": "B",
+        "text": "AWS Lambda",
+        "correct": true,
+        "why": "Compute Savings Plans apply to Lambda duration and provisioned concurrency."
+      },
+      {
+        "key": "C",
+        "text": "Amazon RDS",
+        "correct": false,
+        "why": "RDS is covered by Database Savings Plans or RDS Reserved Instances, not Compute Savings Plans."
+      },
+      {
+        "key": "D",
+        "text": "Amazon DynamoDB",
+        "correct": false,
+        "why": "DynamoDB discounts come from reserved capacity or Database Savings Plans, not Compute Savings Plans."
+      },
+      {
+        "key": "E",
+        "text": "Amazon Redshift",
+        "correct": false,
+        "why": "Redshift uses its own reserved nodes, not Compute Savings Plans."
+      }
+    ],
+    "explanation": {
+      "answer": "Compute Savings Plans give up to about 66% off in exchange for an hourly spend commitment, and they apply automatically to EC2 (any family, size, AZ, Region, OS or tenancy), Fargate and Lambda. EC2 Instance Savings Plans give deeper discounts but only for one instance family in one Region. Databases use separate options such as Database Savings Plans and Reserved Instances.",
+      "concept": "Compute Savings Plans = EC2 + Fargate + Lambda. Everything else has its own commitment model.",
+      "examTip": "'One commitment across EC2, Fargate and Lambda' means a Compute Savings Plan.",
+      "references": [
+        {
+          "title": "What are Savings Plans?",
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-cost-103",
+    "domain": "cost",
+    "topic": "Network Costs",
+    "tags": [
+      "data-transfer",
+      "inter-az",
+      "internet-egress"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "A company is reviewing its data transfer charges for a web application in one AWS Region. The application receives uploads from the internet, serves downloads to users, and runs EC2 instances in two Availability Zones that call each other over private IP addresses.",
+    "prompt": "Which TWO types of traffic are charged for data transfer? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Data uploaded from the internet to the EC2 instances.",
+        "correct": false,
+        "why": "Data transferred in from the internet is free."
+      },
+      {
+        "key": "B",
+        "text": "Data sent from the EC2 instances to users on the internet.",
+        "correct": true,
+        "why": "Data transfer out to the internet is charged per GB, with tiered pricing."
+      },
+      {
+        "key": "C",
+        "text": "Data sent between EC2 instances in different Availability Zones.",
+        "correct": true,
+        "why": "Traffic between AZs in the same Region is charged in each direction."
+      },
+      {
+        "key": "D",
+        "text": "Data sent between EC2 instances in the same AZ over private IP addresses.",
+        "correct": false,
+        "why": "Traffic between instances in the same AZ over private IP addresses is free."
+      },
+      {
+        "key": "E",
+        "text": "Data read from Amazon S3 in the same Region through an S3 gateway endpoint.",
+        "correct": false,
+        "why": "Transfers between S3 and EC2 in the same Region are free, and gateway endpoints have no charge."
+      }
+    ],
+    "explanation": {
+      "answer": "In AWS, data coming in from the internet is free, data going out to the internet is charged, and data moving between Availability Zones is charged in each direction. Traffic within one AZ over private IPs and traffic between EC2 and S3 in the same Region are free. NAT gateways add a per-GB processing charge, which is why gateway endpoints for S3 and DynamoDB are a common saving.",
+      "concept": "Remember: in = free, out = paid, cross-AZ = paid both ways, same AZ private = free.",
+      "examTip": "To cut transfer costs, keep chatty traffic in one AZ, use CloudFront for downloads, and use gateway endpoints for S3.",
+      "references": [
+        {
+          "title": "Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-cost-104",
+    "domain": "cost",
+    "topic": "EC2 Pricing",
+    "tags": [
+      "reserved-instances",
+      "regional-scope",
+      "flexibility"
+    ],
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A company bought Standard Reserved Instances with zonal scope for 10 m6i.xlarge Linux instances in us-east-1a. After a re-architecture, the workload now runs as 5 m6i.2xlarge instances spread across us-east-1a, us-east-1b and us-east-1c, and the bill shows the reservations aren't being applied.",
+    "prompt": "Which solution will restore the discount with the LEAST cost?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Sell the Reserved Instances on the Reserved Instance Marketplace, and buy new zonal reservations in each AZ.",
+        "correct": false,
+        "why": "This works but loses money on the sale and needs new purchases. Changing the scope is free."
+      },
+      {
+        "key": "B",
+        "text": "Modify the Reserved Instances to Regional scope.",
+        "correct": true,
+        "why": "Regional Linux RIs apply across all AZs in the Region and are size-flexible within the family, so 10 xlarge reservations cover 5 2xlarge instances."
+      },
+      {
+        "key": "C",
+        "text": "Exchange the Standard Reserved Instances for Convertible Reserved Instances.",
+        "correct": false,
+        "why": "Standard RIs can't be exchanged. Only Convertible RIs can be exchanged."
+      },
+      {
+        "key": "D",
+        "text": "Move all 5 instances back to us-east-1a so the zonal reservations apply.",
+        "correct": false,
+        "why": "This restores the discount but gives up the high availability of running in three AZs."
+      }
+    ],
+    "explanation": {
+      "answer": "Zonal Reserved Instances reserve capacity in one AZ and apply only to the exact instance type there. Regional Reserved Instances don't reserve capacity, but they apply to usage in any AZ in the Region and, for Linux/Unix with default tenancy, they're size-flexible within the instance family based on normalization factors (2xlarge = 2 × xlarge). You can modify Standard RIs between zonal and regional scope at no cost.",
+      "concept": "Standard RIs: can modify scope, AZ and size within a family; can't exchange. Convertible RIs: can exchange for different families, OS or tenancy.",
+      "examTip": "'RIs not applying after moving AZs or sizes' means change the scope to Regional.",
+      "references": [
+        {
+          "title": "Regional and zonal Reserved Instances (scope)",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-cost-105",
+    "domain": "cost",
+    "topic": "S3 Storage Classes",
+    "tags": [
+      "intelligent-tiering",
+      "small-objects"
+    ],
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A company moved a bucket of 500 million objects into S3 Intelligent-Tiering to save money. Most objects are between 4 KB and 40 KB and haven't been read in months, but the storage bill barely changed, and the monthly monitoring charge is small.",
+    "prompt": "What is the MOST likely reason?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Intelligent-Tiering moves objects only after 180 days without access.",
+        "correct": false,
+        "why": "Objects move to the Infrequent Access tier after 30 days without access, and to Archive Instant Access after 90 days."
+      },
+      {
+        "key": "B",
+        "text": "Objects smaller than 128 KB aren't monitored and always stay in the Frequent Access tier.",
+        "correct": true,
+        "why": "Small objects aren't eligible for automatic tiering, so they're billed at Frequent Access rates (without a monitoring fee)."
+      },
+      {
+        "key": "C",
+        "text": "Intelligent-Tiering requires a lifecycle rule before it can move objects between tiers.",
+        "correct": false,
+        "why": "Intelligent-Tiering moves objects between its access tiers automatically, with no lifecycle rule."
+      },
+      {
+        "key": "D",
+        "text": "The objects were encrypted with SSE-KMS, which prevents tiering.",
+        "correct": false,
+        "why": "Encryption doesn't affect Intelligent-Tiering's automatic movement between tiers."
+      }
+    ],
+    "explanation": {
+      "answer": "S3 Intelligent-Tiering monitors access and moves objects of 128 KB or larger between Frequent, Infrequent (after 30 days) and Archive Instant Access (after 90 days) tiers, plus optional archive tiers. Objects smaller than 128 KB aren't monitored, don't pay the monitoring fee, and are always charged at the Frequent Access tier rate. For many tiny, cold objects, combining them into larger objects or using a lifecycle rule to another class (after checking minimum size and duration charges) works better.",
+      "concept": "Small-object gotchas: Intelligent-Tiering ignores objects under 128 KB, and Standard-IA and Glacier Instant Retrieval bill a 128 KB minimum per object.",
+      "examTip": "'Moved to Intelligent-Tiering but no savings, objects are tiny' means the 128 KB threshold.",
+      "references": [
+        {
+          "title": "How S3 Intelligent-Tiering works",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
         }
       ]
     }

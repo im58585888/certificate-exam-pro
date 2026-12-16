@@ -12,6 +12,33 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-15",
+    exams: ["saa-c03"],
+    title: "SAA-C03 answer choices rewritten to match the real exam",
+    body: "We compared our SAA-C03 questions with the style of the real exam and rewrote 127 of them. The correct answer is no longer usually the longest or most detailed choice, obviously wrong choices were replaced with near misses (the right service with the wrong setting, or a plausible approach that misses one requirement), and stems that named the cause outright now describe symptoms instead. Some hard questions also include realistic details that don't affect the answer, as the real exam does. We also added 24 new questions on common exam traps, most of them Select TWO: IAM database authentication, encrypting an existing RDS database, cross-Region snapshot copies, network ACL deny rules, how SCPs work, S3 Block Public Access, CloudTrail data events, Multi-AZ versus read replicas, Auto Scaling ELB health checks, replication prerequisites, SQS visibility timeouts, NLB cross-zone load balancing, alias records, EC2 hibernation, Enhanced Monitoring, Memcached, local secondary indexes, Aurora Auto Scaling, cluster placement groups, the Cost Explorer API, Compute Savings Plans, data transfer pricing, Reserved Instance scope and S3 Intelligent-Tiering's 128 KB minimum. No answer keys changed.",
+    questionIds: [
+      "saa-cost-005 saa-cost-009 saa-cost-013 saa-cost-015 saa-cost-023 saa-cost-027 saa-cost-029 saa-cost-032",
+      "saa-cost-036 saa-cost-040 saa-cost-046 saa-cost-058 saa-cost-079 saa-cost-084 saa-cost-087 saa-cost-098",
+      "saa-perf-011 saa-perf-014 saa-perf-015 saa-perf-017 saa-perf-022 saa-perf-024 saa-perf-026 saa-perf-031",
+      "saa-perf-034 saa-perf-036 saa-perf-041 saa-perf-044 saa-perf-048 saa-perf-049 saa-perf-050 saa-perf-052",
+      "saa-perf-062 saa-perf-064 saa-perf-067 saa-perf-069 saa-perf-070 saa-perf-078 saa-perf-079 saa-perf-092",
+      "saa-perf-094 saa-perf-109 saa-perf-110 saa-perf-115 saa-perf-121 saa-perf-123 saa-res-002 saa-res-005",
+      "saa-res-009 saa-res-015 saa-res-021 saa-res-022 saa-res-029 saa-res-030 saa-res-040 saa-res-046",
+      "saa-res-050 saa-res-051 saa-res-057 saa-res-061 saa-res-074 saa-res-076 saa-res-078 saa-res-082",
+      "saa-res-083 saa-res-085 saa-res-086 saa-res-088 saa-res-090 saa-res-095 saa-res-098 saa-res-099",
+      "saa-res-108 saa-res-112 saa-res-115 saa-res-116 saa-res-122 saa-res-124 saa-res-129 saa-res-133",
+      "saa-sec-001 saa-sec-006 saa-sec-008 saa-sec-011 saa-sec-014 saa-sec-016 saa-sec-019 saa-sec-028",
+      "saa-sec-030 saa-sec-034 saa-sec-038 saa-sec-044 saa-sec-047 saa-sec-049 saa-sec-054 saa-sec-058",
+      "saa-sec-059 saa-sec-060 saa-sec-064 saa-sec-067 saa-sec-070 saa-sec-077 saa-sec-081 saa-sec-087",
+      "saa-sec-093 saa-sec-097 saa-sec-100 saa-sec-101 saa-sec-102 saa-sec-104 saa-sec-105 saa-sec-107",
+      "saa-sec-108 saa-sec-114 saa-sec-116 saa-sec-120 saa-sec-123 saa-sec-130 saa-sec-134 saa-sec-138",
+      "saa-sec-140 saa-sec-141 saa-sec-143 saa-sec-144 saa-sec-145 saa-sec-147 saa-sec-148 saa-cost-101",
+      "saa-cost-102 saa-cost-103 saa-cost-104 saa-cost-105 saa-perf-126 saa-perf-127 saa-perf-128 saa-perf-129",
+      "saa-perf-130 saa-perf-131 saa-res-134 saa-res-135 saa-res-136 saa-res-137 saa-res-138 saa-res-139",
+      "saa-sec-151 saa-sec-152 saa-sec-153 saa-sec-154 saa-sec-155 saa-sec-156 saa-sec-157",
+    ],
+  },
+  {
     date: "2026-12-08",
     exams: ["saa-c03"],
     title: "SAA-C03 checked against AWS's in-scope and out-of-scope service lists",

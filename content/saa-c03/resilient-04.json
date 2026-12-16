@@ -178,13 +178,13 @@
       },
       {
         "key": "C",
-        "text": "Create an Amazon EventBridge pipe with the queue as the source, a filter, the Lambda enrichment and the workflow as the target.",
+        "text": "Create an EventBridge pipe with the queue as source, a filter, Lambda enrichment and the workflow as target.",
         "correct": true,
         "why": "Pipes poll the source, filter and enrich events, and deliver them to a target, with no glue code."
       },
       {
         "key": "D",
-        "text": "Configure an SQS event source mapping with a filter that invokes a Lambda function for each message.",
+        "text": "Configure an SQS event source mapping with a filter that invokes a Lambda function to start each workflow.",
         "correct": false,
         "why": "Filtering is supported, but the function must still call the enrichment and start the workflows itself."
       }
@@ -322,7 +322,7 @@
       },
       {
         "key": "B",
-        "text": "Send each message with a 600-second delay.",
+        "text": "Send each message with a DelaySeconds value of 600 on the existing queue.",
         "correct": true,
         "why": "SQS can keep messages hidden from consumers for up to 15 minutes after they're sent, so 10 minutes is within the limit."
       },
@@ -334,9 +334,9 @@
       },
       {
         "key": "D",
-        "text": "Create a one-time Amazon EventBridge Scheduler schedule for each email.",
+        "text": "Set the queue's delivery delay to 15 minutes, the maximum for Amazon SQS.",
         "correct": false,
-        "why": "This works, but a schedule per email is more complex than SQS's built-in delay."
+        "why": "A 15-minute queue delay would send every email 15 minutes later, not 10."
       }
     ],
     "explanation": {
@@ -367,7 +367,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Simple routing, with one record that contains both environments' IP addresses.",
+        "text": "Simple routing, with one record that holds both environments' IP addresses.",
         "correct": false,
         "why": "Simple routing can't set percentages or shift traffic in a controlled way."
       },
@@ -379,7 +379,7 @@
       },
       {
         "key": "C",
-        "text": "Weighted routing, with a record for each environment whose weights are adjusted over time.",
+        "text": "Weighted routing, with a record for each environment and weights adjusted over time.",
         "correct": true,
         "why": "Weights split DNS answers by percentage, so changing them shifts traffic gradually, and setting AWS to 0 rolls back."
       },
@@ -830,9 +830,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Move the cache to one larger node with no replicas.",
+        "text": "Turn off cluster mode, and move to the largest node type with two read replicas.",
         "correct": false,
-        "why": "Scaling up has limits and leaves a single point of failure."
+        "why": "Bigger nodes and replicas add memory and read capacity, but every write still goes to one primary."
       },
       {
         "key": "B",
@@ -842,7 +842,7 @@
       },
       {
         "key": "C",
-        "text": "Turn on cluster mode with several shards, each with replicas in other Availability Zones.",
+        "text": "Turn on cluster mode with several shards, each with replicas in other AZs.",
         "correct": true,
         "why": "Cluster mode spreads keys across shards, scaling memory and writes, while replicas in each shard provide failover."
       },
@@ -1032,7 +1032,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Use Amazon Data Lifecycle Manager for the EBS volumes and the RDS databases.",
+        "text": "Use Amazon Data Lifecycle Manager for EBS, and automated RDS backups for the databases.",
         "correct": false,
         "why": "Data Lifecycle Manager handles EBS snapshots and AMIs only, not VMware or RDS."
       },
@@ -1044,15 +1044,15 @@
       },
       {
         "key": "C",
-        "text": "Use AWS Backup, with AWS Backup gateway deployed on premises for the VMware virtual machines.",
+        "text": "Use AWS Backup, with an AWS Backup gateway on premises for the VMware VMs.",
         "correct": true,
         "why": "AWS Backup protects on-premises VMware through Backup gateway and AWS services with the same plans, vaults and reports."
       },
       {
         "key": "D",
-        "text": "Use AWS Elastic Disaster Recovery for all the servers and databases.",
+        "text": "Use AWS Backup for the EC2 and RDS resources, and VMware's own tools on premises.",
         "correct": false,
-        "why": "Elastic Disaster Recovery replicates servers for recovery. It isn't a backup service with policies and retention for RDS."
+        "why": "This covers AWS well, but the on-premises VMs would still be managed separately, so there's no single service with common policies."
       }
     ],
     "explanation": {
@@ -1185,7 +1185,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An Amazon ECS cluster on EC2 sometimes can't place new tasks during traffic spikes because the underlying Auto Scaling group doesn't add instances quickly enough. Engineers currently scale the Auto Scaling group by hand.",
+    "stem": "An Amazon ECS cluster on EC2 sometimes can't place new tasks during traffic spikes because the underlying Auto Scaling group doesn't add instances quickly enough. Engineers currently scale the Auto Scaling group by hand. The container images are stored in Amazon ECR and scanned on push.",
     "prompt": "Which solution will make ECS scale the cluster's EC2 capacity automatically to fit the tasks that need placing?",
     "options": [
       {
@@ -1241,13 +1241,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Move to larger node types in the same AZ so that each node can run more pods.",
+        "text": "Run nodes in several AZs in a fixed-size node group, and spread pods across AZs.",
         "correct": false,
-        "why": "Larger nodes add capacity, but the application still depends on a single AZ."
+        "why": "Spreading across AZs fixes the AZ risk, but a fixed-size group still leaves pods pending during peaks."
       },
       {
         "key": "B",
-        "text": "Run nodes in several AZs with node autoscaling, such as Karpenter, and spread pods across AZs.",
+        "text": "Run nodes in several AZs with node autoscaling, such as Karpenter, and spread pods.",
         "correct": true,
         "why": "Nodes in several AZs survive an AZ failure, autoscaling adds nodes for pending pods, and spreading keeps replicas in different AZs."
       },
@@ -1543,9 +1543,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Create Amazon Route 53 health checks for the website's home page.",
+        "text": "Create Amazon Route 53 health checks with string matching on the checkout page.",
         "correct": false,
-        "why": "Health checks confirm that an endpoint responds, not that a multi-step login and checkout works."
+        "why": "A health check can confirm that one page loads and contains text, but it can't sign in and walk through the checkout steps."
       },
       {
         "key": "B",
@@ -1561,7 +1561,7 @@
       },
       {
         "key": "D",
-        "text": "Create Amazon CloudWatch Synthetics canaries that script the login and checkout flows.",
+        "text": "Create Amazon CloudWatch Synthetics canaries that script login and checkout.",
         "correct": true,
         "why": "Canaries run scripted browser or API journeys on a schedule and alarm on failures before customers notice."
       }
@@ -1650,7 +1650,7 @@
       },
       {
         "key": "B",
-        "text": "Turn on predictive scaling for the Auto Scaling group, and keep a dynamic scaling policy.",
+        "text": "Turn on predictive scaling for the group, and keep a dynamic scaling policy.",
         "correct": true,
         "why": "Predictive scaling learns recurring patterns and adds capacity in advance, adjusting as patterns shift, while dynamic scaling handles the rest."
       },
@@ -1896,9 +1896,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Make every infrastructure change by hand so that engineers keep full control.",
+        "text": "Automate change by deploying all infrastructure through templates and pipelines.",
         "correct": false,
-        "why": "The reliability pillar recommends managing change through automation."
+        "why": "Managing change through automation is a reliability principle, but it doesn't address the guessed capacity or the untested recovery the CTO found."
       },
       {
         "key": "B",
@@ -1914,15 +1914,15 @@
       },
       {
         "key": "D",
-        "text": "Run everything in a single Availability Zone to keep the design simple.",
+        "text": "Scale horizontally to spread load across many small resources.",
         "correct": false,
-        "why": "One AZ creates a single point of failure, which goes against the reliability principles."
+        "why": "Horizontal scaling reduces the impact of one failure, but on its own it doesn't stop guessing capacity or test recovery."
       },
       {
         "key": "E",
-        "text": "Use the largest instance types available to leave plenty of headroom.",
+        "text": "Automatically recover from failure by monitoring business KPIs.",
         "correct": false,
-        "why": "This is more guessing that wastes money, and it doesn't validate recovery."
+        "why": "Automatic recovery is a reliability principle, but it isn't proven until it's tested, and it doesn't fix guessed capacity."
       }
     ],
     "explanation": {
@@ -2106,27 +2106,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Email a ZIP file of the code to each team after every change.",
+        "text": "Publish the application as products in AWS Service Catalog portfolios shared with each account.",
         "correct": false,
-        "why": "Manual copies are exactly how teams drift apart and miss fixes."
+        "why": "Service Catalog can share approved CloudFormation products, but it's a governance tool. The Serverless Application Repository is built for versioned, reusable serverless apps."
       },
       {
         "key": "B",
-        "text": "Store the code in an S3 bucket, and ask each team to rebuild the stack by hand.",
+        "text": "Store the SAM template in a shared S3 bucket, and have each team deploy it with the SAM CLI.",
         "correct": false,
-        "why": "Teams would still rebuild and change the application themselves, with no versioning or standard deployment."
+        "why": "Teams could still change their copy, and there's no central versioning or one-click deployment."
       },
       {
         "key": "C",
-        "text": "Package the application with AWS SAM, and publish versions to the AWS Serverless Application Repository shared with the organization.",
+        "text": "Package the app with AWS SAM, and publish versions to the Serverless Application Repository.",
         "correct": true,
         "why": "The Serverless Application Repository stores versioned serverless apps, can be shared privately with accounts or an organization, and deploys each app with its own parameters."
       },
       {
         "key": "D",
-        "text": "Copy the platform team's Lambda functions into every account with a weekly AWS Backup job.",
+        "text": "Deploy the application to every account with CloudFormation StackSets that point to one S3 bucket.",
         "correct": false,
-        "why": "AWS Backup protects data and resources. It isn't a way to publish and deploy application versions."
+        "why": "StackSets push the same stack everywhere, but teams can't choose their own parameters and versions the way repository consumers can."
       }
     ],
     "explanation": {
@@ -2137,6 +2137,340 @@
         {
           "title": "What is the AWS Serverless Application Repository?",
           "url": "https://docs.aws.amazon.com/serverlessrepo/latest/devguide/what-is-serverlessrepo.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-134",
+    "domain": "resilient",
+    "topic": "RDS High Availability",
+    "tags": [
+      "rds-multi-az",
+      "read-replicas",
+      "reporting"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "An order system uses an Amazon RDS for MySQL Multi-AZ DB instance deployment. A new reporting workload runs heavy read-only queries every hour, and the database's CPU spikes during those hours, slowing down orders. The team assumed the Multi-AZ standby would absorb the reports.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Point the reporting queries at the Multi-AZ standby instance's endpoint.",
+        "correct": false,
+        "why": "In a Multi-AZ DB instance deployment, the standby doesn't serve any traffic, and it has no endpoint of its own."
+      },
+      {
+        "key": "B",
+        "text": "Create a read replica of the DB instance.",
+        "correct": true,
+        "why": "A read replica receives changes asynchronously and can serve read-only queries, so reports no longer load the primary."
+      },
+      {
+        "key": "C",
+        "text": "Point the reporting queries at the read replica's endpoint.",
+        "correct": true,
+        "why": "Reports must be sent to the replica explicitly. The primary endpoint still goes to the writer."
+      },
+      {
+        "key": "D",
+        "text": "Turn on Multi-AZ for the read replica so it can accept writes from the order system.",
+        "correct": false,
+        "why": "Multi-AZ improves the replica's availability, but read replicas are read-only."
+      },
+      {
+        "key": "E",
+        "text": "Increase the backup retention period so reports can run against automated backups.",
+        "correct": false,
+        "why": "Automated backups can't be queried. You'd have to restore them to a new instance first."
+      }
+    ],
+    "explanation": {
+      "answer": "A Multi-AZ DB instance deployment keeps a synchronous standby in another AZ purely for failover; it doesn't serve reads. To offload read traffic, create one or more read replicas (asynchronous) and send read-only queries to their endpoints. A Multi-AZ DB cluster deployment, which has two readable standbys, is a different option.",
+      "concept": "Multi-AZ (instance) = availability, no reads. Read replicas = read scaling, asynchronous, can be promoted.",
+      "examTip": "'Offload reporting from the primary' means a read replica and its endpoint, never the Multi-AZ standby.",
+      "references": [
+        {
+          "title": "Working with DB instance read replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-135",
+    "domain": "resilient",
+    "topic": "Auto Scaling",
+    "tags": [
+      "health-checks",
+      "elb",
+      "auto-scaling"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "An Auto Scaling group runs a web application behind an Application Load Balancer. When the application process hangs, the load balancer marks the instance unhealthy and stops sending it traffic, but the Auto Scaling group never replaces the instance, so capacity slowly drops.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Turn on Elastic Load Balancing health checks for the Auto Scaling group.",
+        "correct": true,
+        "why": "By default, Auto Scaling uses only EC2 status checks, which pass while the instance is running. ELB health checks let it replace instances the load balancer finds unhealthy."
+      },
+      {
+        "key": "B",
+        "text": "Set a health check grace period that is long enough for new instances to start the application.",
+        "correct": true,
+        "why": "Without a suitable grace period, new instances could be replaced before the application finishes starting."
+      },
+      {
+        "key": "C",
+        "text": "Lower the load balancer's unhealthy threshold so failed instances are removed from service faster.",
+        "correct": false,
+        "why": "This removes them from the load balancer sooner, but Auto Scaling still won't replace them."
+      },
+      {
+        "key": "D",
+        "text": "Turn on detailed monitoring for the instances to get 1-minute EC2 status checks.",
+        "correct": false,
+        "why": "Detailed monitoring increases metric frequency. EC2 status checks still pass when only the application hangs."
+      },
+      {
+        "key": "E",
+        "text": "Add a target tracking policy on the ALB RequestCountPerTarget metric.",
+        "correct": false,
+        "why": "Scaling policies add capacity for load. They don't replace unhealthy instances."
+      }
+    ],
+    "explanation": {
+      "answer": "Auto Scaling groups use EC2 status checks by default, which only detect instance or hardware problems. When you turn on ELB health checks, Auto Scaling also treats an instance as unhealthy when its target group reports it unhealthy, and replaces it. A health check grace period stops new instances from being judged before they're ready.",
+      "concept": "Load balancers route around unhealthy targets; Auto Scaling replaces unhealthy instances. You need both connected.",
+      "examTip": "'Load balancer marks it unhealthy but Auto Scaling doesn't replace it' means the health check type is still EC2.",
+      "references": [
+        {
+          "title": "Health checks for instances in an Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-136",
+    "domain": "resilient",
+    "topic": "S3 Replication",
+    "tags": [
+      "crr",
+      "versioning",
+      "replication-role"
+    ],
+    "difficulty": "easy",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "A Solutions Architect is setting up S3 Cross-Region Replication from a bucket in us-east-1 to a new bucket in eu-west-1 for disaster recovery. In the console, the option to create a replication rule is unavailable for the source bucket.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Turn on S3 Versioning for the source bucket.",
+        "correct": true,
+        "why": "Replication requires versioning on the source bucket. Until it's on, you can't create a replication rule."
+      },
+      {
+        "key": "B",
+        "text": "Turn on S3 Versioning for the destination bucket.",
+        "correct": true,
+        "why": "The destination bucket must have versioning turned on too."
+      },
+      {
+        "key": "C",
+        "text": "Move the source objects to the S3 Standard-IA storage class.",
+        "correct": false,
+        "why": "Replication works with any storage class. Storage class has nothing to do with whether a rule can be created."
+      },
+      {
+        "key": "D",
+        "text": "Turn on S3 Transfer Acceleration for both buckets.",
+        "correct": false,
+        "why": "Transfer Acceleration speeds up client uploads over long distances. It isn't required for replication."
+      },
+      {
+        "key": "E",
+        "text": "Upgrade the account to an AWS Enterprise Support plan.",
+        "correct": false,
+        "why": "Replication is available in every account. Support plans don't control S3 features."
+      }
+    ],
+    "explanation": {
+      "answer": "Both the source and destination buckets must have S3 Versioning turned on for Same-Region or Cross-Region Replication. S3 also needs an IAM role that it can assume to read the source and write to the destination. New replication rules replicate only new objects; use S3 Batch Replication for objects that existed before the rule.",
+      "concept": "Replication prerequisites: versioning on both buckets, an IAM role for S3, and permissions on any KMS keys. Existing objects need Batch Replication.",
+      "examTip": "'Can't turn on Cross-Region Replication' means versioning isn't turned on.",
+      "references": [
+        {
+          "title": "Requirements and considerations for replication",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-137",
+    "domain": "resilient",
+    "topic": "Decoupling",
+    "tags": [
+      "sqs",
+      "visibility-timeout",
+      "idempotency"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "Workers poll an Amazon SQS standard queue and take up to 2 minutes to process each order. The queue uses the default visibility timeout of 30 seconds. Some orders are processed two or three times, which creates duplicate shipments.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Increase the queue's visibility timeout to longer than the maximum processing time.",
+        "correct": true,
+        "why": "Messages become visible again after 30 seconds, so another worker picks them up while the first is still working. A longer timeout prevents this."
+      },
+      {
+        "key": "B",
+        "text": "Make the order processing idempotent, for example by recording processed order IDs in a DynamoDB table.",
+        "correct": true,
+        "why": "Standard queues deliver at least once, so occasional duplicates can still happen. Idempotent processing makes them harmless."
+      },
+      {
+        "key": "C",
+        "text": "Turn on long polling with a 20-second receive wait time.",
+        "correct": false,
+        "why": "Long polling reduces empty responses and cost. It doesn't stop a message being received again while it's still being processed."
+      },
+      {
+        "key": "D",
+        "text": "Add a dead-letter queue with a maximum receive count of 1.",
+        "correct": false,
+        "why": "Messages that time out would be moved to the dead-letter queue after one receive, so slow but valid orders would never be processed."
+      },
+      {
+        "key": "E",
+        "text": "Set a delivery delay of 2 minutes on the queue.",
+        "correct": false,
+        "why": "A delivery delay only postpones the first delivery of each message. It doesn't affect redelivery after the visibility timeout."
+      }
+    ],
+    "explanation": {
+      "answer": "When a consumer receives a message, SQS hides it for the visibility timeout. If the message isn't deleted before the timeout ends, it becomes visible again and another consumer can process it. Set the visibility timeout longer than the processing time (or extend it with ChangeMessageVisibility), and because standard queues are at-least-once, design consumers to be idempotent. FIFO queues add exactly-once processing within a deduplication window.",
+      "concept": "For Lambda with SQS, AWS recommends a visibility timeout of at least six times the function timeout.",
+      "examTip": "'Messages processed more than once' means the visibility timeout is shorter than processing time, plus idempotent consumers.",
+      "references": [
+        {
+          "title": "Amazon SQS visibility timeout",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-138",
+    "domain": "resilient",
+    "topic": "Load Balancing",
+    "tags": [
+      "nlb",
+      "cross-zone",
+      "uneven-load"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A Network Load Balancer is enabled in two Availability Zones. AZ-a has 2 targets and AZ-b has 8 targets. Clients are spread evenly across the load balancer's two IP addresses, but the 2 targets in AZ-a are overloaded while the 8 in AZ-b are underused.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Turn on sticky sessions for the target group so clients keep using the same target.",
+        "correct": false,
+        "why": "Stickiness pins clients to targets but doesn't spread traffic evenly across AZs."
+      },
+      {
+        "key": "B",
+        "text": "Turn on cross-zone load balancing for the Network Load Balancer.",
+        "correct": true,
+        "why": "Cross-zone load balancing is off by default for NLBs, so each node sends traffic only to its own AZ. Turning it on spreads traffic across all 10 targets."
+      },
+      {
+        "key": "C",
+        "text": "Replace the round robin algorithm with the least outstanding requests algorithm.",
+        "correct": false,
+        "why": "That algorithm is an Application Load Balancer setting, and it still wouldn't send AZ-a's traffic to AZ-b without cross-zone load balancing."
+      },
+      {
+        "key": "D",
+        "text": "Change the Route 53 record for the load balancer to weighted routing with weights of 20 and 80.",
+        "correct": false,
+        "why": "Clients use the load balancer's DNS name, and per-AZ weighting through Route 53 is fragile and unnecessary when cross-zone load balancing fixes it."
+      }
+    ],
+    "explanation": {
+      "answer": "Each load balancer node distributes traffic to targets in its own Availability Zone unless cross-zone load balancing is on. For Application Load Balancers it's on by default; for Network and Gateway Load Balancers it's off by default, and turning it on may add inter-AZ data transfer charges. Keeping a balanced number of targets in each AZ also avoids the problem.",
+      "concept": "ALB: cross-zone on by default, no extra charge. NLB and GWLB: off by default, inter-AZ data charges apply when on.",
+      "examTip": "'Uneven load across AZs behind an NLB' means turn on cross-zone load balancing.",
+      "references": [
+        {
+          "title": "Cross-zone load balancing for Network Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html#cross-zone-load-balancing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-res-139",
+    "domain": "resilient",
+    "topic": "Route 53",
+    "tags": [
+      "alias-records",
+      "zone-apex",
+      "cname"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A company hosts example.com in Amazon Route 53. Users must be able to reach the website at both example.com and www.example.com, and the site runs behind an Application Load Balancer whose IP addresses change over time. An engineer's attempt to create a CNAME record for example.com fails.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Create A records for example.com that list the load balancer's current IP addresses.",
+        "correct": false,
+        "why": "The load balancer's IP addresses change, so the records would break."
+      },
+      {
+        "key": "B",
+        "text": "Create an alias A record for example.com that points to the load balancer.",
+        "correct": true,
+        "why": "Alias records work at the zone apex, track the load balancer's changing addresses automatically, and have no charge for queries to AWS resources."
+      },
+      {
+        "key": "C",
+        "text": "Create a CNAME record for example.com in a second hosted zone.",
+        "correct": false,
+        "why": "DNS doesn't allow a CNAME at the zone apex in any hosted zone, because the apex must also hold the SOA and NS records."
+      },
+      {
+        "key": "D",
+        "text": "Create a PTR record for example.com that points to the load balancer's DNS name.",
+        "correct": false,
+        "why": "PTR records are for reverse lookups from an IP address to a name, not for routing a domain to a load balancer."
+      }
+    ],
+    "explanation": {
+      "answer": "The DNS standard doesn't allow a CNAME record at the zone apex (example.com), because the apex must hold SOA and NS records. Route 53 alias records solve this: an alias A or AAAA record can point the apex to an ELB load balancer, CloudFront distribution, S3 website endpoint, API Gateway, Global Accelerator or another record in the zone, and it follows changes in the target's IP addresses.",
+      "concept": "Alias: works at the apex, free for queries to AWS targets, AWS resources only. CNAME: not at the apex, any hostname, queries billed.",
+      "examTip": "'Point the root domain to a load balancer or CloudFront' means a Route 53 alias record.",
+      "references": [
+        {
+          "title": "Choosing between alias and non-alias records",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
         }
       ]
     }

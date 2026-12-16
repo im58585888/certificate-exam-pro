@@ -219,9 +219,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Run the API in us-east-1 with a cross-Region read replica of the database in eu-west-1.",
+        "text": "Run the API in both Regions with an Aurora global database, and use Route 53 latency routing.",
         "correct": false,
-        "why": "Read replicas can't accept writes, and nothing fails the application over automatically."
+        "why": "An Aurora global database has one writer Region, so data isn't writable in both Regions at the same time."
       },
       {
         "key": "B",
@@ -231,13 +231,13 @@
       },
       {
         "key": "C",
-        "text": "Run the API in both Regions, and use Route 53 simple routing to both load balancers.",
+        "text": "Run the API in both Regions with DynamoDB global tables, and use Route 53 simple routing.",
         "correct": false,
         "why": "Simple routing has no health checks or awareness of latency."
       },
       {
         "key": "D",
-        "text": "Run the API in both Regions with DynamoDB global tables, and use Route 53 latency routing with health checks.",
+        "text": "Run the API in both Regions with DynamoDB global tables, and Route 53 latency routing with health checks.",
         "correct": true,
         "why": "Latency routing sends users to the nearest Region, health checks remove a failed one, and global tables accept writes in both."
       }
@@ -429,7 +429,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Have the publisher send each event to three separate Amazon SQS FIFO queues.",
+        "text": "Have the publisher send each event to three separate Amazon SQS FIFO queues grouped by stock symbol.",
         "correct": false,
         "why": "Sending to three queues separately isn't atomic, so a failure can leave one system missing an event."
       },
@@ -447,7 +447,7 @@
       },
       {
         "key": "D",
-        "text": "Publish to one Amazon SQS FIFO queue that all three systems read from.",
+        "text": "Publish to one Amazon SQS FIFO queue grouped by stock symbol that all three systems read from.",
         "correct": false,
         "why": "Each message would go to only one of the systems, not all three."
       }
@@ -1096,9 +1096,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Configure S3 Cross-Region Replication with the default settings.",
+        "text": "Configure S3 Cross-Region Replication with replication metrics and event notifications.",
         "correct": false,
-        "why": "Standard replication is usually fast, but it has no time-based SLA or alerts for late objects."
+        "why": "Metrics and notifications show delays, but without Replication Time Control there's no 15-minute replication commitment."
       },
       {
         "key": "B",
@@ -1108,7 +1108,7 @@
       },
       {
         "key": "C",
-        "text": "Configure S3 Cross-Region Replication with S3 Replication Time Control, replication metrics and event notifications.",
+        "text": "Configure S3 Cross-Region Replication with S3 Replication Time Control and metrics.",
         "correct": true,
         "why": "Replication Time Control is backed by an SLA for 99.99% of objects within 15 minutes, and it reports objects that miss the threshold."
       },
@@ -1198,7 +1198,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Create an S3 Multi-Region Access Point for the two buckets, and use its failover controls when needed.",
+        "text": "Create an S3 Multi-Region Access Point, and use its failover controls when needed.",
         "correct": true,
         "why": "Multi-Region Access Points give one global endpoint that routes to the nearest bucket, and failover controls shift traffic between Regions within minutes."
       },
@@ -1210,7 +1210,7 @@
       },
       {
         "key": "C",
-        "text": "Put an Amazon CloudFront distribution in front of the buckets with an origin group.",
+        "text": "Put a CloudFront distribution in front of the buckets with an origin group for failover.",
         "correct": false,
         "why": "Origin groups fail over only for reads after errors, and they don't route by latency or handle writes."
       },
@@ -1312,13 +1312,13 @@
       },
       {
         "key": "C",
-        "text": "All the data is stored in one Availability Zone, so an outage in that AZ makes it unavailable.",
+        "text": "All data is stored in one Availability Zone, so an outage in that AZ makes it unavailable.",
         "correct": true,
         "why": "One Zone trades multi-AZ redundancy for lower cost. It suits development or easily recreated data, not a multi-AZ production system."
       },
       {
         "key": "D",
-        "text": "A One Zone file system can't be backed up with AWS Backup.",
+        "text": "A One Zone file system can't be backed up automatically with AWS Backup.",
         "correct": false,
         "why": "One Zone file systems support AWS Backup and have automatic backups turned on by default."
       }
@@ -1511,27 +1511,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Install the AWS Application Discovery Service agents on the servers, and review the collected data and dependency maps in AWS Migration Hub.",
+        "text": "Install AWS Application Discovery Service agents, and review the dependency maps in Migration Hub.",
         "correct": true,
         "why": "Discovery agents collect configuration, utilization and network connection data from each server, which shows which servers depend on each other and should move together."
       },
       {
         "key": "B",
-        "text": "Use AWS Application Migration Service to replicate all 400 servers to AWS, and find the dependencies when applications break after cutover.",
+        "text": "Use AWS Application Migration Service to replicate the servers, and test the dependencies after cutover.",
         "correct": false,
         "why": "Application Migration Service moves servers but doesn't plan waves, and discovering dependencies through failed cutovers repeats the outages the company wants to avoid."
       },
       {
         "key": "C",
-        "text": "Turn on VPC Flow Logs, and analyze the traffic between the servers with Amazon Athena.",
+        "text": "Use the agentless Discovery Connector, and plan the waves from its server inventory.",
         "correct": false,
-        "why": "VPC Flow Logs only capture traffic inside AWS VPCs, so they can't see connections between on-premises servers that haven't moved yet."
+        "why": "The agentless connector gathers inventory and utilization from VMware, but only agents collect the network connections needed for dependency maps."
       },
       {
         "key": "D",
-        "text": "Ask each application owner to fill in a spreadsheet of servers and dependencies, and plan the waves from it.",
+        "text": "Turn on VPC Flow Logs, and analyze the traffic between the servers with Amazon Athena.",
         "correct": false,
-        "why": "Manual inventories are slow and usually incomplete, which is exactly how hidden dependencies cause outages."
+        "why": "VPC Flow Logs only capture traffic inside AWS VPCs, so they can't see connections between on-premises servers that haven't moved yet."
       }
     ],
     "explanation": {
@@ -1574,15 +1574,15 @@
       },
       {
         "key": "C",
-        "text": "Start an instance refresh with a minimum healthy percentage of 90% and automatic rollback turned on.",
+        "text": "Start an instance refresh with a 90% minimum healthy percentage and auto rollback.",
         "correct": true,
         "why": "Instance refresh replaces instances in batches while keeping the minimum healthy percentage, and it can roll back if replacements fail."
       },
       {
         "key": "D",
-        "text": "Create a second Auto Scaling group with the new AMI, and delete the first group by hand.",
+        "text": "Start an instance refresh with a 90% minimum healthy percentage and a long warmup.",
         "correct": false,
-        "why": "This works as a manual blue/green approach, but it's slower and more work than instance refresh."
+        "why": "This keeps capacity during the rollout, but without automatic rollback the refresh won't stop and revert if new instances fail health checks."
       }
     ],
     "explanation": {
@@ -1663,13 +1663,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Install Kubernetes on the store servers, and manage each store cluster separately.",
+        "text": "Install Amazon EKS Anywhere on the store servers, and run the containers as pods.",
         "correct": false,
-        "why": "This adds a second orchestrator the team must run and patch, and it doesn't use the ECS tools and task definitions the team already has."
+        "why": "EKS Anywhere runs Kubernetes, so the team couldn't reuse its ECS task definitions and tools, and it would operate a cluster in every store."
       },
       {
         "key": "B",
-        "text": "Register the store servers with Amazon ECS Anywhere, and run the containers as ECS tasks on those external instances.",
+        "text": "Register the store servers with Amazon ECS Anywhere, and run the containers as ECS tasks.",
         "correct": true,
         "why": "ECS Anywhere lets on-premises servers join an ECS cluster, so the team deploys and monitors in-store containers with the same task definitions, APIs and console."
       },
@@ -1681,9 +1681,9 @@
       },
       {
         "key": "D",
-        "text": "Deploy the containers to AWS Outposts racks in every store.",
+        "text": "Deploy AWS Outposts servers in every store, and run the containers on Amazon ECS there.",
         "correct": false,
-        "why": "Outposts brings AWS hardware on-site, but a full rack per store is far more than a few small containers need."
+        "why": "Outposts servers could run ECS locally, but buying and installing AWS hardware in every store is far more than a few containers need."
       }
     ],
     "explanation": {
@@ -1714,15 +1714,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Run larger Prometheus servers on Amazon EC2 with bigger Amazon EBS volumes in each cluster.",
+        "text": "Run Prometheus on Amazon EC2 in each cluster with larger Amazon EBS volumes and Thanos for storage.",
         "correct": false,
-        "why": "Bigger servers delay the problem, but the team still runs, scales and patches every Prometheus server itself."
+        "why": "Thanos can extend storage, but the team would still run, scale and patch all of these servers itself."
       },
       {
         "key": "B",
-        "text": "Replace Prometheus with Amazon CloudWatch Logs Insights queries on the application logs.",
+        "text": "Send the metrics to Amazon CloudWatch Container Insights, and rewrite the queries as CloudWatch alarms.",
         "correct": false,
-        "why": "Logs Insights queries logs, not Prometheus metrics, so the engineers would have to rewrite their queries and alert rules."
+        "why": "Container Insights is managed, but the engineers would lose their existing Prometheus queries and alert rules."
       },
       {
         "key": "C",
@@ -1732,7 +1732,7 @@
       },
       {
         "key": "D",
-        "text": "Send the metrics to Amazon Managed Service for Prometheus workspaces, and keep using the existing Prometheus queries and alert rules.",
+        "text": "Send the metrics to Amazon Managed Service for Prometheus, and keep the existing queries and rules.",
         "correct": true,
         "why": "The managed service is Prometheus-compatible, scales ingestion and storage automatically and stores data across multiple AZs, so the team keeps its queries without running servers."
       }
@@ -1815,9 +1815,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Order a separate Direct Connect connection in each Region that has VPCs.",
+        "text": "Create a private virtual interface to each VPC's virtual private gateway on the Frankfurt connection.",
         "correct": false,
-        "why": "This works, but it's costly and unnecessary."
+        "why": "A private virtual interface attached directly to a virtual private gateway reaches VPCs only in the same Region as that gateway."
       },
       {
         "key": "B",
@@ -1827,13 +1827,13 @@
       },
       {
         "key": "C",
-        "text": "Peer the three VPCs with each other, and connect Direct Connect to only one of them.",
+        "text": "Peer the three VPCs with each other, and connect Direct Connect to only the Frankfurt VPC.",
         "correct": false,
         "why": "Peering isn't transitive, so on-premises traffic can't reach the other VPCs through one."
       },
       {
         "key": "D",
-        "text": "Create a Direct Connect gateway, and associate it with the VPCs or transit gateways in each Region.",
+        "text": "Create a Direct Connect gateway, and associate it with the VPCs or transit gateways.",
         "correct": true,
         "why": "A Direct Connect gateway is a global resource that connects one connection to VPCs or transit gateways in many Regions."
       }
@@ -1911,7 +1911,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An API's Application Load Balancer health check calls /health, which queries the database. During a brief database failover, every instance failed its health check at once. The load balancer marked all targets unhealthy, and Auto Scaling started replacing every instance, which turned a 30-second database blip into a 15-minute outage.",
+    "stem": "An API's Application Load Balancer health check calls /health, which queries the database. During a brief database failover, every instance failed its health check at once. The load balancer marked all targets unhealthy, and Auto Scaling started replacing every instance, which turned a 30-second database blip into a 15-minute outage. The instances run in three Availability Zones and send their logs to Amazon CloudWatch Logs.",
     "prompt": "Which change will improve the health check design MOST effectively?",
     "options": [
       {

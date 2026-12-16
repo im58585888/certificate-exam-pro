@@ -74,15 +74,15 @@
       },
       {
         "key": "B",
-        "text": "Use an Amazon SNS standard topic that fans out to Amazon SQS standard queues.",
+        "text": "Use an Amazon SQS standard queue with the account ID as a message attribute, and turn on long polling.",
         "correct": false,
-        "why": "Standard topics and queues don't guarantee order or prevent duplicates."
+        "why": "A standard queue doesn't guarantee order and can deliver a message more than once, whatever attributes are set."
       },
       {
         "key": "C",
-        "text": "Use an Amazon SQS standard queue with long polling and a dead-letter queue.",
+        "text": "Use an Amazon SQS FIFO queue with a random message group ID for each message, and turn on deduplication.",
         "correct": false,
-        "why": "Standard queues don't guarantee order and can deliver a message more than once."
+        "why": "Random group IDs give parallelism, but messages for the same account would no longer be kept in order."
       },
       {
         "key": "D",
@@ -224,19 +224,19 @@
     "options": [
       {
         "key": "A",
-        "text": "Weighted routing that sends 50% of traffic to the load balancer and 50% to the S3 website.",
+        "text": "Weighted routing with a weight of 100 for the load balancer and 0 for the S3 website, with health checks.",
         "correct": false,
-        "why": "Half of all users would see the maintenance page even while the main site is healthy."
+        "why": "A weight of 0 does receive traffic if all other records are unhealthy, but this is an indirect workaround. Failover routing is the purpose-built active-passive policy."
       },
       {
         "key": "B",
-        "text": "Simple routing with one record that contains both the load balancer and the S3 website.",
+        "text": "Simple routing with one record that contains both the load balancer and the S3 website endpoints.",
         "correct": false,
         "why": "Simple routing doesn't support health checks, so users could land on either site at any time."
       },
       {
         "key": "C",
-        "text": "Latency-based routing between the load balancer and the S3 website.",
+        "text": "Latency-based routing between the load balancer and the S3 website, with health checks on both.",
         "correct": false,
         "why": "Latency routing picks the fastest endpoint for each user, so some users would see the maintenance page while the main site is healthy."
       },
@@ -439,19 +439,19 @@
     "options": [
       {
         "key": "A",
-        "text": "Use instance store volumes on each instance, and keep them in sync with rsync.",
+        "text": "Use an Amazon EFS file system with One Zone storage and a mount target in one Availability Zone.",
         "correct": false,
-        "why": "Instance store data is lost when an instance stops, and sync scripts are fragile and not truly shared."
+        "why": "One Zone storage costs less, but the files become unavailable if that Availability Zone fails."
       },
       {
         "key": "B",
-        "text": "Attach a gp3 EBS volume to all the instances by using Multi-Attach.",
+        "text": "Attach a single io2 EBS volume to all the instances by using EBS Multi-Attach.",
         "correct": false,
-        "why": "Multi-Attach works only with io1 and io2 volumes in one AZ, and it needs a cluster-aware file system."
+        "why": "EBS Multi-Attach works only within one Availability Zone, needs a cluster-aware file system, and doesn't grow or shrink automatically."
       },
       {
         "key": "C",
-        "text": "Use an Amazon EFS file system with Regional storage and a mount target in each Availability Zone.",
+        "text": "Use an Amazon EFS file system with Regional storage and a mount target in each AZ.",
         "correct": true,
         "why": "EFS is an elastic NFS file system that many instances across AZs can mount at once, with data stored redundantly across AZs."
       },

@@ -547,13 +547,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Use S3 Object Lambda to resize each image when a GET request for a thumbnail arrives.",
+        "text": "Configure S3 Object Lambda to create the three thumbnail sizes when each photo is requested.",
         "correct": false,
         "why": "Object Lambda transforms data each time it's read, so the resizing repeats on every request instead of happening once at upload."
       },
       {
         "key": "B",
-        "text": "Configure S3 event notifications for object creation to invoke an AWS Lambda function that creates the thumbnails.",
+        "text": "Configure S3 event notifications to invoke an AWS Lambda function that creates the thumbnails.",
         "correct": true,
         "why": "S3 events trigger Lambda within seconds of each upload. Lambda scales with the uploads and bills per request, so idle time costs nothing."
       },
@@ -565,9 +565,9 @@
       },
       {
         "key": "D",
-        "text": "Submit resize jobs to AWS Batch with a compute environment that keeps a minimum of 4 vCPUs running.",
+        "text": "Configure S3 event notifications to submit a resize job to AWS Batch with a minimum of 4 vCPUs.",
         "correct": false,
-        "why": "Keeping vCPUs running costs money when nothing is uploaded, and Batch is built for queued jobs, not near-instant processing."
+        "why": "A Batch compute environment that keeps 4 vCPUs running bills even when no photos are uploaded, and job startup adds delay."
       }
     ],
     "explanation": {

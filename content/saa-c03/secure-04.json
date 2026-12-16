@@ -66,9 +66,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Attach EC2 instance profiles to the on-premises servers.",
+        "text": "Register the servers with Systems Manager as hybrid nodes, and use their service role for S3.",
         "correct": false,
-        "why": "Instance profiles work only for EC2 instances in AWS."
+        "why": "Hybrid activations give Systems Manager access, but they use an activation code instead of the company's existing PKI certificates."
       },
       {
         "key": "B",
@@ -78,9 +78,9 @@
       },
       {
         "key": "C",
-        "text": "Rotate the access keys every 30 days with an automated script.",
+        "text": "Use Amazon Cognito identity pools with the certificates as a custom identity provider.",
         "correct": false,
-        "why": "Rotation shortens exposure, but long-term keys stay on disk."
+        "why": "Cognito federates app users, not servers authenticating with X.509 certificates."
       },
       {
         "key": "D",
@@ -117,9 +117,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Store access keys for each service in Kubernetes secrets.",
+        "text": "Block pods from the instance metadata service, and keep the shared node role.",
         "correct": false,
-        "why": "Long-term keys in secrets are hard to rotate and can leak."
+        "why": "This stops pods inheriting the node role, but then they have no AWS permissions at all."
       },
       {
         "key": "B",
@@ -129,7 +129,7 @@
       },
       {
         "key": "C",
-        "text": "Use EKS Pod Identity or IRSA to give each service account its own role.",
+        "text": "Use EKS Pod Identity or IRSA to give each service account its own IAM role.",
         "correct": true,
         "why": "Each pod gets temporary credentials for its own role, so least privilege holds on shared nodes."
       },
@@ -424,9 +424,9 @@
       },
       {
         "key": "B",
-        "text": "Add an AWS WAF IP set that the team updates by hand every week.",
+        "text": "Add an AWS WAF rate-based rule that blocks any IP address sending too many requests.",
         "correct": false,
-        "why": "Manual lists go stale quickly and take ongoing effort."
+        "why": "Rate-based rules stop floods from single addresses, but fraud from low-volume proxies and Tor exit nodes slips under the limit."
       },
       {
         "key": "C",
@@ -532,21 +532,21 @@
       },
       {
         "key": "B",
-        "text": "Create a managed prefix list, and share it with the other accounts through AWS RAM.",
+        "text": "Create a managed prefix list, and share it with the accounts through AWS RAM.",
         "correct": true,
         "why": "Security groups can reference a prefix list, so one update changes every rule that uses it."
       },
       {
         "key": "C",
-        "text": "Add the partner ranges to a network ACL in each subnet.",
+        "text": "Create a managed prefix list in each account, and update every copy when partners change.",
         "correct": false,
-        "why": "NACLs still need an update in every subnet, and they have lower rule limits."
+        "why": "Prefix lists in each account still have to be updated one by one. Sharing a single list through AWS RAM removes that work."
       },
       {
         "key": "D",
-        "text": "Create a security group for each partner, and copy it into every VPC.",
+        "text": "Use AWS Firewall Manager to copy a security group with the ranges into every VPC.",
         "correct": false,
-        "why": "Copies in every VPC and account still need updating by hand."
+        "why": "Firewall Manager can push a common security group, but the ranges would still be maintained in rules instead of one reusable list that other groups can reference."
       }
     ],
     "explanation": {
@@ -722,7 +722,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An Auto Scaling group launches instances from an AMI whose EBS snapshots are encrypted with a customer managed KMS key. Launches fail with Client.InternalError, and the instances terminate immediately. Launching the same AMI by hand as an administrator works.",
+    "stem": "An Auto Scaling group launches instances from an AMI whose EBS snapshots are encrypted with a customer managed KMS key. Launches fail with Client.InternalError, and the instances terminate immediately. Launching the same AMI by hand as an administrator works. The launch template requires IMDSv2, and the group spans three Availability Zones.",
     "prompt": "Which change will MOST likely fix the problem?",
     "options": [
       {
@@ -889,15 +889,15 @@
       },
       {
         "key": "C",
-        "text": "A Config rule in each account that emails its results.",
+        "text": "A conformance pack deployed to every account through AWS Organizations.",
         "correct": false,
-        "why": "This is fragmented and gives no central view."
+        "why": "Conformance packs deploy rules to each account, but they don't create a single combined view of compliance and inventory."
       },
       {
         "key": "D",
-        "text": "An AWS Audit Manager assessment for each account.",
+        "text": "An AWS Config recorder in the management account for every Region.",
         "correct": false,
-        "why": "Audit Manager collects audit evidence. It doesn't give a live cross-account Config view."
+        "why": "A recorder only records resources in its own account, so it can't see the other 34 accounts."
       }
     ],
     "explanation": {
@@ -1236,9 +1236,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Encrypt each log line in the application before sending it to CloudWatch Logs.",
+        "text": "Encrypt each log entry in the application with the customer managed key before sending it.",
         "correct": false,
-        "why": "Client-side encryption makes the logs unsearchable in CloudWatch, and the service doesn't control the key."
+        "why": "This uses the right key, but it adds custom code and makes the logs impossible to search or filter in CloudWatch."
       },
       {
         "key": "B",
@@ -1248,7 +1248,7 @@
       },
       {
         "key": "C",
-        "text": "Associate the customer managed key with the log groups, and allow CloudWatch Logs in the key policy.",
+        "text": "Associate the customer managed key with each log group, and allow CloudWatch Logs in the key policy.",
         "correct": true,
         "why": "Log groups can be encrypted with a customer managed key once the key policy allows the Logs service."
       },
@@ -1436,13 +1436,13 @@
     "options": [
       {
         "key": "A",
-        "text": "A separate VPC and AWS account for the application.",
+        "text": "A separate VPC and AWS account with no internet access for the application.",
         "correct": false,
         "why": "Network and account isolation don't protect against privileged users on the instance."
       },
       {
         "key": "B",
-        "text": "Dedicated Instances with restricted SSH access.",
+        "text": "Dedicated Hosts with SSH turned off and Session Manager access only.",
         "correct": false,
         "why": "Dedicated tenancy isolates hardware from other customers, not from the instance's own administrators."
       },
@@ -1454,7 +1454,7 @@
       },
       {
         "key": "D",
-        "text": "AWS CloudHSM for the keys that the instance uses.",
+        "text": "AWS CloudHSM, with the decryption code calling the HSM for every operation.",
         "correct": false,
         "why": "CloudHSM protects keys, but the decryption code still runs where instance administrators can reach it."
       }
@@ -1637,15 +1637,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Have the workflow use the IAM user's keys to assume a deployment role.",
+        "text": "Have the workflow use the IAM user's keys only to assume a scoped deployment role.",
         "correct": false,
         "why": "The long-lived user keys would still be stored in GitHub."
       },
       {
         "key": "B",
-        "text": "Rotate the IAM user's access keys every week with an automated workflow.",
+        "text": "Use GitHub's OIDC provider with a role trust policy that allows any repository in the organization.",
         "correct": false,
-        "why": "Rotation doesn't remove long-lived keys or limit which branch deploys."
+        "why": "This removes long-lived keys, but any repository and branch in the organization could deploy."
       },
       {
         "key": "C",
@@ -1740,7 +1740,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company serves private S3 content through Amazon CloudFront with origin access control (OAC). After the company turned on SSE-KMS with a customer managed key for the bucket, viewers get 403 errors for newly uploaded objects, while older SSE-S3 objects still load.",
+    "stem": "A company serves private S3 content through Amazon CloudFront with origin access control (OAC). After the company turned on SSE-KMS with a customer managed key for the bucket, viewers get 403 errors for newly uploaded objects, while older SSE-S3 objects still load. The distribution uses an ACM certificate and AWS WAF, and the bucket has S3 Versioning turned on.",
     "prompt": "What should the solutions architect do?",
     "options": [
       {
@@ -1796,27 +1796,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Publish the approved AWS CloudFormation templates as products in AWS Service Catalog, and grant the developers access to the portfolio with a launch constraint role.",
+        "text": "Publish the approved templates as AWS Service Catalog products with a launch constraint role.",
         "correct": true,
         "why": "Service Catalog gives developers a self-service catalog of approved products, and the launch constraint role creates the resources, so developers don't need broad permissions."
       },
       {
         "key": "B",
-        "text": "Share the approved CloudFormation templates in an S3 bucket, and give developers AdministratorAccess so they can deploy them.",
+        "text": "Publish the approved templates as AWS Service Catalog products, and give developers AdministratorAccess.",
         "correct": false,
-        "why": "Nothing stops developers from changing the templates or launching other resources with administrator access."
+        "why": "The catalog exists, but with administrator access developers can still launch anything directly, so nothing forces them to use approved products."
       },
       {
         "key": "C",
-        "text": "Turn on AWS Config rules to find unencrypted resources each night, and email the developers who created them.",
+        "text": "Turn on AWS Config rules for encryption and logging with automatic remediation.",
         "correct": false,
         "why": "Config detects problems after the fact, but developers can still launch unapproved resources."
       },
       {
         "key": "D",
-        "text": "Use AWS Trusted Advisor to review the resources each week, and delete the ones that aren't compliant.",
+        "text": "Attach an SCP that denies creating RDS databases and S3 buckets in developer accounts.",
         "correct": false,
-        "why": "This is a manual, after-the-fact review that doesn't control what developers can launch."
+        "why": "This blocks unsafe resources but also blocks all databases and buckets, and gives developers no self-service way to get approved ones."
       }
     ],
     "explanation": {
@@ -1897,9 +1897,9 @@
     "options": [
       {
         "key": "A",
-        "text": "The company still patches the operating system of the RDS hosts.",
+        "text": "AWS patches the host, and the company patches the database engine through maintenance windows it schedules.",
         "correct": false,
-        "why": "Customers have no OS access on RDS. AWS patches the host operating system."
+        "why": "On RDS, AWS applies engine patches. The company only chooses the maintenance window and version upgrades."
       },
       {
         "key": "B",
@@ -1948,21 +1948,21 @@
     "options": [
       {
         "key": "A",
-        "text": "Use the AWS Trusted Advisor check for exposed access keys.",
+        "text": "Use the IAM credential report each quarter to find access keys older than 90 days.",
         "correct": false,
-        "why": "This check finds keys exposed publicly, not keys older than 90 days."
+        "why": "The credential report shows key ages, but a quarterly review isn't continuous detection."
       },
       {
         "key": "B",
-        "text": "Ask users to report the age of their keys every quarter.",
+        "text": "Use IAM Access Analyzer unused access findings for the IAM users' access keys.",
         "correct": false,
         "why": "Self-reporting isn't continuous or reliable."
       },
       {
         "key": "C",
-        "text": "Review IAM Access Analyzer findings for unused access.",
+        "text": "Turn on Amazon GuardDuty to find old or misused access keys.",
         "correct": false,
-        "why": "These flag unused keys, not active keys that are past the rotation limit."
+        "why": "GuardDuty detects suspicious use of credentials, not keys that are simply too old."
       },
       {
         "key": "D",
@@ -2004,15 +2004,15 @@
       },
       {
         "key": "B",
-        "text": "Create IAM Identity Center users for every visitor and member.",
+        "text": "Use a Cognito user pool for members, and make the image bucket public for visitors.",
         "correct": false,
-        "why": "Identity Center is for workforce users, not anonymous public visitors."
+        "why": "This would make the private bucket public, which the requirement doesn't allow."
       },
       {
         "key": "C",
-        "text": "Embed a read-only IAM user's access keys in the app for browsing.",
+        "text": "Use a Cognito identity pool with one authenticated role for members only.",
         "correct": false,
-        "why": "Embedded keys can be extracted and misused."
+        "why": "Without guest (unauthenticated) access, visitors who don't sign in can't browse the images."
       },
       {
         "key": "D",
@@ -2099,15 +2099,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on MFA Delete for the account's S3 buckets.",
+        "text": "Set an IAM password policy, and require MFA only for the root user.",
         "correct": false,
-        "why": "MFA Delete protects S3 object versions, not console sign-in."
+        "why": "The password rules are met, but the IAM users still don't need MFA."
       },
       {
         "key": "B",
-        "text": "Turn on MFA for the root user of the account.",
+        "text": "Require MFA through IAM Identity Center for the IAM users.",
         "correct": false,
-        "why": "Root MFA doesn't protect IAM users' sign-ins."
+        "why": "Identity Center MFA applies to Identity Center users, not to existing IAM users."
       },
       {
         "key": "C",
@@ -2117,9 +2117,9 @@
       },
       {
         "key": "D",
-        "text": "Put AWS WAF rules in front of the console sign-in page.",
+        "text": "Attach an SCP that requires MFA, and use the default IAM password policy.",
         "correct": false,
-        "why": "AWS WAF can't be attached to the AWS Management Console."
+        "why": "The default policy doesn't enforce 14 characters, complexity or expiration."
       }
     ],
     "explanation": {
@@ -2149,9 +2149,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Put AWS Network Firewall in front of the NAT gateways.",
+        "text": "Create a gateway VPC endpoint for the provider's service.",
         "correct": false,
-        "why": "Network Firewall filters traffic, but the traffic still goes over the internet."
+        "why": "Gateway endpoints exist only for Amazon S3 and DynamoDB. PrivateLink services use interface endpoints."
       },
       {
         "key": "B",
@@ -2288,6 +2288,398 @@
         {
           "title": "Security pillar: design principles (AWS Well-Architected)",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/security.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-151",
+    "domain": "secure",
+    "topic": "Database Authentication",
+    "tags": [
+      "rds-iam-auth",
+      "instance-profile",
+      "tokens"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "A financial application runs on Amazon EC2 instances in an Auto Scaling group and stores customer data in an Amazon RDS for MySQL Multi-AZ DB instance. Security requires that the application connect to the database with a short-lived authentication token tied to the instances' IAM role, instead of a stored database password.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Enable IAM database authentication on the DB instance, and create a database user that uses the AWS authentication plugin.",
+        "correct": true,
+        "why": "IAM database authentication lets MySQL accept a 15-minute token generated from IAM credentials instead of a password."
+      },
+      {
+        "key": "B",
+        "text": "Store the database password in AWS Secrets Manager, and turn on automatic rotation every 30 days.",
+        "correct": false,
+        "why": "Rotation shortens how long a password lives, but the application still signs in with a password, not an IAM-based token."
+      },
+      {
+        "key": "C",
+        "text": "Attach a policy to the instances' IAM role that allows rds-db:connect for that database user.",
+        "correct": true,
+        "why": "The role needs rds-db:connect permission so the application can generate a valid authentication token for that user."
+      },
+      {
+        "key": "D",
+        "text": "Use AWS STS to issue temporary credentials to the application, and pass them as the MySQL password.",
+        "correct": false,
+        "why": "STS credentials alone aren't accepted by MySQL. The token must be generated for IAM database authentication, which must be turned on first."
+      },
+      {
+        "key": "E",
+        "text": "Require SSL on the DB instance, and configure the application to verify the RDS certificate.",
+        "correct": false,
+        "why": "SSL encrypts the connection (and is required with IAM authentication), but it doesn't replace the password with a token."
+      }
+    ],
+    "explanation": {
+      "answer": "IAM database authentication for RDS MySQL, MariaDB and PostgreSQL replaces passwords with authentication tokens. You turn it on for the DB instance, create a database user mapped to the AWS authentication plugin, and grant the caller's IAM role rds-db:connect. The application calls the RDS API to generate a token, which is valid for 15 minutes and used over SSL.",
+      "concept": "IAM database authentication avoids storing passwords and uses the instance profile's temporary credentials. It suits applications with modest connection rates; very high connection churn can hit token-generation limits.",
+      "examTip": "'Authentication token tied to the EC2 instance's IAM role' means IAM database authentication plus rds-db:connect on the role.",
+      "references": [
+        {
+          "title": "IAM database authentication for MariaDB, MySQL, and PostgreSQL",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-152",
+    "domain": "secure",
+    "topic": "Encryption",
+    "tags": [
+      "rds-encryption",
+      "snapshot-copy",
+      "kms"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "An Amazon RDS for PostgreSQL DB instance was created two years ago without encryption at rest. A new policy requires the database and all its future backups to be encrypted with a customer managed AWS KMS key. A short maintenance window is acceptable for the cutover.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Modify the DB instance, select the customer managed key, and apply the change in the next maintenance window.",
+        "correct": false,
+        "why": "RDS can't turn on encryption for an existing unencrypted DB instance by modifying it."
+      },
+      {
+        "key": "B",
+        "text": "Take a snapshot of the DB instance, and copy the snapshot with encryption turned on using the customer managed key.",
+        "correct": true,
+        "why": "Copying an unencrypted snapshot is the point where you can encrypt it with the KMS key you choose."
+      },
+      {
+        "key": "C",
+        "text": "Turn on Amazon EBS encryption by default for the Region, and reboot the DB instance.",
+        "correct": false,
+        "why": "EBS default encryption applies to EBS volumes you create, not to an existing RDS instance's storage."
+      },
+      {
+        "key": "D",
+        "text": "Restore a new DB instance from the encrypted snapshot, and point the application to its endpoint.",
+        "correct": true,
+        "why": "An instance restored from an encrypted snapshot is encrypted, and its future backups are encrypted with the same key."
+      },
+      {
+        "key": "E",
+        "text": "Create an encrypted read replica of the unencrypted DB instance, and promote it.",
+        "correct": false,
+        "why": "You can't create an encrypted read replica from an unencrypted DB instance."
+      }
+    ],
+    "explanation": {
+      "answer": "Encryption for an RDS DB instance is set when the instance is created. To encrypt an existing unencrypted database, take a snapshot, copy it with encryption turned on (choosing the KMS key), restore a new DB instance from the encrypted copy, and cut the application over. AWS DMS can shorten the cutover for large databases by replicating changes.",
+      "concept": "You can't add encryption to an existing unencrypted RDS instance, EBS volume or EFS file system in place. The pattern is always copy or migrate into a new, encrypted resource.",
+      "examTip": "'Encrypt an existing unencrypted RDS database' means snapshot, encrypted copy, restore.",
+      "references": [
+        {
+          "title": "Encrypting Amazon RDS resources: limitations",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-153",
+    "domain": "secure",
+    "topic": "Encryption",
+    "tags": [
+      "kms",
+      "cross-region",
+      "ebs-snapshots"
+    ],
+    "difficulty": "hard",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "For disaster recovery, a company copies Amazon EBS snapshots that are encrypted with a customer managed KMS key from us-east-1 to us-west-2 every night. The copy jobs fail after the company adds a new requirement that the copies be encrypted with a key it controls in us-west-2.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Specify a customer managed KMS key in us-west-2 as the encryption key for each snapshot copy.",
+        "correct": true,
+        "why": "KMS keys are Regional, so the copy must be re-encrypted with a key that exists in the destination Region."
+      },
+      {
+        "key": "B",
+        "text": "Specify the ARN of the us-east-1 key in the copy request so the copies stay encrypted with the same key.",
+        "correct": false,
+        "why": "A key in us-east-1 can't encrypt data stored in us-west-2. Copies must use a key in the destination Region."
+      },
+      {
+        "key": "C",
+        "text": "Give the role that runs the copy permission to use both the source key and the destination key.",
+        "correct": true,
+        "why": "The copy decrypts with the source key and re-encrypts with the destination key, so the role needs permissions on both."
+      },
+      {
+        "key": "D",
+        "text": "Turn on automatic key rotation for the source key so a replica of the key appears in us-west-2.",
+        "correct": false,
+        "why": "Rotation creates new key material in the same Region. It doesn't create a key in another Region."
+      },
+      {
+        "key": "E",
+        "text": "Share the snapshots with the us-west-2 Region by adding it to the snapshot's createVolumePermission.",
+        "correct": false,
+        "why": "Snapshot permissions are shared with accounts, not Regions. Cross-Region copies are made with CopySnapshot."
+      }
+    ],
+    "explanation": {
+      "answer": "KMS keys never leave their Region (multi-Region keys are separate, related keys that you must create explicitly). When you copy an encrypted EBS snapshot to another Region, you specify a KMS key in the destination Region, and the caller needs permission to decrypt with the source key and encrypt with the destination key.",
+      "concept": "Cross-Region copies of encrypted snapshots, AMIs and backups always involve a key in the destination Region.",
+      "examTip": "'Copy encrypted snapshots to another Region' means a destination-Region KMS key plus permissions on both keys.",
+      "references": [
+        {
+          "title": "Copy an Amazon EBS snapshot",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-154",
+    "domain": "secure",
+    "topic": "VPC Security",
+    "tags": [
+      "nacl",
+      "security-groups",
+      "deny-rules"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A web application runs on EC2 instances in public subnets behind an Application Load Balancer. The security team has identified a single IP address that is sending malicious traffic to the load balancer and wants to block that address at the network layer immediately while allowing all other users.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Add a deny rule for the IP address to the load balancer's security group.",
+        "correct": false,
+        "why": "Security groups support only allow rules, so you can't deny a specific address with them."
+      },
+      {
+        "key": "B",
+        "text": "Remove the rule that allows HTTPS from 0.0.0.0/0 from the load balancer's security group.",
+        "correct": false,
+        "why": "This would block every user, not only the malicious address."
+      },
+      {
+        "key": "C",
+        "text": "Add an inbound deny rule for the IP address to the network ACL of the load balancer's subnets, with a lower rule number than the allow rules.",
+        "correct": true,
+        "why": "Network ACLs support deny rules and are evaluated in rule-number order, so a low-numbered deny blocks the address before the allow rule matches."
+      },
+      {
+        "key": "D",
+        "text": "Add an outbound deny rule for the IP address to the network ACL of the instances' subnets.",
+        "correct": false,
+        "why": "The instances only talk to the load balancer, so a rule on their subnets wouldn't stop the attacker reaching the load balancer."
+      }
+    ],
+    "explanation": {
+      "answer": "Security groups are stateful and support only allow rules. Network ACLs are stateless, apply to subnets, support both allow and deny rules, and are evaluated in order from the lowest rule number. To block a specific IP address at the network layer, add a deny rule with a lower number than the allow rule on the subnets where the traffic enters. AWS WAF IP sets are the application-layer option.",
+      "concept": "Security group: allow only, stateful, instance level. Network ACL: allow and deny, stateless, subnet level, ordered rules.",
+      "examTip": "'Block one specific IP address' means a network ACL deny rule (or an AWS WAF IP set), never a security group.",
+      "references": [
+        {
+          "title": "Control subnet traffic with network access control lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-155",
+    "domain": "secure",
+    "topic": "Multi-Account Governance",
+    "tags": [
+      "scp",
+      "organizations",
+      "permissions"
+    ],
+    "difficulty": "hard",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "A company attaches a service control policy (SCP) to an OU that allows only Amazon EC2 and Amazon S3 actions. In a member account in that OU, a new developer role that has no IAM policies attached can't call EC2 or S3 at all. Meanwhile, administrators in the organization's management account can still use every AWS service.",
+    "prompt": "Which TWO statements explain this behavior? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "SCPs don't grant permissions, so the developer role still needs an IAM policy that allows the EC2 and S3 actions.",
+        "correct": true,
+        "why": "An SCP sets the maximum available permissions. Principals still need identity-based or resource-based policies to actually be allowed."
+      },
+      {
+        "key": "B",
+        "text": "SCPs don't apply to the organization's management account, so its administrators aren't limited by the SCP.",
+        "correct": true,
+        "why": "SCPs never restrict users or roles in the management account."
+      },
+      {
+        "key": "C",
+        "text": "IAM policies take precedence over SCPs, so the SCP must also list the role before it applies.",
+        "correct": false,
+        "why": "IAM policies never override an SCP. In member accounts, even full administrators are limited to what the SCPs allow."
+      },
+      {
+        "key": "D",
+        "text": "SCPs apply only to the root user of each member account, not to IAM roles.",
+        "correct": false,
+        "why": "SCPs apply to all IAM users and roles in member accounts, including the root user."
+      },
+      {
+        "key": "E",
+        "text": "An SCP must also be attached to the management account for it to take effect in member accounts.",
+        "correct": false,
+        "why": "SCPs take effect where they're attached. The management account is never restricted by SCPs."
+      }
+    ],
+    "explanation": {
+      "answer": "Service control policies are guardrails: they define the maximum permissions for IAM users and roles (including root) in member accounts, but they grant nothing on their own. A principal's effective permissions are the intersection of the SCPs on every level above the account and its own IAM policies. SCPs never apply to the management account. With an allow-list strategy, every level from the root to the account must allow an action for it to be available.",
+      "concept": "Effective permissions = SCP limits ∩ IAM policies (∩ permissions boundaries, if any). If an administrator in a member account can still use a service, check whether the allow-list SCP is attached at every level.",
+      "examTip": "'SCP is attached but nothing works' means no IAM policy grants access. 'Management account isn't restricted' is always true.",
+      "references": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-156",
+    "domain": "secure",
+    "topic": "S3 Security",
+    "tags": [
+      "block-public-access",
+      "bucket-policy",
+      "static-website"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A marketing team configured an Amazon S3 bucket for static website hosting and added a bucket policy that grants s3:GetObject to everyone. Visitors still receive 403 Access Denied errors. The account was created recently, and no one has changed its default settings.",
+    "prompt": "What is the MOST likely cause?",
+    "options": [
+      {
+        "key": "A",
+        "text": "The objects are encrypted with SSE-S3, which public visitors can't decrypt.",
+        "correct": false,
+        "why": "SSE-S3 is decrypted by S3 transparently for any request that's authorized, including anonymous reads."
+      },
+      {
+        "key": "B",
+        "text": "S3 Block Public Access is turned on, which blocks the public bucket policy.",
+        "correct": true,
+        "why": "Block Public Access is on by default for new buckets and accounts, and it overrides bucket policies that grant public access."
+      },
+      {
+        "key": "C",
+        "text": "The bucket needs a CORS configuration before browsers can load its objects.",
+        "correct": false,
+        "why": "CORS matters for cross-origin browser scripts. It doesn't cause 403 errors on direct page requests."
+      },
+      {
+        "key": "D",
+        "text": "Static website hosting requires the objects to use the S3 Standard-IA storage class.",
+        "correct": false,
+        "why": "Website hosting works with any storage class that allows immediate access."
+      }
+    ],
+    "explanation": {
+      "answer": "S3 Block Public Access settings at the account and bucket level override bucket policies and ACLs that grant public access, and they are on by default for new buckets. To serve a public website directly from S3, you must turn off the relevant Block Public Access settings. The recommended alternative is to keep the bucket private and serve it through CloudFront with origin access control.",
+      "concept": "Block Public Access always wins over a public bucket policy or ACL.",
+      "examTip": "'Public bucket policy but still 403' means Block Public Access is on.",
+      "references": [
+        {
+          "title": "Blocking public access to your Amazon S3 storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-157",
+    "domain": "secure",
+    "topic": "Logging & Audit",
+    "tags": [
+      "cloudtrail",
+      "data-events",
+      "log-file-validation"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "Auditors require a record of every user who downloads objects from a sensitive Amazon S3 bucket, and proof that the audit log files haven't been modified or deleted after delivery. The company already has a CloudTrail trail that records management events to a central S3 bucket.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Add S3 data events for the sensitive bucket to the existing CloudTrail trail.",
+        "correct": true,
+        "why": "Object-level actions such as GetObject are data events, which trails don't record unless you add them."
+      },
+      {
+        "key": "B",
+        "text": "Turn on CloudTrail log file integrity validation for the trail.",
+        "correct": true,
+        "why": "Validation creates signed digest files that prove whether log files were changed or deleted after delivery."
+      },
+      {
+        "key": "C",
+        "text": "Turn on S3 server access logging for the central log bucket.",
+        "correct": false,
+        "why": "Server access logging on the log bucket records requests to the logs themselves, not object downloads from the sensitive bucket, and it doesn't prove integrity."
+      },
+      {
+        "key": "D",
+        "text": "Rely on the existing management events, which already include S3 GetObject requests.",
+        "correct": false,
+        "why": "Management events cover control-plane actions such as CreateBucket. GetObject is a data event."
+      },
+      {
+        "key": "E",
+        "text": "Turn on Amazon Macie for the sensitive bucket to record which users read each object.",
+        "correct": false,
+        "why": "Macie discovers sensitive data. It doesn't keep an access log of downloads."
+      }
+    ],
+    "explanation": {
+      "answer": "CloudTrail records management events by default, but S3 object-level API calls (GetObject, PutObject, DeleteObject) are data events that you must add to a trail, optionally limited to specific buckets. Log file integrity validation adds hourly, signed digest files so you can prove that delivered log files weren't changed or deleted. S3 Object Lock on the log bucket can add tamper resistance.",
+      "concept": "Data events are high-volume and billed separately, so scope them to the buckets that need them.",
+      "examTip": "'Who downloaded which S3 object' means CloudTrail data events. 'Prove logs weren't tampered with' means log file integrity validation.",
+      "references": [
+        {
+          "title": "Logging data events (CloudTrail)",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
         }
       ]
     }

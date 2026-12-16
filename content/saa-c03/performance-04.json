@@ -377,19 +377,19 @@
       },
       {
         "key": "B",
-        "text": "Create a global secondary index on an attribute that only open orders have, and remove it when an order closes.",
+        "text": "Create a sparse global secondary index on an attribute that only open orders have.",
         "correct": true,
         "why": "An index includes only items that have its key attributes, so this sparse index holds just the open orders and is fast and cheap to query."
       },
       {
         "key": "C",
-        "text": "Create a global secondary index with the status attribute as its partition key.",
+        "text": "Create a global secondary index with the status attribute as the partition key and the order date as the sort key.",
         "correct": false,
         "why": "All open orders would share one key value, creating a hot partition, and every closed order would also be in the index."
       },
       {
         "key": "D",
-        "text": "Create a local secondary index on the status attribute for the orders table.",
+        "text": "Create a local secondary index on the status attribute, and query it for the OPEN value.",
         "correct": false,
         "why": "Local secondary indexes must be created with the table and keep its partition key, so they can't list all open orders."
       }
@@ -473,25 +473,25 @@
     "options": [
       {
         "key": "A",
-        "text": "Train an image classification model in Amazon SageMaker AI, and host it on a real-time endpoint.",
+        "text": "Train an image classification model in Amazon SageMaker AI, and call its endpoint from AWS Lambda on each upload.",
         "correct": false,
         "why": "This works, but the startup would need ML skills to label data, train, host and scale its own model."
       },
       {
         "key": "B",
-        "text": "Use Amazon Textract to read each photo and block images that contain flagged words.",
+        "text": "Call Amazon Textract from AWS Lambda on each upload, and block photos that contain flagged words.",
         "correct": false,
         "why": "Textract extracts text from documents. It doesn't detect unsafe image content."
       },
       {
         "key": "C",
-        "text": "Store the photos in Amazon S3, and have Amazon Macie scan them for inappropriate content.",
+        "text": "Turn on Amazon Macie for the bucket, and block photos that Macie reports as sensitive or inappropriate.",
         "correct": false,
         "why": "Macie finds sensitive data such as personal information in S3. It doesn't moderate images."
       },
       {
         "key": "D",
-        "text": "Send each uploaded photo to Amazon Rekognition content moderation from an AWS Lambda function triggered by the S3 upload.",
+        "text": "Call Amazon Rekognition content moderation from AWS Lambda on each upload, and block flagged photos.",
         "correct": true,
         "why": "Rekognition's pretrained moderation model labels unsafe content with confidence scores through one API call, with no model to build or host."
       }
@@ -1233,9 +1233,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Use scheduled scaling to run 8 tasks during business hours and 2 tasks at night.",
+        "text": "Configure ECS scheduled scaling to run 8 tasks during business hours and 2 tasks at night.",
         "correct": false,
-        "why": "Schedules help, but they don't react to unexpected peaks or quiet days."
+        "why": "A fixed schedule doesn't react when daytime load is higher or lower than expected, so tasks can still run hot or sit idle."
       },
       {
         "key": "B",
@@ -1245,13 +1245,13 @@
       },
       {
         "key": "C",
-        "text": "Move the service to larger EC2 container instances in an ECS cluster.",
+        "text": "Configure ECS Service Auto Scaling with a step scaling policy on the service's memory utilization.",
         "correct": false,
-        "why": "The service runs on Fargate, and larger instances don't add tasks."
+        "why": "The bottleneck is CPU, so scaling on memory may not add tasks when CPU is high."
       },
       {
         "key": "D",
-        "text": "Permanently double each task's CPU and memory settings.",
+        "text": "Double each task's CPU and memory, and keep the service at a fixed 4 tasks.",
         "correct": false,
         "why": "Bigger tasks cost more at night and may still saturate at peak."
       }
@@ -1283,15 +1283,15 @@
     "options": [
       {
         "key": "A",
-        "text": "A Network Load Balancer with TLS listeners in front of the services.",
+        "text": "A Network Load Balancer with TLS listeners that forward to target groups for each service.",
         "correct": false,
         "why": "An NLB works at layer 4, so it can't route by gRPC service and method or use gRPC health codes."
       },
       {
         "key": "B",
-        "text": "A Classic Load Balancer with HTTPS listeners in front of the services.",
+        "text": "An Application Load Balancer with HTTP/1.1 target groups and path-based routing rules.",
         "correct": false,
-        "why": "Classic Load Balancers don't support gRPC routing or HTTP/2 to targets."
+        "why": "gRPC needs HTTP/2 end to end, and an HTTP/1.1 target group can't carry gRPC or use gRPC status codes for health checks."
       },
       {
         "key": "C",
@@ -1301,7 +1301,7 @@
       },
       {
         "key": "D",
-        "text": "A Gateway Load Balancer with the services registered as targets.",
+        "text": "A Gateway Load Balancer that forwards traffic to the services' target groups.",
         "correct": false,
         "why": "Gateway Load Balancers insert virtual appliances such as firewalls. They don't route application requests."
       }
@@ -1535,7 +1535,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "IoT gateways send millions of tiny, 200-byte records per second to Amazon Kinesis Data Streams by using individual PutRecord calls. The stream reaches the limit of 1,000 records per second per shard long before the 1 MB per second limit, so the company over-provisions shards.",
+    "stem": "IoT gateways send millions of tiny, 200-byte records per second to Amazon Kinesis Data Streams by using individual PutRecord calls. Amazon CloudWatch shows WriteProvisionedThroughputExceeded errors even though each shard's incoming bytes stay far below 1 MB per second, so the company keeps adding shards. Records are retained for 7 days so consumers can replay them.",
     "prompt": "Which change will improve throughput efficiency the MOST?",
     "options": [
       {
@@ -1848,13 +1848,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Use Amazon Polly to process the audio files and produce transcripts.",
+        "text": "Use Amazon Polly to process the audio files, and run Amazon Comprehend sentiment analysis on the output.",
         "correct": false,
         "why": "Polly does the opposite: it turns text into lifelike speech."
       },
       {
         "key": "B",
-        "text": "Use Amazon Transcribe to convert each call to text with speaker labels, then run Amazon Comprehend sentiment analysis on the transcripts.",
+        "text": "Use Amazon Transcribe with speaker labels, and run Amazon Comprehend sentiment analysis on the text.",
         "correct": true,
         "why": "Transcribe turns speech into text and can label speakers, and Comprehend then measures sentiment in that text, with no models to build."
       },
@@ -1866,7 +1866,7 @@
       },
       {
         "key": "D",
-        "text": "Use Amazon Lex to listen to the recordings and save what the customers said.",
+        "text": "Use Amazon Lex to process the recordings, and run Amazon Comprehend sentiment analysis on the output.",
         "correct": false,
         "why": "Lex builds conversational bots. It isn't meant for transcribing recorded calls."
       }
@@ -1950,13 +1950,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Use Amazon Transcribe to create an audio file for each article.",
+        "text": "Call Amazon Transcribe for each new article, and store the audio file in Amazon S3 behind CloudFront.",
         "correct": false,
         "why": "Transcribe goes the other way: it turns speech into text."
       },
       {
         "key": "B",
-        "text": "Use Amazon Translate to convert each article into an audio format.",
+        "text": "Call Amazon Translate for each new article, and store the audio file in Amazon S3 behind CloudFront.",
         "correct": false,
         "why": "Translate changes text from one language to another. It doesn't produce audio."
       },
@@ -1968,7 +1968,7 @@
       },
       {
         "key": "D",
-        "text": "When an article is published, call Amazon Polly to synthesize the text to an MP3 file, store it in Amazon S3, and serve it through Amazon CloudFront.",
+        "text": "Call Amazon Polly for each new article, and store the MP3 file in Amazon S3 behind CloudFront.",
         "correct": true,
         "why": "Polly turns text into lifelike speech with neural voices in seconds, and S3 with CloudFront delivers the audio files globally."
       }
@@ -2083,6 +2083,326 @@
         {
           "title": "What is Amazon Managed Grafana?",
           "url": "https://docs.aws.amazon.com/grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-126",
+    "domain": "performance",
+    "topic": "EC2 Hibernation",
+    "tags": [
+      "hibernation",
+      "startup-time",
+      "ebs"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A Windows application on an Amazon EC2 instance takes several minutes to load its in-memory data after each start. To save money, the instance is stopped every evening and started every morning. Users want the application ready almost immediately after the morning start, without increasing cost. The instance was launched a year ago with default settings.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Turn on hibernation for the existing instance, and hibernate it each evening instead of stopping it.",
+        "correct": false,
+        "why": "Hibernation can only be turned on when an instance is launched. It can't be added to an existing instance."
+      },
+      {
+        "key": "B",
+        "text": "Launch a new instance with hibernation turned on and an encrypted root volume large enough for the RAM, migrate the application, and hibernate it each evening.",
+        "correct": true,
+        "why": "Hibernation saves memory to the encrypted EBS root volume, so the application resumes with its data loaded, and a hibernated instance isn't billed for compute."
+      },
+      {
+        "key": "C",
+        "text": "Keep the instance running overnight, and buy a Savings Plan to cover the extra hours.",
+        "correct": false,
+        "why": "Running overnight increases cost, even with a discount."
+      },
+      {
+        "key": "D",
+        "text": "Create an AMI of the running instance each evening, and launch a new instance from it each morning.",
+        "correct": false,
+        "why": "An AMI captures disks, not memory, so the application still has to load its data after boot."
+      }
+    ],
+    "explanation": {
+      "answer": "EC2 hibernation saves the contents of instance memory (RAM) to the EBS root volume and restores it on start, so processes resume where they were. It must be turned on at launch, needs an encrypted EBS root volume large enough to hold the RAM, and works for supported instance families and sizes (RAM under 150 GB). While hibernated, you pay only for EBS storage and Elastic IP addresses, not instance hours.",
+      "concept": "Hibernation is a launch-time setting. Many features work this way: you can't add it later, so the answer is a new instance or resource.",
+      "examTip": "'Keep in-memory state across stop and start' means hibernation, which must be enabled at launch.",
+      "references": [
+        {
+          "title": "Hibernate your Amazon EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-127",
+    "domain": "performance",
+    "topic": "Database Monitoring",
+    "tags": [
+      "rds-enhanced-monitoring",
+      "os-metrics",
+      "cloudwatch"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "A university's enrollment system runs on Amazon RDS for MySQL. During registration week, the database slows down, but the standard CloudWatch metrics such as CPUUtilization and FreeableMemory don't show which processes are using the resources. The DBA needs operating-system-level detail, gathered by an agent on the instance, at a 1-second granularity.",
+    "prompt": "Which metrics will Enhanced Monitoring provide that the standard CloudWatch metrics don't? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "The list of OS processes and the resources each one uses.",
+        "correct": true,
+        "why": "Enhanced Monitoring's process list shows every OS process with its CPU and memory use."
+      },
+      {
+        "key": "B",
+        "text": "RDS child processes, such as the database engine's threads.",
+        "correct": true,
+        "why": "Enhanced Monitoring separates the RDS child processes that make up the database engine."
+      },
+      {
+        "key": "C",
+        "text": "The number of database connections.",
+        "correct": false,
+        "why": "DatabaseConnections is a standard RDS CloudWatch metric."
+      },
+      {
+        "key": "D",
+        "text": "The CPU utilization of the DB instance.",
+        "correct": false,
+        "why": "CPUUtilization is a standard CloudWatch metric, measured by the hypervisor."
+      },
+      {
+        "key": "E",
+        "text": "The amount of freeable memory.",
+        "correct": false,
+        "why": "FreeableMemory is a standard CloudWatch metric."
+      }
+    ],
+    "explanation": {
+      "answer": "Standard RDS metrics in CloudWatch come from the hypervisor at 1-minute granularity. Enhanced Monitoring uses an agent on the instance to collect OS metrics at down to 1-second granularity, including the process list, RDS child processes, and per-process CPU and memory. It publishes to CloudWatch Logs. Performance Insights adds database-load analysis by SQL statement and wait event.",
+      "concept": "Hypervisor view (CloudWatch): CPU, memory, connections, IOPS. Agent view (Enhanced Monitoring): OS processes, RDS child processes, fine-grained OS metrics.",
+      "examTip": "'OS processes' or 'RDS child processes' means Enhanced Monitoring.",
+      "references": [
+        {
+          "title": "Monitoring OS metrics with Enhanced Monitoring",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-128",
+    "domain": "performance",
+    "topic": "Caching",
+    "tags": [
+      "memcached",
+      "redis",
+      "multithreaded"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A company needs a simple caching layer for database query results to reduce load on Amazon RDS. The cache stores only flat key-value strings, can lose data if a node fails, and must use multiple CPU cores on each node to handle very high request rates. The team wants to scale out by adding and removing nodes.",
+    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Amazon ElastiCache for Redis OSS with cluster mode enabled and one replica per shard.",
+        "correct": false,
+        "why": "Redis OSS offers replication and rich data types the cache doesn't need, and the replicas add cost for data that can be lost anyway."
+      },
+      {
+        "key": "B",
+        "text": "Amazon ElastiCache for Memcached with several nodes and Auto Discovery in the client.",
+        "correct": true,
+        "why": "Memcached is multithreaded, stores simple key-value data, scales out by adding nodes, and doesn't spend money on replication the requirements don't need."
+      },
+      {
+        "key": "C",
+        "text": "Amazon ElastiCache for Redis OSS Global Datastore across two Regions.",
+        "correct": false,
+        "why": "Global Datastore adds cross-Region replication, which is expensive and unnecessary for a single-Region cache."
+      },
+      {
+        "key": "D",
+        "text": "Amazon DynamoDB Accelerator (DAX) in front of the RDS database.",
+        "correct": false,
+        "why": "DAX is an in-memory cache only for DynamoDB tables. It can't cache query results from an RDS database."
+      }
+    ],
+    "explanation": {
+      "answer": "ElastiCache for Memcached is a simple, multithreaded, in-memory key-value cache with no persistence or replication; you scale it horizontally by adding nodes, and Auto Discovery lets clients find nodes automatically. ElastiCache for Redis OSS and Valkey add data structures, replication, Multi-AZ failover, persistence, pub/sub and sorted sets.",
+      "concept": "Memcached: simple, multithreaded, no replication. Redis OSS/Valkey: data structures, replication, high availability, persistence.",
+      "examTip": "'Multithreaded', 'simple key-value' and 'data loss is acceptable' point to Memcached.",
+      "references": [
+        {
+          "title": "Comparing Valkey, Memcached, and Redis OSS (ElastiCache)",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SelectEngine.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-129",
+    "domain": "performance",
+    "topic": "DynamoDB",
+    "tags": [
+      "lsi",
+      "gsi",
+      "table-design"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An existing Amazon DynamoDB table uses CustomerId as its partition key and OrderId as its sort key. A new feature needs to query each customer's orders sorted by OrderTotal. An engineer tries to add a local secondary index on OrderTotal, but the console doesn't allow it.",
+    "prompt": "Which solution will meet these requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Delete the table's sort key, and add OrderTotal as the new sort key.",
+        "correct": false,
+        "why": "A table's key schema can't be changed after it's created."
+      },
+      {
+        "key": "B",
+        "text": "Turn on DynamoDB Streams, and wait for the local secondary index to be built from the stream.",
+        "correct": false,
+        "why": "Streams don't create indexes. Local secondary indexes can only be defined when the table is created."
+      },
+      {
+        "key": "C",
+        "text": "Add a global secondary index with CustomerId as the partition key and OrderTotal as the sort key.",
+        "correct": true,
+        "why": "Global secondary indexes can be added to existing tables at any time and support the same customer-by-total query."
+      },
+      {
+        "key": "D",
+        "text": "Switch the table to on-demand capacity mode, and then add the local secondary index.",
+        "correct": false,
+        "why": "Capacity mode doesn't matter. Local secondary indexes still can only be created with the table."
+      }
+    ],
+    "explanation": {
+      "answer": "Local secondary indexes share the table's partition key, use a different sort key, offer strongly consistent reads, and must be created when the table is created (up to 5 per table). Global secondary indexes can use any partition and sort key, can be added or removed at any time, and support only eventually consistent reads.",
+      "concept": "LSI: same partition key, creation time only, strong consistency possible. GSI: any keys, add anytime, eventual consistency.",
+      "examTip": "'Add an index to an existing table' means a global secondary index.",
+      "references": [
+        {
+          "title": "Local secondary indexes",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/LSI.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-130",
+    "domain": "performance",
+    "topic": "Aurora",
+    "tags": [
+      "aurora-auto-scaling",
+      "read-replicas",
+      "peaks"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An e-commerce company runs an Amazon Aurora MySQL cluster with one writer and one Aurora Replica. As the user base grows, the replica can't keep up with read traffic during daily peaks, but outside peaks it's mostly idle. All users are in one AWS Region.",
+    "prompt": "Which solution will resolve the issue MOST cost-effectively?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Convert the cluster to an Aurora global database, and send reads to the secondary Region.",
+        "correct": false,
+        "why": "A global database adds a second Region the users don't need, which costs more and adds latency."
+      },
+      {
+        "key": "B",
+        "text": "Configure Aurora Auto Scaling for Aurora Replicas with a target on average reader CPU utilization.",
+        "correct": true,
+        "why": "Aurora Auto Scaling adds replicas during peaks and removes them afterward, and the reader endpoint balances reads across them."
+      },
+      {
+        "key": "C",
+        "text": "Create a cross-Region read replica, and route half of the reads to it.",
+        "correct": false,
+        "why": "Cross-Region replicas cost more and add latency for users in the same Region."
+      },
+      {
+        "key": "D",
+        "text": "Move the replica to the largest instance class so it can handle peak traffic all day.",
+        "correct": false,
+        "why": "A permanently larger replica pays for peak capacity even when it's idle."
+      }
+    ],
+    "explanation": {
+      "answer": "Aurora Auto Scaling uses an Application Auto Scaling target tracking policy to add or remove Aurora Replicas based on a metric such as average CPU utilization or connections. New replicas join the cluster's reader endpoint automatically, so the application keeps one endpoint for reads.",
+      "concept": "Scale reads horizontally with replicas and Aurora Auto Scaling; scale writes vertically or with Aurora Limitless Database.",
+      "examTip": "'Read replica can't keep up during peaks, cost-effective' means Aurora Auto Scaling for replicas.",
+      "references": [
+        {
+          "title": "Amazon Aurora Auto Scaling with Aurora Replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-perf-131",
+    "domain": "performance",
+    "topic": "EC2 Placement",
+    "tags": [
+      "cluster-placement-group",
+      "hpc",
+      "capacity"
+    ],
+    "difficulty": "hard",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "An HPC team runs a tightly coupled simulation on 24 instances that need the lowest possible network latency between them. Launches into the team's cluster placement group often fail with insufficient capacity errors when instances are added a few at a time or with mixed instance types.",
+    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Launch all 24 instances in a single launch request.",
+        "correct": true,
+        "why": "Launching everything at once gives EC2 the best chance to find enough capacity close together for the whole group."
+      },
+      {
+        "key": "B",
+        "text": "Use the same instance type for every instance in the placement group.",
+        "correct": true,
+        "why": "AWS recommends a single instance type in a cluster placement group, because mixing types makes capacity harder to find."
+      },
+      {
+        "key": "C",
+        "text": "Switch to a spread placement group so each instance runs on separate hardware.",
+        "correct": false,
+        "why": "Spread placement groups put instances far apart and allow at most 7 running instances per AZ in each group, which raises latency."
+      },
+      {
+        "key": "D",
+        "text": "Spread the placement group across three Availability Zones.",
+        "correct": false,
+        "why": "A cluster placement group can't span Availability Zones, and spreading out increases latency."
+      },
+      {
+        "key": "E",
+        "text": "Use a partition placement group with 24 partitions.",
+        "correct": false,
+        "why": "Partition placement groups separate instances onto different racks for fault isolation, not for lowest latency."
+      }
+    ],
+    "explanation": {
+      "answer": "Cluster placement groups pack instances close together inside one Availability Zone for low latency and high throughput. Because capacity must be found together, AWS recommends launching the number of instances you need in one request and using the same instance type. If a launch fails, stopping and starting all instances in the group, or trying again later, can help.",
+      "concept": "Cluster: one AZ, lowest latency. Spread: separate hardware, max 7 per AZ. Partition: groups of racks for large distributed systems.",
+      "examTip": "'Insufficient capacity in a cluster placement group' means launch all at once with one instance type.",
+      "references": [
+        {
+          "title": "Placement strategies for your placement groups",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
         }
       ]
     }

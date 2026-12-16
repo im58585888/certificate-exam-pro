@@ -10,7 +10,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A database runs on an m5.large instance with an io2 volume provisioned for 40,000 IOPS. Under heavy load, monitoring shows the volume never goes above about 18,750 IOPS, and the volume isn't reporting throttling against its own limits.",
+    "stem": "A database runs on an m5.large instance with an io2 volume provisioned for 40,000 IOPS. Under heavy load, monitoring shows the volume never goes above about 18,750 IOPS, and the volume isn't reporting throttling against its own limits. The volume is encrypted with a customer managed AWS KMS key, and the instance runs in a private subnet.",
     "prompt": "What is the MOST likely bottleneck, and how should it be fixed?",
     "options": [
       {
@@ -71,15 +71,15 @@
       },
       {
         "key": "B",
-        "text": "An io2 volume with Multi-Attach turned on, attached to Nitro-based instances in the Availability Zone.",
+        "text": "An io2 volume with Multi-Attach, attached to Nitro-based instances in that AZ.",
         "correct": true,
         "why": "io1 and io2 Multi-Attach lets one volume attach to several Nitro instances in the same AZ, for applications that coordinate writes themselves."
       },
       {
         "key": "C",
-        "text": "A gp3 volume attached to all the instances in the Availability Zone.",
+        "text": "A gp3 volume with Multi-Attach, attached to Nitro-based instances in that AZ.",
         "correct": false,
-        "why": "gp3 volumes can't be attached to more than one instance. Only io1 and io2 support Multi-Attach."
+        "why": "Multi-Attach is supported only on Provisioned IOPS (io1 and io2) volumes, not gp3."
       },
       {
         "key": "D",
@@ -179,13 +179,13 @@
       },
       {
         "key": "B",
-        "text": "Turn on sticky sessions on the load balancer, and enable HTTP/2 for client connections.",
+        "text": "Put AWS Global Accelerator in front of the load balancer, and keep the current DNS name with a CNAME.",
         "correct": false,
-        "why": "Neither change shortens the long-distance TCP and TLS handshakes."
+        "why": "Global Accelerator also shortens the path, but CloudFront terminates TLS at the edge close to users and reuses connections to the origin, which helps HTTPS handshakes the most."
       },
       {
         "key": "C",
-        "text": "Put an Amazon CloudFront distribution in front of the load balancer with caching turned off for the API.",
+        "text": "Put an Amazon CloudFront distribution in front of the load balancer with caching disabled.",
         "correct": true,
         "why": "Even without caching, users complete the TLS handshake at a nearby edge, and CloudFront reuses fast, persistent connections to the origin."
       },
@@ -681,7 +681,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Move the primary to a larger instance class, and use Multi-AZ to limit the impact of the change.",
+        "text": "Move the primary to a larger instance class, using Multi-AZ to limit downtime.",
         "correct": true,
         "why": "All writes go to the primary, so a larger instance with more CPU, memory and EBS bandwidth raises write throughput with no code change."
       },
@@ -693,9 +693,9 @@
       },
       {
         "key": "C",
-        "text": "Add more read replicas, and spread the read traffic across all of them.",
+        "text": "Promote one of the read replicas, and send half of the writes to it.",
         "correct": false,
-        "why": "Replicas scale reads only, and every write still goes to the primary."
+        "why": "A promoted replica becomes a separate database, so splitting writes between two databases needs major application changes."
       },
       {
         "key": "D",
@@ -777,7 +777,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company's Amazon Redshift cluster on dense compute nodes keeps running out of disk as data grows. The company has to add nodes, and pay for their compute, just for storage. CPU utilization is only about 30%.",
+    "stem": "A company's Amazon Redshift cluster on dense compute nodes keeps running out of disk as data grows. The company has to add nodes, and pay for their compute, just for storage. CPU utilization is only about 30%. The cluster is encrypted, and analysts submit queries through the Amazon Redshift Data API.",
     "prompt": "Which solution will let the company scale storage independently of compute?",
     "options": [
       {
@@ -935,19 +935,19 @@
     "options": [
       {
         "key": "A",
-        "text": "Amazon Athena for Apache Spark, using notebooks to run the jobs.",
+        "text": "Amazon EMR Serverless, with custom images to add the libraries.",
         "correct": false,
-        "why": "Athena runs Spark serverlessly, with no control over framework versions, native libraries or instance types."
+        "why": "EMR Serverless supports custom images, but it doesn't let you choose instance types or use GPU instances."
       },
       {
         "key": "B",
-        "text": "Amazon EMR on EC2, with bootstrap actions to install the custom libraries.",
+        "text": "Amazon EMR on EC2, with bootstrap actions for the custom libraries.",
         "correct": true,
         "why": "EMR runs managed Spark, Hive and other frameworks with control over versions, bootstrap actions, custom libraries and instance types, including GPUs and Spot."
       },
       {
         "key": "C",
-        "text": "AWS Glue Spark jobs that load custom JAR files.",
+        "text": "AWS Glue Spark jobs, with the custom libraries loaded as JAR files.",
         "correct": false,
         "why": "Glue is serverless Spark with limited control over versions and native libraries, and no choice of GPU instances."
       },
@@ -1032,8 +1032,8 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "Six applications consume the same Amazon Kinesis data stream. Since the sixth was added, all consumers see higher read latency and ReadProvisionedThroughputExceeded errors, because they share each shard's 2 MB/s of read throughput.",
-    "prompt": "Which solution will give each consumer its own dedicated read throughput?",
+    "stem": "Six applications read the same Amazon Kinesis data stream with the standard GetRecords API. Since the sixth application was added, all of them see higher read latency and ReadProvisionedThroughputExceeded errors, although producers write well below the stream's write limits. The stream is encrypted with an AWS KMS key, and each consumer runs on Amazon ECS. More consumers are planned.",
+    "prompt": "Which solution will resolve these errors and keep read latency low for every consumer as more are added?",
     "options": [
       {
         "key": "A",
@@ -1088,7 +1088,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Run an Apache Flink application on Amazon Managed Service for Apache Flink that reads from the stream.",
+        "text": "Run an Apache Flink application on Amazon Managed Service for Apache Flink.",
         "correct": true,
         "why": "Managed Flink runs stateful, windowed stream processing with low latency, and it handles scaling and checkpoints for you."
       },
@@ -1106,9 +1106,9 @@
       },
       {
         "key": "D",
-        "text": "Run Amazon Athena queries against the stream every few seconds to calculate the counts.",
+        "text": "Use Amazon Kinesis Data Streams enhanced fan-out with an AWS Lambda consumer.",
         "correct": false,
-        "why": "Athena queries data at rest. It doesn't process streams in real time."
+        "why": "Enhanced fan-out speeds up delivery, but Lambda still keeps no state across the sliding windows the counts need."
       }
     ],
     "explanation": {
@@ -1502,25 +1502,25 @@
     "options": [
       {
         "key": "A",
-        "text": "Amazon EC2 instances, with a load balancer and an Auto Scaling group configured by the team.",
+        "text": "Amazon EC2 instances, with a load balancer and Auto Scaling group set up by the team.",
         "correct": false,
         "why": "Setting up load balancing, scaling and deployments by hand takes more expertise and time than the team has."
       },
       {
         "key": "B",
-        "text": "A single Amazon EC2 instance running the application, set up by hand.",
+        "text": "Amazon ECS on AWS Fargate behind an Application Load Balancer, set up by the team.",
         "correct": false,
-        "why": "One instance is simple, but it has no load balancing, auto scaling or high availability, and the team would set everything up itself."
+        "why": "Fargate removes servers, so there's no EC2 access, and the team would still configure the load balancer, scaling and deployments itself."
       },
       {
         "key": "C",
-        "text": "AWS CloudFormation templates written by the team for the whole environment.",
+        "text": "AWS CloudFormation templates written by the team for the environment.",
         "correct": false,
         "why": "CloudFormation is powerful, but the team would have to write all the infrastructure themselves."
       },
       {
         "key": "D",
-        "text": "AWS Elastic Beanstalk with the Java platform.",
+        "text": "AWS Elastic Beanstalk, using the Java platform and rolling deployments.",
         "correct": true,
         "why": "Elastic Beanstalk creates and manages the load balancer, Auto Scaling, monitoring and deployments from your code, and the EC2 resources stay accessible."
       }
@@ -1553,7 +1553,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Run each job as an Amazon ECS task on AWS Fargate, started by an Amazon EventBridge rule for the upload.",
+        "text": "Run each job as an Amazon ECS task on AWS Fargate, started by an EventBridge rule.",
         "correct": true,
         "why": "Fargate runs containers for as long as needed with up to 16 vCPUs and 120 GB of memory, with no servers to manage."
       },

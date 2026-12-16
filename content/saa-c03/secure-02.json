@@ -9,7 +9,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A platform team wants application developers to create their own IAM roles for Lambda functions without waiting for the security team. The security team is worried that a developer could create a role with more permissions than the developer has, including administrator access.",
+    "stem": "A platform team wants application developers to create their own IAM roles for Lambda functions without waiting for the security team. The security team is worried that a developer could create a role with more permissions than the developer has, including administrator access. The functions are deployed with AWS SAM, and their logs go to Amazon CloudWatch Logs.",
     "prompt": "Which solution will allow self-service role creation while preventing privilege escalation?",
     "options": [
       {
@@ -161,7 +161,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A marketing agency receives files from partner AWS accounts, which upload directly to the agency's Amazon S3 bucket. The agency can't read some uploaded objects because they're owned by the uploading accounts. The agency wants to own every object in the bucket automatically and control access only with bucket policies.",
+    "stem": "A marketing agency receives files from partner AWS accounts, which upload directly to the agency's Amazon S3 bucket. The agency can't read some of the partners' objects, and its bucket policy doesn't seem to apply to them, although the same policy works for objects the agency uploads itself. The bucket has S3 Versioning and default SSE-S3 encryption turned on. The agency wants to control access to every object in the bucket only with bucket policies.",
     "prompt": "Which solution will meet these requirements?",
     "options": [
       {
@@ -623,7 +623,7 @@
     "options": [
       {
         "key": "A",
-        "text": "Use an Amazon Cognito identity pool, with a role policy that limits access to each user's identity ID prefix.",
+        "text": "Use an Amazon Cognito identity pool with a role policy that limits each user to their identity ID prefix.",
         "correct": true,
         "why": "The identity pool exchanges the sign-in token for temporary credentials, and the policy variable confines each user to their own prefix."
       },
@@ -635,15 +635,15 @@
       },
       {
         "key": "C",
-        "text": "Embed one IAM user's access keys in the app, scoped to the photos/ prefix.",
+        "text": "Use an Amazon Cognito user pool, and attach an S3 bucket policy that allows all authenticated users.",
         "correct": false,
-        "why": "Keys in a mobile app can be extracted, and every user shares one identity, so there's no per-user isolation."
+        "why": "A user pool signs users in but doesn't give them AWS credentials, and a policy for all users doesn't limit each user to their own prefix."
       },
       {
         "key": "D",
-        "text": "Create an IAM user for each app user at sign-up, with a policy for that user's prefix.",
+        "text": "Use an Amazon Cognito identity pool with one IAM role that allows access to the photos/ prefix.",
         "correct": false,
-        "why": "IAM isn't meant for large numbers of consumer identities, and accounts have quotas on IAM users."
+        "why": "This removes long-term credentials, but every user could read and write every other user's photos."
       }
     ],
     "explanation": {
@@ -725,9 +725,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Configure an Amazon Cognito user pool authorizer, and create a user for each partner.",
+        "text": "Use a token-based Lambda authorizer that validates the header, with caching turned off.",
         "correct": false,
-        "why": "Cognito authorizers validate Cognito-issued tokens. They can't check a custom HMAC header against an outside key service."
+        "why": "A Lambda authorizer can check the signature, but with caching off every request calls the key service, which adds latency."
       },
       {
         "key": "B",
@@ -737,7 +737,7 @@
       },
       {
         "key": "C",
-        "text": "Use a request-based Lambda authorizer that calls the key service, with authorization caching turned on.",
+        "text": "Use a request-based Lambda authorizer that calls the key service, with caching turned on.",
         "correct": true,
         "why": "A Lambda authorizer can run any validation logic, including calls to on-premises systems, and API Gateway caches the result for a set TTL."
       },
@@ -934,9 +934,9 @@
       },
       {
         "key": "B",
-        "text": "Turn on the AWS Trusted Advisor check for open ports, and email the team when it fails.",
+        "text": "Use the AWS Config restricted-ssh rule, and send noncompliance alerts to an Amazon SNS topic.",
         "correct": false,
-        "why": "Trusted Advisor can flag open ports, but it doesn't fix them or keep a per-resource compliance history."
+        "why": "Config records compliance history, but an alert alone doesn't remove the rule automatically."
       },
       {
         "key": "C",
@@ -946,9 +946,9 @@
       },
       {
         "key": "D",
-        "text": "Turn on Amazon GuardDuty, and let it block SSH traffic from the internet.",
+        "text": "Use AWS Firewall Manager security group policies in audit-only mode for the organization.",
         "correct": false,
-        "why": "GuardDuty detects threats, but it doesn't change security groups or track configuration compliance."
+        "why": "Audit-only policies report violations but don't remove the rules."
       }
     ],
     "explanation": {
@@ -1139,9 +1139,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Remove the instance role, and store access keys in the application's configuration file.",
+        "text": "Keep IMDSv1 enabled, and set the metadata response hop limit to 1.",
         "correct": false,
-        "why": "This replaces short-lived credentials with long-lived ones that a similar bug could leak by reading files."
+        "why": "A hop limit of 1 stops containers from reaching the metadata service, but with IMDSv1 still allowed, an SSRF request from the application itself can still read the credentials."
       },
       {
         "key": "B",
@@ -1151,15 +1151,15 @@
       },
       {
         "key": "C",
-        "text": "Move the instances to a private subnet behind the load balancer.",
+        "text": "Move the instances to private subnets, and route outbound traffic through a NAT gateway.",
         "correct": false,
         "why": "SSRF runs on the instance itself, and the metadata service is reachable from any subnet."
       },
       {
         "key": "D",
-        "text": "Turn on VPC Flow Logs, and alert on traffic to 169.254.169.254.",
+        "text": "Add a network ACL rule that denies outbound traffic to 169.254.169.254.",
         "correct": false,
-        "why": "Flow logs don't capture traffic to the metadata service, and logging wouldn't prevent the theft."
+        "why": "The metadata service is reached on the instance's link-local path, and network ACLs don't filter that traffic."
       }
     ],
     "explanation": {
@@ -1441,7 +1441,7 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Account A owns a customer managed AWS KMS key that encrypts the objects in an Amazon S3 bucket. An analytics role in Account B already has read access through the bucket policy, but downloads fail with a KMS AccessDenied error.",
+    "stem": "Account A owns a customer managed AWS KMS key that encrypts the objects in an Amazon S3 bucket. An analytics role in Account B already has read access through the bucket policy, but downloads fail with a KMS AccessDenied error. Both accounts belong to the same organization in AWS Organizations, and the bucket has S3 Versioning turned on.",
     "prompt": "Which combination of changes will allow the role in Account B to decrypt the objects? (Select TWO.)",
     "options": [
       {
@@ -1605,15 +1605,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Rotate the root access keys every 90 days, and keep using them for deployments.",
+        "text": "Rotate the root access keys every 90 days, and keep them only for the deployment script.",
         "correct": false,
         "why": "The best practice is to have no root access keys, not to rotate them."
       },
       {
         "key": "B",
-        "text": "Attach an IAM policy to the root user that limits its permissions.",
+        "text": "Attach a service control policy to the root user's account to limit what the root user can do.",
         "correct": false,
-        "why": "IAM policies can't be attached to the root user. Only SCPs can limit it, and only in member accounts."
+        "why": "SCPs need AWS Organizations and never restrict a management account's root user, so they can't limit this root user."
       },
       {
         "key": "C",
@@ -1629,9 +1629,9 @@
       },
       {
         "key": "E",
-        "text": "Share the root password with each founder so that no one gets locked out.",
+        "text": "Create an IAM user with AdministratorAccess for each founder, and share one root MFA device.",
         "correct": false,
-        "why": "Shared root credentials remove accountability and increase exposure."
+        "why": "IAM users with long-term passwords aren't recommended for daily work, and sharing a root MFA device weakens accountability."
       }
     ],
     "explanation": {
@@ -1713,13 +1713,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Publish approved account templates as products in AWS Service Catalog.",
+        "text": "Use AWS Organizations with CloudFormation StackSets to deploy logging and Config rules.",
         "correct": false,
-        "why": "Service Catalog provides approved templates, but it doesn't build the landing zone, guardrails or shared accounts."
+        "why": "This can build a landing zone, but the company would design and maintain every piece itself, which is much more effort."
       },
       {
         "key": "B",
-        "text": "Turn on AWS Trusted Advisor for the organization, and act on its recommendations.",
+        "text": "Publish approved account templates as products in AWS Service Catalog.",
         "correct": false,
         "why": "Trusted Advisor gives recommendations. It doesn't create accounts or guardrails."
       },
@@ -1975,15 +1975,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Create access keys for each service, and pass them to the containers as environment variables.",
+        "text": "Store separate access keys for each service in Secrets Manager, and load them at startup.",
         "correct": false,
-        "why": "Long-term keys in environment variables are a security anti-pattern."
+        "why": "This uses long-term keys instead of temporary role credentials, which is against best practice."
       },
       {
         "key": "B",
-        "text": "Keep the shared instance role, and separate the services with security group rules.",
+        "text": "Keep the shared instance role, and add a condition that checks each container's name.",
         "correct": false,
-        "why": "Security groups control network traffic, not IAM permissions for DynamoDB or S3."
+        "why": "IAM conditions can't see which container made a call through the instance role, so both services keep both permissions."
       },
       {
         "key": "C",
@@ -1993,9 +1993,9 @@
       },
       {
         "key": "D",
-        "text": "Run each service on its own EC2 instances, and give each instance group its own role.",
+        "text": "Give each task definition its own IAM task execution role with only the permissions it needs.",
         "correct": false,
-        "why": "This works, but it wastes capacity and adds overhead when task roles solve the problem."
+        "why": "The task execution role is used by the ECS agent to pull images and write logs. The application's own permissions belong in the task role."
       }
     ],
     "explanation": {
@@ -2179,13 +2179,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Mount the file system with TLS from every client.",
+        "text": "Mount the file system with the EFS mount helper and the TLS option from every client.",
         "correct": false,
-        "why": "TLS encrypts data in transit, not the data stored on the file system."
+        "why": "TLS encrypts data in transit, not at rest."
       },
       {
         "key": "B",
-        "text": "Turn on encryption at rest for the existing file system.",
+        "text": "Turn on encryption at rest for the existing file system in the EFS console.",
         "correct": false,
         "why": "EFS encryption at rest can be turned on only when a file system is created."
       },
@@ -2197,9 +2197,9 @@
       },
       {
         "key": "D",
-        "text": "Turn on EBS encryption by default for the Region.",
+        "text": "Create an encrypted backup of the file system with AWS Backup, and keep using it.",
         "correct": false,
-        "why": "EFS isn't EBS, so this setting doesn't apply."
+        "why": "An encrypted backup doesn't change the live file system, which stays unencrypted."
       }
     ],
     "explanation": {
@@ -2230,9 +2230,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Allow inbound HTTP from 0.0.0.0/0, because the instances are in private subnets.",
+        "text": "Allow inbound HTTP from the VPC's CIDR range, because only the VPC can reach the instances.",
         "correct": false,
-        "why": "This allows any source that can route to the instances, not only the load balancer."
+        "why": "This lets any resource in the VPC reach the instances, not only the load balancer."
       },
       {
         "key": "B",
@@ -2277,7 +2277,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An order system publishes messages to an Amazon SNS topic that delivers them to an Amazon SQS queue. The team turned on server-side encryption for the queue with a customer managed KMS key. Since then, no messages arrive in the queue, although publishing to SNS still succeeds.",
+    "stem": "An order system publishes messages to an Amazon SNS topic that delivers them to an Amazon SQS queue. The team turned on server-side encryption for the queue with a customer managed KMS key. Since then, no messages arrive in the queue, although publishing to SNS still succeeds. The topic and the queue are in the same account, and the queue has a dead-letter queue.",
     "prompt": "Which change will MOST likely fix the problem?",
     "options": [
       {

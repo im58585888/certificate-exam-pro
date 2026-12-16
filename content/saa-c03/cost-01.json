@@ -229,9 +229,9 @@
       },
       {
         "key": "B",
-        "text": "Keep all logs in S3 Standard, and have the engineers delete logs older than one year by hand at the end of each month.",
+        "text": "Create an S3 Lifecycle rule that moves objects to S3 Glacier Instant Retrieval after 30 days and expires them after 365 days.",
         "correct": false,
-        "why": "This misses the storage savings of Standard-IA and depends on a manual task that's easy to forget."
+        "why": "Glacier Instant Retrieval also returns data in milliseconds, but its retrieval fees are higher, so it costs more than Standard-IA for logs that are queried occasionally."
       },
       {
         "key": "C",
@@ -447,9 +447,9 @@
       },
       {
         "key": "C",
-        "text": "Give group leaders access to AWS Cost Explorer, and ask them to check the month-end forecast every morning.",
+        "text": "Create an AWS Cost Anomaly Detection monitor in each account, with an email alert subscription for each group leader.",
         "correct": false,
-        "why": "Cost Explorer shows forecasts but doesn't send threshold alerts, and daily manual checks are easy to skip."
+        "why": "Anomaly detection flags spend that is unusual compared with past patterns. It doesn't compare a forecast against a fixed $2,000 allowance."
       },
       {
         "key": "D",

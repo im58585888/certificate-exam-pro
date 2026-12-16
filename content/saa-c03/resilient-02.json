@@ -66,25 +66,25 @@
     "options": [
       {
         "key": "A",
-        "text": "One Amazon CloudFront distribution with a cache behavior for each path.",
+        "text": "One Amazon CloudFront distribution with a cache behavior and origin for each path.",
         "correct": false,
         "why": "Behaviors can route by path, but each Auto Scaling group would still need its own load balancer behind CloudFront."
       },
       {
         "key": "B",
-        "text": "A fleet of NGINX reverse proxies on EC2 that route each path to the right group.",
+        "text": "One Network Load Balancer with a listener for each service and a target group for each.",
         "correct": false,
-        "why": "This works, but you'd manage, patch and scale a proxy tier that a load balancer provides as a managed service."
+        "why": "A Network Load Balancer works at layer 4 and can't route by URL path."
       },
       {
         "key": "C",
-        "text": "Three Network Load Balancers with Amazon Route 53 weighted records for the domain.",
+        "text": "Three Application Load Balancers with Amazon Route 53 weighted records for the domain.",
         "correct": false,
-        "why": "DNS can't route by URL path, and weighted records split traffic randomly."
+        "why": "Weighted DNS records split traffic by percentage, not by URL path, and three load balancers means three entry points."
       },
       {
         "key": "D",
-        "text": "One Application Load Balancer with path-based listener rules that forward to three target groups.",
+        "text": "One Application Load Balancer with path-based listener rules and three target groups.",
         "correct": true,
         "why": "ALB listener rules route by path, host or header to different target groups behind one DNS name."
       }
@@ -363,7 +363,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A gaming backend runs on instances that take 12 minutes to start because they load large game assets at boot. Traffic spikes are unpredictable. The company wants new capacity serving players within about a minute of a scale-out event, without paying for idle running instances.",
+    "stem": "A gaming backend runs on instances that take 12 minutes to start because they load large game assets at boot. Traffic spikes are unpredictable. The company wants new capacity serving players within about a minute of a scale-out event, without paying for idle running instances. The game servers run on Amazon Linux behind a Network Load Balancer.",
     "prompt": "Which solution will meet these requirements?",
     "options": [
       {
@@ -414,7 +414,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An Amazon Aurora MySQL cluster has a db.r6g.4xlarge writer and three Aurora Replicas: one db.r6g.4xlarge replica for failover and two db.r6g.large replicas for light reporting. During a recent failover, Aurora promoted one of the small reporting replicas, and the application slowed down dramatically.",
+    "stem": "An Amazon Aurora MySQL cluster has a db.r6g.4xlarge writer and three Aurora Replicas: one db.r6g.4xlarge replica for failover and two db.r6g.large replicas for light reporting. During a recent failover, Aurora promoted one of the small reporting replicas, and the application slowed down dramatically. The cluster's storage is encrypted, and automated backups are kept for 14 days.",
     "prompt": "Which solution will ensure that the large replica is chosen during a failover?",
     "options": [
       {
@@ -770,18 +770,18 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company uses Amazon Route 53 failover routing for an internal application. The primary endpoint is an internal load balancer in a private subnet. The health checks never pass, because Route 53 health checkers on the internet can't reach private IP addresses.",
+    "stem": "A company uses Amazon Route 53 failover routing for an internal application. The primary endpoint is an internal Application Load Balancer in private subnets, and the secondary is in another Region. The Route 53 health check that targets the primary load balancer has never reported healthy, even though the application responds normally when tested from inside the VPC. The security groups allow HTTPS from the VPC CIDR range.",
     "prompt": "Which solution will provide health checking for the private endpoint?",
     "options": [
       {
         "key": "A",
-        "text": "Change the load balancer to internet-facing so that the health checkers can reach it.",
+        "text": "Change the health check to use the load balancer's DNS name instead of its IP addresses.",
         "correct": false,
-        "why": "This exposes an internal application to the internet just to satisfy health checks."
+        "why": "The internal load balancer's DNS name still resolves to private IP addresses, so the health checkers still can't reach it."
       },
       {
         "key": "B",
-        "text": "Create a Route 53 health check based on a CloudWatch alarm on the load balancer's HealthyHostCount metric.",
+        "text": "Create a Route 53 health check based on a CloudWatch alarm on HealthyHostCount.",
         "correct": true,
         "why": "Route 53 health checks can use a CloudWatch alarm's state instead of network probes, which works for private resources."
       },
@@ -826,9 +826,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Increase the cache TTLs so that CloudFront keeps serving cached images during an outage.",
+        "text": "Configure CloudFront to serve stale cached images when the origin returns 5xx errors.",
         "correct": false,
-        "why": "Longer TTLs help cached objects, but requests for uncached images still fail."
+        "why": "Stale content only helps for images already in the cache. Images that aren't cached would still fail, because CloudFront has no second origin to try."
       },
       {
         "key": "B",
@@ -838,7 +838,7 @@
       },
       {
         "key": "C",
-        "text": "Create an origin group with the us-east-1 bucket as primary and the us-west-2 bucket as secondary for 5xx errors.",
+        "text": "Create a CloudFront origin group with the us-east-1 bucket as primary and us-west-2 as secondary.",
         "correct": true,
         "why": "Origin groups make CloudFront retry the secondary origin when the primary returns the chosen error codes, per request, with no DNS changes."
       },
@@ -1332,7 +1332,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "During DR tests, EBS volumes restored from snapshots in the recovery Region show very high I/O latency for the first hour, because blocks are loaded from Amazon S3 the first time they're read. The database must run at full speed immediately after recovery.",
+    "stem": "During DR tests, Amazon EBS volumes restored from snapshots in the recovery Region show very high I/O latency for about the first hour and then perform normally. The volumes are io2 with the required IOPS provisioned, and the instance type matches production. The database must run at full speed immediately after recovery.",
     "prompt": "Which solution will meet this requirement?",
     "options": [
       {
@@ -1650,19 +1650,19 @@
     "options": [
       {
         "key": "A",
-        "text": "Convert the schema with the AWS Schema Conversion Tool, and then import the data by hand.",
+        "text": "Use AWS DMS with a full-load-only task, and cut over to RDS when the load finishes.",
         "correct": false,
-        "why": "The Schema Conversion Tool converts schemas between engines. It doesn't move data or replicate ongoing changes."
+        "why": "A full load alone doesn't copy changes made during the migration, so writes made after the load starts would be lost unless the source stops."
       },
       {
         "key": "B",
-        "text": "Use AWS DMS with a full load and change data capture, and cut over when replication catches up.",
+        "text": "Use AWS DMS with a full load and change data capture, and cut over when it catches up.",
         "correct": true,
         "why": "DMS copies existing data and then replicates ongoing changes, so cutover needs only a brief pause to switch connections."
       },
       {
         "key": "C",
-        "text": "Copy the database files to an AWS Snowball Edge device, and ship it to AWS.",
+        "text": "Copy the database files to an AWS Snowball Edge device, and import them into RDS.",
         "correct": false,
         "why": "Snowball moves a point-in-time copy, and changes made during shipping would be lost."
       },
@@ -1862,15 +1862,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Use AWS CloudFormation StackSets with service-managed permissions and automatic deployment to the OUs.",
+        "text": "Use CloudFormation StackSets with service-managed permissions and automatic deployment to OUs.",
         "correct": true,
         "why": "StackSets deploy one template to many accounts and Regions, and automatic deployment covers new accounts that join the OUs."
       },
       {
         "key": "B",
-        "text": "Deploy an AWS CloudFormation stack by hand in each account and Region.",
+        "text": "Use CloudFormation StackSets with self-managed permissions, and add each new account by hand.",
         "correct": false,
-        "why": "That's 40 separate manual deployments, which is the process that caused the drift."
+        "why": "This works, but the company must create admin and execution roles in every account and add new accounts itself, which is more effort."
       },
       {
         "key": "C",
@@ -1880,7 +1880,7 @@
       },
       {
         "key": "D",
-        "text": "Set up AWS Control Tower, and rely on its default controls for the baseline.",
+        "text": "Set up AWS Control Tower, and use its default controls as the baseline.",
         "correct": false,
         "why": "Control Tower's default controls cover governance, not this custom VPC and alarm baseline."
       }
@@ -1913,13 +1913,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Use larger instance types in the DR Region so that fewer instances are needed.",
+        "text": "Create an On-Demand Capacity Reservation in the DR Region only when a disaster is declared.",
         "correct": false,
-        "why": "On-Demand quotas are counted in vCPUs, so larger instances hit the same limit."
+        "why": "Capacity Reservations still count against the account's On-Demand quota, so creating one during the disaster would fail for the same reason."
       },
       {
         "key": "B",
-        "text": "Request quota increases in the DR Region in advance, and check quotas during every DR drill.",
+        "text": "Request quota increases in the DR Region in advance, and check quotas during each DR drill.",
         "correct": true,
         "why": "Quotas are set per Region, so raising them ahead of time lets the DR Region launch full production capacity."
       },

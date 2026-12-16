@@ -65,15 +65,15 @@
     "options": [
       {
         "key": "A",
-        "text": "Move the services to Graviton-based instances, such as M7g, after testing them on Arm.",
+        "text": "Move the services to Graviton-based M7g instances after testing them on Arm.",
         "correct": true,
         "why": "Graviton offers better price performance than comparable x86 instances for many workloads, and Java apps usually run on Arm with little or no change."
       },
       {
         "key": "B",
-        "text": "Add more M-family instances of the same type and size to the fleet.",
+        "text": "Move the services to AMD-based M7a instances of the same size.",
         "correct": false,
-        "why": "This adds capacity at the same price per instance. It doesn't improve price performance."
+        "why": "AMD instances are a little cheaper than Intel ones, but Graviton gives the best price performance for code without x86 dependencies."
       },
       {
         "key": "C",
@@ -122,7 +122,7 @@
       },
       {
         "key": "B",
-        "text": "Move to a current-generation instance type with enhanced networking through the Elastic Network Adapter (ENA).",
+        "text": "Move to a current-generation instance type that supports ENA enhanced networking.",
         "correct": true,
         "why": "Enhanced networking gives higher bandwidth, more packets per second and lower, more consistent latency than older virtualized networking."
       },
@@ -134,9 +134,9 @@
       },
       {
         "key": "D",
-        "text": "Attach larger Provisioned IOPS EBS volumes to each instance.",
+        "text": "Launch the instances in a cluster placement group with the current, older instance type.",
         "correct": false,
-        "why": "EBS volumes affect storage performance, not networking between instances."
+        "why": "A cluster placement group lowers latency between instances, but the older type without enhanced networking still limits packets per second and jitter."
       }
     ],
     "explanation": {
@@ -212,7 +212,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "A company is moving a 150-node Apache Cassandra cluster to Amazon EC2 in one AWS Region. Cassandra can place copies of data on different racks if it knows which nodes share a rack. The company wants to limit how many nodes a single rack-level hardware failure can take down, and wants Cassandra to see the rack layout.",
+    "stem": "A company is moving a 150-node Apache Cassandra cluster to Amazon EC2 in one AWS Region. Cassandra can place copies of data on different racks if it knows which nodes share a rack. The company wants to limit how many nodes a single rack-level hardware failure can take down, and wants Cassandra to see the rack layout. The cluster stores customer order history and is backed up to Amazon S3 every night.",
     "prompt": "Which solution will meet these requirements?",
     "options": [
       {
@@ -472,21 +472,21 @@
     "options": [
       {
         "key": "A",
-        "text": "Amazon FSx for Windows File Server with a Multi-AZ deployment, joined to the Active Directory.",
+        "text": "Amazon FSx for Windows File Server, Multi-AZ, joined to Active Directory.",
         "correct": true,
         "why": "It provides fully managed Windows file shares over SMB, uses Active Directory for NTFS permissions, and Multi-AZ gives high availability."
       },
       {
         "key": "B",
-        "text": "Amazon FSx for Lustre with a persistent deployment type.",
+        "text": "Amazon FSx for NetApp ONTAP, Single-AZ, with an SMB file share.",
         "correct": false,
-        "why": "Lustre is built for HPC on Linux clients, not SMB shares with NTFS permissions."
+        "why": "ONTAP supports SMB and Active Directory, but a Single-AZ deployment isn't highly available."
       },
       {
         "key": "C",
-        "text": "Amazon S3 with an Amazon S3 File Gateway running on an EC2 instance.",
+        "text": "Amazon FSx File Gateway in front of FSx for Windows File Server.",
         "correct": false,
-        "why": "File Gateway can present SMB shares, but it's a gateway to manage, not a highly available Windows file system."
+        "why": "FSx File Gateway caches FSx shares for on-premises users. The applications are moving to EC2, so it adds a component without making the share highly available."
       },
       {
         "key": "D",
@@ -586,7 +586,7 @@
       },
       {
         "key": "C",
-        "text": "Change the key format to spread objects across many prefixes, such as raw/<device-hash>/<timestamp>, and keep retries for 503 responses.",
+        "text": "Change the key format to spread objects across many prefixes, such as raw/<device-hash>/, and keep retries.",
         "correct": true,
         "why": "S3 supports at least 3,500 writes per second per partitioned prefix. Spreading keys across many prefixes multiplies the rate S3 can sustain as it scales partitions."
       },
@@ -675,27 +675,27 @@
     "options": [
       {
         "key": "A",
-        "text": "Copy the training data to an S3 Express One Zone directory bucket in the same Availability Zone as the instances.",
+        "text": "Copy the training data to an S3 Express One Zone directory bucket in the instances' AZ.",
         "correct": true,
         "why": "S3 Express One Zone gives consistent single-digit-millisecond access and very high request rates by storing data in the same AZ as the compute."
       },
       {
         "key": "B",
-        "text": "Keep the data in S3 Standard, and turn on S3 Transfer Acceleration for the bucket.",
+        "text": "Keep the data in S3 Standard, and turn on S3 Transfer Acceleration for the training bucket.",
         "correct": false,
         "why": "Transfer Acceleration doesn't reduce per-request latency for access from the same Region."
       },
       {
         "key": "C",
-        "text": "Keep the data in S3 Standard, and put an Amazon CloudFront distribution in front of the bucket.",
+        "text": "Keep the data in S3 Standard, and read it through a CloudFront distribution in front of the bucket.",
         "correct": false,
         "why": "CloudFront delivers content to internet users. It doesn't reduce request latency for EC2 instances in the Region."
       },
       {
         "key": "D",
-        "text": "Move the training data to the S3 One Zone-Infrequent Access storage class.",
+        "text": "Move the training data to S3 One Zone-IA in the same Availability Zone as the instances.",
         "correct": false,
-        "why": "One Zone-IA lowers storage cost for rarely read data, but it isn't faster, and it adds retrieval fees for every read."
+        "why": "One Zone-IA stores data in one AZ to save cost, but it has the same per-request latency as other S3 classes, plus retrieval fees."
       }
     ],
     "explanation": {
@@ -937,13 +937,13 @@
     "options": [
       {
         "key": "A",
-        "text": "Write each price update to the cache at the same time as the database, and keep a TTL on every item.",
+        "text": "Update the cache whenever a price is written to the database (write-through), and keep a TTL.",
         "correct": true,
         "why": "Write-through keeps the cache in sync with every update, so reads see new prices right away. The TTL clears anything missed and frees memory."
       },
       {
         "key": "B",
-        "text": "Move the cache from ElastiCache for Redis OSS to ElastiCache for Memcached.",
+        "text": "Keep lazy loading, and switch from ElastiCache for Redis OSS to ElastiCache for Memcached.",
         "correct": false,
         "why": "The engine doesn't matter. The stale prices come from the caching strategy."
       },
@@ -955,9 +955,9 @@
       },
       {
         "key": "D",
-        "text": "Remove the TTLs from all cached items, and keep using lazy loading.",
+        "text": "Keep lazy loading, and delete the cached item when a price changes so the next read reloads it.",
         "correct": false,
-        "why": "Without TTLs, stale items stay in the cache indefinitely under lazy loading, which makes the problem worse."
+        "why": "Invalidating on write also reduces staleness, but every price change then causes a cache miss and a database read. Write-through keeps reads fast."
       }
     ],
     "explanation": {
@@ -1084,7 +1084,7 @@
     ],
     "difficulty": "hard",
     "type": "single",
-    "stem": "An Aurora MySQL cluster has one writer and four Aurora Replicas: two large instances and two smaller ones. Heavy analytics queries should run only on the two large replicas. The customer-facing application's reads should be balanced across the two smaller replicas, so analytics queries can never slow down customer reads.",
+    "stem": "An Aurora MySQL cluster has one writer and four Aurora Replicas: two large instances and two smaller ones. Heavy analytics queries should run only on the two large replicas. The customer-facing application's reads should be balanced across the two smaller replicas, so analytics queries can never slow down customer reads. The cluster uses the Aurora I/O-Optimized storage configuration and is encrypted with AWS KMS.",
     "prompt": "Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
@@ -1198,19 +1198,19 @@
     "options": [
       {
         "key": "A",
-        "text": "Add a global secondary index with CustomerId as the partition key and OrderDate as the sort key, and query the index.",
+        "text": "Add a global secondary index with CustomerId as partition key and OrderDate as sort key.",
         "correct": true,
         "why": "A global secondary index adds a new key schema, so the application can query one customer's orders sorted by date. It can be added to an existing table."
       },
       {
         "key": "B",
-        "text": "Add a local secondary index with CustomerId as its partition key and OrderDate as its sort key.",
+        "text": "Add a local secondary index with CustomerId as partition key and OrderDate as sort key.",
         "correct": false,
         "why": "A local secondary index must use the table's partition key, OrderId, and can be created only with the table."
       },
       {
         "key": "C",
-        "text": "Add a DynamoDB Accelerator (DAX) cluster to cache the Scan results for each customer.",
+        "text": "Add a DynamoDB Accelerator (DAX) cluster to cache the Scan results for each customer ID.",
         "correct": false,
         "why": "Caching scans doesn't fix the inefficient access pattern behind them."
       },
@@ -1449,7 +1449,7 @@
     "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Producers that write clickstream data to a provisioned-mode Amazon Kinesis data stream with 4 shards receive ProvisionedThroughputExceededException errors during peaks. Metrics show that one shard receives far more traffic than the others, because most records use the partition key 'web'.",
+    "stem": "Producers that write clickstream data to a provisioned-mode Amazon Kinesis data stream with 4 shards receive ProvisionedThroughputExceededException errors during peaks, even though the stream's total incoming data is well below the combined limit of its 4 shards. Most records are sent with the partition key 'web'. The stream is read by an AWS Lambda function and an Amazon Data Firehose stream.",
     "prompt": "Which combination of actions will resolve the throttling? (Select TWO.)",
     "options": [
       {
@@ -1619,9 +1619,9 @@
       },
       {
         "key": "B",
-        "text": "Increase the Lambda function's memory so that each backend call finishes faster.",
+        "text": "Put an Amazon CloudFront distribution in front of the API with a 10-minute cache TTL for all requests.",
         "correct": false,
-        "why": "This may speed up each call slightly, but every request still invokes the function."
+        "why": "Caching helps, but without the city in the cache key, users could be served another city's forecast."
       },
       {
         "key": "C",
@@ -1631,7 +1631,7 @@
       },
       {
         "key": "D",
-        "text": "Turn on stage caching for the API with a 10-minute TTL, and include the city parameter in the cache key.",
+        "text": "Turn on API Gateway stage caching with a 10-minute TTL and the city in the cache key.",
         "correct": true,
         "why": "API caching returns stored responses for identical requests until the TTL expires, and keying on the city keeps each response correct."
       }
@@ -1817,25 +1817,25 @@
     "options": [
       {
         "key": "A",
-        "text": "Send each job to an Amazon SQS queue that invokes an AWS Lambda function to run it.",
+        "text": "Send each job to an Amazon SQS queue that a fleet of EC2 Spot Instances polls and runs.",
         "correct": false,
-        "why": "Lambda runs for at most 15 minutes with limited CPU, which doesn't fit jobs that need 64 vCPUs for hours."
+        "why": "This can work, but the team would build and manage the scheduling, sizing and Spot handling itself."
       },
       {
         "key": "B",
-        "text": "Run the jobs on one large EC2 instance that uses cron to start them from a shared folder.",
+        "text": "Run the jobs as Amazon ECS tasks on AWS Fargate Spot, started from an Amazon SQS queue.",
         "correct": false,
-        "why": "One instance doesn't scale to thousands of jobs and wastes capacity between them."
+        "why": "Fargate tasks are limited to 16 vCPUs, so the 64-vCPU jobs can't run, and the team still writes the queueing logic."
       },
       {
         "key": "C",
-        "text": "Run the jobs as Amazon ECS scheduled tasks on AWS Fargate.",
+        "text": "Run the jobs as Amazon EKS pods on a cluster with Karpenter and Spot nodes.",
         "correct": false,
-        "why": "Scheduled tasks run on a timetable. They don't queue thousands of jobs or choose right-sized Spot capacity."
+        "why": "This can schedule containers on Spot, but the team manages a Kubernetes cluster, which is more work than a managed batch scheduler."
       },
       {
         "key": "D",
-        "text": "Submit the jobs to AWS Batch job queues backed by managed compute environments that include Spot Instances.",
+        "text": "Submit the jobs to AWS Batch job queues with managed compute environments that use Spot.",
         "correct": true,
         "why": "AWS Batch queues jobs, launches right-sized EC2 or Spot capacity for each job's needs, and handles scheduling and retries."
       }
