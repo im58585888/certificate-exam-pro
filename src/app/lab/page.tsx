@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import { LabHome } from "@/components/lab/LabHome";
+import { LessonHome } from "@/components/lesson/LessonHome";
 import { getUser } from "@/lib/auth";
 import { hasLabAccess } from "@/lib/billing";
-import { TRACKS, type LabExam } from "@/lib/lab/catalog";
 
 export const metadata: Metadata = {
   title: "Cloud Lab: hands-on AWS exam practice",
-  description: "Practise AWS exam scenarios in a simulated cloud console: fix a broken private network for SAA-C03 or ground a made-up chatbot for AIF-C01, guided step by step or as a real troubleshooting ticket. Free, no AWS account needed.",
+  description: "Hands-on SAA-C03 lessons in a simulated cloud console: build VPCs, NAT gateways, network ACLs, endpoints, peering and VPNs, and S3 lifecycle rules, policies, encryption and replication. No AWS account needed.",
   alternates: { canonical: "/lab" },
 };
 
-export default async function LabPage({ searchParams }: PageProps<"/lab">) {
-  const { exam, topic } = await searchParams;
-  const initial: LabExam = typeof exam === "string" && Object.hasOwn(TRACKS, exam) ? (exam as LabExam) : "saa-c03";
+export default async function LabPage() {
   const user = await getUser();
   const unlocked = await hasLabAccess(user?.id);
-  return <LabHome key={initial} initialExam={initial} initialTopic={typeof topic === "string" ? topic : undefined} unlocked={unlocked} />;
+  return <LessonHome unlocked={unlocked} />;
 }

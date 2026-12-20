@@ -8,12 +8,12 @@ import { HeroWeakSpot } from "@/components/HeroWeakSpot";
 import { Mia, MiaSpotlight } from "@/components/TutorVisuals";
 import { StudyMapShowcase } from "@/components/StudyMapShowcase";
 import { MiaStory } from "@/components/MiaStory";
-import { labHref } from "@/lib/lab/catalog";
+import { FREE_LESSONS, lessonHref } from "@/lib/lab/lessons";
 import styles from "./landing.module.css";
 import { JsonLd } from "@/components/JsonLd";
 import { examProduct, faqPage, graph, organization, website } from "@/lib/seo";
 
-const FREE_LAB = labHref("saa-c03", "private-servers-updates", "guided");
+const FREE_LAB = lessonHref([...FREE_LESSONS][0]);
 const PRICE = `$${(PASS_PRICE_CENTS / 100).toFixed(2)}`;
 
 export const metadata: Metadata = {
@@ -59,7 +59,7 @@ export default async function Home() {
             <p className={styles.heroDescription}>Then she tells you exactly what to study next.</p>
             <TrialPicker exams={EXAM_LIST.map((exam) => ({ slug: exam.slug, name: exam.shortName, code: exam.code }))} count={FREE_TRIAL_QUESTIONS} />
             <a className={styles.textLink} href="#how-it-works">See what the tutor does <span aria-hidden="true">↓</span></a>
-            <Link href={FREE_LAB} className={styles.labLink}><b>New</b> Try a free hands-on lab <span aria-hidden="true">→</span></Link>
+            <Link href={FREE_LAB} className={styles.labLink}><b>New</b> Try a free hands-on lesson <span aria-hidden="true">→</span></Link>
           </div>
           <HeroWeakSpot />
         </div>

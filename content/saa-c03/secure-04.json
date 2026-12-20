@@ -2683,5 +2683,231 @@
         }
       ]
     }
+  },
+  {
+    "id": "saa-sec-158",
+    "domain": "secure",
+    "topic": "Network ACLs",
+    "tags": [
+      "nacl",
+      "custom-nacl",
+      "stateless"
+    ],
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A company's database subnet used the VPC's default network ACL. To meet an audit requirement, an engineer creates a new custom network ACL with no rules added and associates it with the database subnet. Immediately, the application servers in another subnet can no longer connect to the PostgreSQL database on port 5432. The database's security group has not changed.",
+    "prompt": "What caused the outage?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Associating a network ACL with a subnet resets the security groups of the instances in that subnet.",
+        "correct": false,
+        "why": "Network ACLs and security groups are separate layers. Changing a subnet's network ACL doesn't touch any security group."
+      },
+      {
+        "key": "B",
+        "text": "A new custom network ACL denies all inbound and outbound traffic until rules are added.",
+        "correct": true,
+        "why": "A custom network ACL starts with only the * deny rules, so both the requests on 5432 and the replies are dropped until you add allow rules."
+      },
+      {
+        "key": "C",
+        "text": "A subnet can't use a custom network ACL while the VPC's default network ACL still exists.",
+        "correct": false,
+        "why": "Every subnet uses exactly one network ACL, and you can associate a custom one at any time. The default ACL keeps serving other subnets."
+      },
+      {
+        "key": "D",
+        "text": "Network ACL changes take up to an hour to apply, so traffic is blocked while they propagate.",
+        "correct": false,
+        "why": "Network ACL changes apply within moments. The traffic is blocked because the new ACL has no allow rules, not because of a delay."
+      }
+    ],
+    "explanation": {
+      "answer": "The default network ACL allows all inbound and outbound traffic, but a custom network ACL you create starts with only the final * rules, which deny everything. As soon as it was associated, PostgreSQL requests and their replies were both dropped, even though the security group still allowed them.",
+      "concept": "Traffic must pass both the subnet's network ACL and the instance's security group. Default ACL: allow all. New custom ACL: deny all until you add numbered allow rules, in both directions, because network ACLs are stateless.",
+      "examTip": "'Created a new network ACL and everything in the subnet stopped' points to the custom ACL's deny-all default.",
+      "references": [
+        {
+          "title": "Control subnet traffic with network access control lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        },
+        {
+          "title": "Custom network ACLs for your VPC",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-159",
+    "domain": "secure",
+    "topic": "Network ACLs",
+    "tags": [
+      "nacl",
+      "ephemeral-ports",
+      "stateless"
+    ],
+    "difficulty": "medium",
+    "type": "multi",
+    "selectCount": 2,
+    "stem": "Application servers in subnet 10.0.2.0/24 connect to an Amazon RDS for PostgreSQL instance in subnet 10.0.3.0/24 on port 5432. The security team attaches a custom network ACL to the database subnet and wants it to allow only the traffic this connection needs. The application subnet keeps a network ACL that allows all traffic.",
+    "prompt": "Which rules must the database subnet's network ACL contain? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Inbound: allow TCP 5432 from 10.0.2.0/24.",
+        "correct": true,
+        "why": "The application servers open connections to the database on port 5432, so the database subnet must accept them from the application subnet's CIDR."
+      },
+      {
+        "key": "B",
+        "text": "Outbound: allow TCP 5432 to 10.0.2.0/24.",
+        "correct": false,
+        "why": "The database replies from port 5432 to the client's ephemeral port, so an outbound rule for destination port 5432 doesn't match the replies."
+      },
+      {
+        "key": "C",
+        "text": "Outbound: allow TCP 1024–65535 to 10.0.2.0/24.",
+        "correct": true,
+        "why": "Network ACLs are stateless, so the replies need their own outbound rule. They go to the client's ephemeral port, somewhere in 1024–65535."
+      },
+      {
+        "key": "D",
+        "text": "Inbound: allow TCP 1024–65535 from 10.0.2.0/24.",
+        "correct": false,
+        "why": "That would only matter if the database opened connections to the application servers. It doesn't, and the rule would accept far more than PostgreSQL."
+      },
+      {
+        "key": "E",
+        "text": "Inbound: allow all traffic from 0.0.0.0/0, and rely on the security group to filter it.",
+        "correct": false,
+        "why": "It works, but it doesn't meet the requirement to allow only what the connection needs, and it still leaves the replies without an outbound rule."
+      }
+    ],
+    "explanation": {
+      "answer": "A network ACL evaluates each direction separately. The request arrives on 5432 from the application subnet (inbound rule), and the reply leaves from 5432 to the client's ephemeral port (outbound rule for 1024–65535 to the application subnet).",
+      "concept": "Security groups are stateful: allowing the request automatically allows the reply. Network ACLs are stateless: every reply needs a matching rule in the other direction, using the client's ephemeral port range.",
+      "examTip": "For network ACL questions, write both directions: the service port one way and the ephemeral ports (1024–65535) back.",
+      "references": [
+        {
+          "title": "Network ACL rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html"
+        },
+        {
+          "title": "Control subnet traffic with network access control lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-160",
+    "domain": "secure",
+    "topic": "Network ACLs",
+    "tags": [
+      "nacl",
+      "security-group-reference"
+    ],
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A security engineer wants the database subnet to accept PostgreSQL traffic only from the application tier. The application instances all use the security group app-sg and run in subnet 10.0.2.0/24. The engineer tries to add a network ACL rule whose source is app-sg, but the console rejects it.",
+    "prompt": "How should the engineer meet the requirement?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use 10.0.2.0/24 as the source in the network ACL, and reference app-sg in the database's security group.",
+        "correct": true,
+        "why": "Network ACL rules accept only CIDR blocks, so the subnet CIDR goes there. The security group can reference app-sg for an identity-based rule."
+      },
+      {
+        "key": "B",
+        "text": "Reference app-sg's ID in the network ACL rule through a managed prefix list.",
+        "correct": false,
+        "why": "A managed prefix list holds CIDR blocks, not security groups, and network ACLs can't reference prefix lists either."
+      },
+      {
+        "key": "C",
+        "text": "Replace the network ACL rule with an inbound rule in the database's security group whose source is 10.0.0.0/16.",
+        "correct": false,
+        "why": "That allows every resource in the VPC, not only the application tier, so it misses the requirement."
+      },
+      {
+        "key": "D",
+        "text": "Attach app-sg to the database subnet so the network ACL can use it.",
+        "correct": false,
+        "why": "Security groups attach to network interfaces, not subnets, and network ACLs still can't use them as a source."
+      }
+    ],
+    "explanation": {
+      "answer": "Network ACL rules take a CIDR block as the source or destination, never a security group. Use the application subnet's CIDR in the database subnet's network ACL, and get identity-based control from the database security group, which can allow port 5432 from app-sg.",
+      "concept": "Security groups: stateful, allow-only, attached to network interfaces, sources can be CIDRs, security groups or prefix lists. Network ACLs: stateless, allow and deny, attached to subnets, sources are CIDR blocks only.",
+      "examTip": "'Allow only from instances in security group X' belongs in a security group. Network ACLs only understand IP ranges.",
+      "references": [
+        {
+          "title": "Network ACL rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html"
+        },
+        {
+          "title": "Infrastructure security in Amazon VPC",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
+        }
+      ]
+    }
+  },
+  {
+    "id": "saa-sec-161",
+    "domain": "secure",
+    "topic": "Network ACLs",
+    "tags": [
+      "nacl",
+      "ephemeral-ports",
+      "stateless"
+    ],
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Application servers in subnet 10.0.2.0/24 can no longer reach a database in subnet 10.0.3.0/24 on port 5432 after both subnets were given custom network ACLs. The database subnet's ACL allows inbound TCP 5432 from 10.0.2.0/24 and outbound TCP 1024–65535 to 10.0.2.0/24. The application subnet's ACL allows inbound TCP 443 from 0.0.0.0/0 and outbound TCP 1024–65535 to 0.0.0.0/0. Security groups allow the traffic.",
+    "prompt": "Which change restores the database connection with the fewest open ports?",
+    "options": [
+      {
+        "key": "A",
+        "text": "In the database subnet's ACL, add an inbound rule that allows TCP 1024–65535 from 10.0.2.0/24.",
+        "correct": false,
+        "why": "The database subnet's ACL is already correct. The traffic never leaves the application subnet, so changes on the database side don't help."
+      },
+      {
+        "key": "B",
+        "text": "Replace both custom network ACLs with the VPC's default network ACL.",
+        "correct": false,
+        "why": "It restores traffic, but the default ACL allows everything, which throws away the restrictions the team added."
+      },
+      {
+        "key": "C",
+        "text": "In the application subnet's ACL, add an outbound rule for TCP 5432 to 10.0.3.0/24.",
+        "correct": false,
+        "why": "The requests now leave, but the replies from 5432 arrive on ephemeral ports, and the application ACL has no inbound rule for them, so they're still dropped."
+      },
+      {
+        "key": "D",
+        "text": "In the application subnet's ACL, add an outbound rule for TCP 5432 to 10.0.3.0/24 and an inbound rule for TCP 1024–65535 from 10.0.3.0/24.",
+        "correct": true,
+        "why": "Both subnets' ACLs see the connection. The application side needs the request out on 5432 and the replies back in on its ephemeral ports."
+      }
+    ],
+    "explanation": {
+      "answer": "A connection between two subnets passes both subnets' network ACLs. The application subnet's outbound rule only covers ports 1024–65535, so the request to 5432 is dropped before it leaves, and nothing lets the replies back in. Add outbound 5432 to the database subnet and inbound ephemeral ports from it.",
+      "concept": "For subnet-to-subnet traffic, check four rules: the client subnet's outbound (service port) and inbound (ephemeral), and the server subnet's inbound (service port) and outbound (ephemeral).",
+      "examTip": "When two subnets both have custom network ACLs, the fix is often on the side nobody looked at.",
+      "references": [
+        {
+          "title": "Network ACL rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html"
+        },
+        {
+          "title": "Control subnet traffic with network access control lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        }
+      ]
+    }
   }
 ]

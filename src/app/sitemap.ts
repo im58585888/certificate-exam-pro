@@ -1,4 +1,4 @@
-import { BUILT_LABS } from "@/lib/lab/catalog";
+import { LESSONS } from "@/lib/lab/lessons";
 import type { MetadataRoute } from "next";
 import { CHANGELOG } from "@/lib/changelog";
 import { EXAMS } from "@/lib/exams";
@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SERVICES.map((p) => ({ url: `${base}/aws/${p.slug}`, lastModified: at(p.reviewed), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...COMPARISONS.map((p) => ({ url: `${base}/aws/compare/${p.slug}`, lastModified: at(p.reviewed), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${base}/lab`, changeFrequency: "weekly" as const, priority: 0.8 },
-    ...Object.entries(BUILT_LABS).map(([slug, l]) => ({ url: `${base}/lab/${l.exam}/${slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...LESSONS.map((l) => ({ url: `${base}/lab/${l.exam}/lesson/${l.id}`, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: `${base}/guides`, changeFrequency: "monthly" as const, priority: 0.6 },
     { url: `${base}/guides/aws-databases-visual-cheat-sheet`, lastModified: at("2026-12-01"), changeFrequency: "monthly" as const, priority: 0.7 },
     { url: `${base}/guides/aws-data-analytics-visual-cheat-sheet`, lastModified: at("2026-12-01"), changeFrequency: "monthly" as const, priority: 0.7 },

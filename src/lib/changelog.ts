@@ -14,6 +14,13 @@ export const CHANGELOG: ChangeEntry[] = [
   {
     date: "2026-12-20",
     exams: ["saa-c03"],
+    title: "Four new network ACL questions",
+    body: "New SAA-C03 questions on network ACLs: why a newly created custom ACL blocks a subnet, which inbound and outbound rules a database subnet needs, why ACL rules can't reference security groups, and fixing traffic between two subnets that both have custom ACLs. Each one links to the matching hands-on mission in Cloud Lab.",
+    questionIds: ["saa-sec-158", "saa-sec-159", "saa-sec-160", "saa-sec-161"],
+  },
+  {
+    date: "2026-12-20",
+    exams: ["saa-c03"],
     title: "Corrected an outdated S3 Lifecycle rule",
     body: "S3 Lifecycle rules no longer require objects to be 30 days old before they move to S3 Standard-IA or One Zone-IA. The 30-day figure is now only a minimum storage charge. We updated the explanation that still taught the old rule. The answer didn't change.",
     questionIds: ["saa-cost-005"],

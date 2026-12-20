@@ -1,6 +1,7 @@
 import { DOMAIN_SHORT } from "@/lib/exams";
 import type { Feedback, PublicQuestion } from "@/lib/questions";
 import { fmtMonthYear } from "@/lib/changelog";
+import { practiceLink } from "@/lib/lab/lessons";
 import { StatusNotes } from "./StatusNotes";
 import { ArchFigure } from "./ArchDiagram";
 
@@ -90,6 +91,22 @@ export function OptionList({ q, picks, feedback, onToggle, disabled }: OptionLis
   );
 }
 
+/** "Practice this hands-on": the Cloud Lab mission (or feature card) that covers this question. */
+function PracticeLink({ id }: { id?: string }) {
+  const p = id ? practiceLink(id) : null;
+  if (!p) return null;
+  return (
+    <a href={p.href} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 hover:border-brand">
+      <span aria-hidden="true" className="text-xl">🧪</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">Practice this hands-on · Cloud Lab {p.label}</span>
+        <span className="block text-sm text-soft">{p.detail}</span>
+      </span>
+      <span aria-hidden="true" className="text-brand">→</span>
+    </a>
+  );
+}
+
 export function ExplanationPanel({ feedback }: { feedback: Feedback }) {
   const e = feedback.explanation;
   return (
@@ -110,6 +127,7 @@ export function ExplanationPanel({ feedback }: { feedback: Feedback }) {
       </section>
       <div className="rounded-xl bg-warn-soft px-4 py-3 font-semibold text-warn">Exam tip: {e.examTip}</div>
       <StatusNotes notes={feedback.status} />
+      <PracticeLink id={feedback.id} />
       <section>
         <h3 className="eyebrow">Read more on AWS docs</h3>
         <ul className="mt-1.5 list-disc space-y-1 pl-5">
