@@ -1615,9 +1615,9 @@
       },
       {
         "key": "C",
-        "text": "Create an S3 Batch Operations job that invokes the function once for each object.",
+        "text": "Configure S3 event notifications on the bucket to invoke the function for each object.",
         "correct": false,
-        "why": "Batch Operations can invoke Lambda for each object, but it doesn't let you set your own tolerated failure threshold or batch items per invocation."
+        "why": "Event notifications fire only for new events, such as uploads. They don't process the 8 million objects already in the bucket, and they give no failure threshold or summary."
       },
       {
         "key": "D",

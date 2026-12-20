@@ -229,9 +229,9 @@
       },
       {
         "key": "B",
-        "text": "Create an S3 Lifecycle rule that moves objects to S3 Glacier Instant Retrieval after 30 days and expires them after 365 days.",
+        "text": "Create an S3 Lifecycle rule that moves objects to S3 Glacier Flexible Retrieval after 30 days and expires them after 365 days.",
         "correct": false,
-        "why": "Glacier Instant Retrieval also returns data in milliseconds, but its retrieval fees are higher, so it costs more than Standard-IA for logs that are queried occasionally."
+        "why": "Glacier Flexible Retrieval needs a restore that takes minutes to hours before objects can be read, so queries can't get results within milliseconds."
       },
       {
         "key": "C",

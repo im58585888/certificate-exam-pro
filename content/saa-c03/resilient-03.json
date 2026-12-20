@@ -219,9 +219,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Run the API in both Regions with an Aurora global database, and use Route 53 latency routing.",
+        "text": "Run the API in both Regions with cross-Region RDS read replicas, and use Route 53 latency routing with health checks.",
         "correct": false,
-        "why": "An Aurora global database has one writer Region, so data isn't writable in both Regions at the same time."
+        "why": "Read replicas are read-only, so users routed to the replica's Region can't write. Data must be writable in both Regions."
       },
       {
         "key": "B",

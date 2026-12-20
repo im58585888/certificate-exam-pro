@@ -14,6 +14,16 @@ export const CHANGELOG: ChangeEntry[] = [
   {
     date: "2026-12-20",
     exams: ["saa-c03"],
+    title: "Six repeated SAA-C03 questions replaced, three clarified",
+    body: "Six questions that tested the same fact as another question were replaced with new ones: safely deleting a KMS key, security group references across Regions, Auto Scaling launch lifecycle hooks, what S3 replication doesn't copy, partial batch failures for Lambda with SQS, and multi-Region CloudTrail trails with KMS encryption. Three questions where a second answer could also be argued correct now have one clearly wrong alternative instead.",
+    questionIds: [
+      "saa-sec-152 saa-sec-154 saa-sec-157 saa-res-135 saa-res-136 saa-res-137",
+      "saa-res-057 saa-perf-080 saa-cost-005",
+    ],
+  },
+  {
+    date: "2026-12-20",
+    exams: ["saa-c03"],
     title: "Harder SAA-C03 answer choices that test configuration details",
     body: "Like the real exam, more SAA-C03 questions now include a wrong answer that uses the right service but gets one detail wrong, such as naming the wrong principal in a bucket or key policy, putting a setting in the trust policy instead of the permissions policy, choosing a governance-mode lock that administrators can bypass, or using a feature that belongs to a different load balancer type. To rule these out, you need to know how the feature is actually configured, not just its name. We also replaced three questions that repeated others with new ones on client IPs behind an Application Load Balancer, Memcached node failures and how the Aurora reader endpoint balances connections. No answer keys changed on the other questions.",
     questionIds: [

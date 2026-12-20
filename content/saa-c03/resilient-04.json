@@ -2204,55 +2204,55 @@
     "domain": "resilient",
     "topic": "Auto Scaling",
     "tags": [
-      "health-checks",
-      "elb",
-      "auto-scaling"
+      "lifecycle-hooks",
+      "launch",
+      "health-checks"
     ],
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "An Auto Scaling group runs a web application behind an Application Load Balancer. When the application process hangs, the load balancer marks the instance unhealthy and stops sending it traffic, but the Auto Scaling group never replaces the instance, so capacity slowly drops.",
+    "stem": "New instances in an Auto Scaling group run a 4-minute bootstrap script that downloads configuration and warms a local cache. The group registers instances with an Application Load Balancer target group, and the health check path returns 200 as soon as the web server starts. Users get errors from new instances during scale-out events.",
     "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Turn on Elastic Load Balancing health checks for the Auto Scaling group.",
+        "text": "Add a launch lifecycle hook that keeps each instance in the Pending:Wait state until the bootstrap script calls complete-lifecycle-action.",
         "correct": true,
-        "why": "By default, Auto Scaling uses only EC2 status checks, which pass while the instance is running. ELB health checks let it replace instances the load balancer finds unhealthy."
+        "why": "The instance isn't put InService, or registered with the target group, until the hook completes, so it gets no traffic during bootstrap."
       },
       {
         "key": "B",
-        "text": "Set a health check grace period that is long enough for new instances to start the application.",
+        "text": "Change the health check to a path that returns 200 only after the configuration and cache are ready.",
         "correct": true,
-        "why": "Without a suitable grace period, new instances could be replaced before the application finishes starting."
+        "why": "A health check that reflects real readiness keeps the target out of rotation until it can serve requests."
       },
       {
         "key": "C",
-        "text": "Lower the load balancer's unhealthy threshold so failed instances are removed from service faster.",
+        "text": "Increase the target group's deregistration delay to 300 seconds.",
         "correct": false,
-        "why": "This removes them from the load balancer sooner, but Auto Scaling still won't replace them."
+        "why": "Deregistration delay affects instances leaving the target group, such as during scale-in, not instances joining it."
       },
       {
         "key": "D",
-        "text": "Turn on detailed monitoring for the instances to get 1-minute EC2 status checks.",
+        "text": "Set the Auto Scaling group's default instance warmup to 240 seconds.",
         "correct": false,
-        "why": "Detailed monitoring increases metric frequency. EC2 status checks still pass when only the application hangs."
+        "why": "Instance warmup keeps new instances' metrics out of scaling calculations. It doesn't stop the load balancer sending them traffic."
       },
       {
         "key": "E",
-        "text": "Add a target tracking policy on the ALB RequestCountPerTarget metric.",
+        "text": "Turn on slow start mode on the target group with a 30-second duration.",
         "correct": false,
-        "why": "Scaling policies add capacity for load. They don't replace unhealthy instances."
+        "why": "Slow start still sends a growing share of traffic right away, and 30 seconds is far shorter than the 4-minute bootstrap."
       }
     ],
     "explanation": {
-      "answer": "Auto Scaling groups use EC2 status checks by default, which only detect instance or hardware problems. When you turn on ELB health checks, Auto Scaling also treats an instance as unhealthy when its target group reports it unhealthy, and replaces it. A health check grace period stops new instances from being judged before they're ready.",
-      "concept": "Load balancers route around unhealthy targets; Auto Scaling replaces unhealthy instances. You need both connected.",
-      "examTip": "'Load balancer marks it unhealthy but Auto Scaling doesn't replace it' means the health check type is still EC2.",
+      "answer": "Auto Scaling lifecycle hooks pause instances during launch (Pending:Wait) or termination (Terminating:Wait) so custom actions can run. On launch, the instance isn't registered with load balancer target groups until the hook completes or times out. Pair this with a health check that tests real readiness, not just whether the web server process is up.",
+      "concept": "Launch hook: hold new instances until they're ready. Termination hook: finish work before shutdown. Warmup affects metrics; deregistration delay affects scale-in; slow start ramps traffic.",
+      "examTip": "'New instances get traffic before they're ready' means a launch lifecycle hook plus a deep-enough health check.",
       "references": [
         {
-          "title": "Health checks for instances in an Auto Scaling group",
-          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html"
+          "title": "Amazon EC2 Auto Scaling lifecycle hooks",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
         }
       ]
     }
@@ -2263,54 +2263,54 @@
     "topic": "S3 Replication",
     "tags": [
       "crr",
-      "versioning",
-      "replication-role"
+      "existing-objects",
+      "deletes"
     ],
-    "difficulty": "easy",
+    "difficulty": "hard",
     "type": "multi",
     "selectCount": 2,
-    "stem": "A Solutions Architect is setting up S3 Cross-Region Replication from a bucket in us-east-1 to a new bucket in eu-west-1 for disaster recovery. In the console, the option to create a replication rule is unavailable for the source bucket.",
-    "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
+    "stem": "A company turned on S3 Cross-Region Replication with a new replication rule (with delete marker replication turned off) from a bucket that has held data for three years. Both buckets have versioning turned on. An auditor compares the buckets a week later and finds differences.",
+    "prompt": "Which TWO kinds of changes or objects does this replication rule NOT copy to the destination? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Turn on S3 Versioning for the source bucket.",
+        "text": "Objects that were already in the source bucket before the replication rule was created.",
         "correct": true,
-        "why": "Replication requires versioning on the source bucket. Until it's on, you can't create a replication rule."
+        "why": "Replication rules apply only to objects written after the rule exists. Existing objects need S3 Batch Replication."
       },
       {
         "key": "B",
-        "text": "Turn on S3 Versioning for the destination bucket.",
+        "text": "DELETE requests that permanently delete a specific object version by its version ID.",
         "correct": true,
-        "why": "The destination bucket must have versioning turned on too."
+        "why": "S3 never replicates deletes of a specific version, so a malicious or accidental version delete in the source doesn't remove the replica."
       },
       {
         "key": "C",
-        "text": "Move the source objects to the S3 Standard-IA storage class.",
+        "text": "New objects encrypted with SSE-S3 after the rule was created.",
         "correct": false,
-        "why": "Replication works with any storage class. Storage class has nothing to do with whether a rule can be created."
+        "why": "Objects encrypted with SSE-S3 replicate without any extra configuration."
       },
       {
         "key": "D",
-        "text": "Turn on S3 Transfer Acceleration for both buckets.",
+        "text": "Tag changes made to replicated objects in the source bucket.",
         "correct": false,
-        "why": "Transfer Acceleration speeds up client uploads over long distances. It isn't required for replication."
+        "why": "Changes to object tags in the source are replicated to the destination."
       },
       {
         "key": "E",
-        "text": "Upgrade the account to an AWS Enterprise Support plan.",
+        "text": "New objects uploaded by other accounts while S3 Object Ownership is set to bucket owner enforced.",
         "correct": false,
-        "why": "Replication is available in every account. Support plans don't control S3 features."
+        "why": "With bucket owner enforced, the bucket owner owns every new object, so these objects replicate normally."
       }
     ],
     "explanation": {
-      "answer": "Both the source and destination buckets must have S3 Versioning turned on for Same-Region or Cross-Region Replication. S3 also needs an IAM role that it can assume to read the source and write to the destination. New replication rules replicate only new objects; use S3 Batch Replication for objects that existed before the rule.",
-      "concept": "Replication prerequisites: versioning on both buckets, an IAM role for S3, and permissions on any KMS keys. Existing objects need Batch Replication.",
-      "examTip": "'Can't turn on Cross-Region Replication' means versioning isn't turned on.",
+      "answer": "S3 replication copies new objects, their metadata and tag changes, and (if turned on) delete markers. It doesn't replicate objects that existed before the rule (use S3 Batch Replication), objects that are themselves replicas from another rule, or deletes that specify a version ID. Objects encrypted with SSE-KMS replicate only when the rule allows it and the role can use both keys.",
+      "concept": "Existing objects need Batch Replication. Version-specific deletes are never replicated, which protects the replica.",
+      "examTip": "'Old objects missing in the destination' means S3 Batch Replication.",
       "references": [
         {
-          "title": "Requirements and considerations for replication",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html"
+          "title": "What does Amazon S3 replicate?",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html"
         }
       ]
     }
@@ -2318,57 +2318,57 @@
   {
     "id": "saa-res-137",
     "domain": "resilient",
-    "topic": "Decoupling",
+    "topic": "Serverless Resilience",
     "tags": [
       "sqs",
-      "visibility-timeout",
-      "idempotency"
+      "lambda",
+      "partial-batch"
     ],
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Workers poll an Amazon SQS standard queue and take up to 2 minutes to process each order. The queue uses the default visibility timeout of 30 seconds. Some orders are processed two or three times, which creates duplicate shipments.",
+    "stem": "An AWS Lambda function processes messages from an Amazon SQS standard queue in batches of 10. When one message in a batch fails, the function throws an error, and all 10 messages become visible again and are processed again, including the 9 that already succeeded. The team wants to keep the batch size of 10.",
     "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Increase the queue's visibility timeout to longer than the maximum processing time.",
+        "text": "Turn on ReportBatchItemFailures in the function's SQS event source mapping.",
         "correct": true,
-        "why": "Messages become visible again after 30 seconds, so another worker picks them up while the first is still working. A longer timeout prevents this."
+        "why": "With this response type turned on, Lambda deletes the successful messages and returns only the reported failures to the queue."
       },
       {
         "key": "B",
-        "text": "Make the order processing idempotent, for example by recording processed order IDs in a DynamoDB table.",
+        "text": "Have the function catch errors per message and return the failed messages' IDs in a batchItemFailures list.",
         "correct": true,
-        "why": "Standard queues deliver at least once, so occasional duplicates can still happen. Idempotent processing makes them harmless."
+        "why": "The function must report which messages failed instead of throwing an error for the whole batch."
       },
       {
         "key": "C",
-        "text": "Turn on long polling with a 20-second receive wait time.",
+        "text": "Increase the queue's visibility timeout to six times the function timeout.",
         "correct": false,
-        "why": "Long polling reduces empty responses and cost. It doesn't stop a message being received again while it's still being processed."
+        "why": "A longer visibility timeout prevents early redelivery, but a failed batch still returns all 10 messages to the queue."
       },
       {
         "key": "D",
-        "text": "Add a dead-letter queue with a maximum receive count of 1.",
+        "text": "Set the redrive policy's maxReceiveCount to 1 so that failed batches go to the dead-letter queue.",
         "correct": false,
-        "why": "Messages that time out would be moved to the dead-letter queue after one receive, so slow but valid orders would never be processed."
+        "why": "The whole batch, including the 9 successful messages, would go to the dead-letter queue after one failure."
       },
       {
         "key": "E",
-        "text": "Set a delivery delay of 2 minutes on the queue.",
+        "text": "Turn on long polling with a 20-second receive wait time on the queue.",
         "correct": false,
-        "why": "A delivery delay only postpones the first delivery of each message. It doesn't affect redelivery after the visibility timeout."
+        "why": "Long polling reduces empty receives. It doesn't change how a failed batch is handled."
       }
     ],
     "explanation": {
-      "answer": "When a consumer receives a message, SQS hides it for the visibility timeout. If the message isn't deleted before the timeout ends, it becomes visible again and another consumer can process it. Set the visibility timeout longer than the processing time (or extend it with ChangeMessageVisibility), and because standard queues are at-least-once, design consumers to be idempotent. FIFO queues add exactly-once processing within a deduplication window.",
-      "concept": "For Lambda with SQS, AWS recommends a visibility timeout of at least six times the function timeout.",
-      "examTip": "'Messages processed more than once' means the visibility timeout is shorter than processing time, plus idempotent consumers.",
+      "answer": "By default, if a Lambda function fails while processing an SQS batch, the whole batch becomes visible again after the visibility timeout. With partial batch responses, you turn on ReportBatchItemFailures in the event source mapping, and the function returns batchItemFailures with the IDs of failed messages; Lambda deletes the rest.",
+      "concept": "Partial batch response: event source mapping setting plus the function returning batchItemFailures. Batch size 1 works too, but loses batching efficiency.",
+      "examTip": "'Successful messages get reprocessed with the failed one' means report batch item failures.",
       "references": [
         {
-          "title": "Amazon SQS visibility timeout",
-          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+          "title": "Handling errors for an SQS event source in Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
         }
       ]
     }

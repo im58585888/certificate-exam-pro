@@ -2355,55 +2355,55 @@
     "domain": "secure",
     "topic": "Encryption",
     "tags": [
-      "rds-encryption",
-      "snapshot-copy",
-      "kms"
+      "kms",
+      "key-deletion",
+      "waiting-period"
     ],
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "An Amazon RDS for PostgreSQL DB instance was created two years ago without encryption at rest. A new policy requires the database and all its future backups to be encrypted with a customer managed AWS KMS key. A short maintenance window is acceptable for the cutover.",
+    "stem": "A security engineer wants to delete a customer managed AWS KMS key that the team believes is no longer used. Some old Amazon S3 objects and EBS snapshots might still be encrypted with it, and data encrypted with a deleted key can never be recovered. The engineer wants to remove the key as safely as possible.",
     "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Modify the DB instance, select the customer managed key, and apply the change in the next maintenance window.",
-        "correct": false,
-        "why": "RDS can't turn on encryption for an existing unencrypted DB instance by modifying it."
+        "text": "Disable the key first, and watch CloudTrail and CloudWatch for any requests that fail because the key is disabled.",
+        "correct": true,
+        "why": "A disabled key can't be used but can be turned back on. Failed requests in CloudTrail reveal anything that still depends on it before the deletion is final."
       },
       {
         "key": "B",
-        "text": "Take a snapshot of the DB instance, and copy the snapshot with encryption turned on using the customer managed key.",
+        "text": "Schedule the key for deletion with a waiting period, which can be 7 to 30 days, so that the deletion can still be cancelled.",
         "correct": true,
-        "why": "Copying an unencrypted snapshot is the point where you can encrypt it with the KMS key you choose."
+        "why": "KMS never deletes a key immediately. During the waiting period the key is unusable, and the deletion can be cancelled if something breaks."
       },
       {
         "key": "C",
-        "text": "Turn on Amazon EBS encryption by default for the Region, and reboot the DB instance.",
+        "text": "Call the DeleteKey API with the force option so that the key is removed immediately and can't be used again.",
         "correct": false,
-        "why": "EBS default encryption applies to EBS volumes you create, not to an existing RDS instance's storage."
+        "why": "There's no immediate delete. ScheduleKeyDeletion with a waiting period of 7–30 days is the only way to delete a KMS key."
       },
       {
         "key": "D",
-        "text": "Restore a new DB instance from the encrypted snapshot, and point the application to its endpoint.",
-        "correct": true,
-        "why": "An instance restored from an encrypted snapshot is encrypted, and its future backups are encrypted with the same key."
+        "text": "Turn on automatic key rotation so that the old key material is deleted and replaced with new material.",
+        "correct": false,
+        "why": "Rotation keeps all earlier key material so old data can still be decrypted. It never deletes the key or its old material."
       },
       {
         "key": "E",
-        "text": "Create an encrypted read replica of the unencrypted DB instance, and promote it.",
+        "text": "Remove all statements from the key policy so that no principal can use the key, and keep it that way permanently.",
         "correct": false,
-        "why": "You can't create an encrypted read replica from an unencrypted DB instance."
+        "why": "An empty key policy can leave the key unmanageable, so only AWS Support can help recover access. Disabling the key is the safe, reversible way to stop its use."
       }
     ],
     "explanation": {
-      "answer": "Encryption for an RDS DB instance is set when the instance is created. To encrypt an existing unencrypted database, take a snapshot, copy it with encryption turned on (choosing the KMS key), restore a new DB instance from the encrypted copy, and cut the application over. AWS DMS can shorten the cutover for large databases by replicating changes.",
-      "concept": "You can't add encryption to an existing unencrypted RDS instance, EBS volume or EFS file system in place. The pattern is always copy or migrate into a new, encrypted resource.",
-      "examTip": "'Encrypt an existing unencrypted RDS database' means snapshot, encrypted copy, restore.",
+      "answer": "Deleting a KMS key is destructive: data encrypted under it becomes unrecoverable. KMS enforces a waiting period of 7 to 30 days (30 by default) after ScheduleKeyDeletion, during which the key is in the Pending deletion state and the deletion can be cancelled. Best practice is to disable the key first and look for failed requests in CloudTrail, or set a CloudWatch alarm on attempts to use a key pending deletion.",
+      "concept": "Disabling is reversible; deletion is not. If you're unsure, disable the key instead of deleting it.",
+      "examTip": "'Delete a KMS key safely' means disable first, check CloudTrail, then schedule deletion with a 7–30 day waiting period.",
       "references": [
         {
-          "title": "Encrypting Amazon RDS resources: limitations",
-          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+          "title": "Deleting AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
         }
       ]
     }
@@ -2471,48 +2471,48 @@
     "domain": "secure",
     "topic": "VPC Security",
     "tags": [
-      "nacl",
       "security-groups",
-      "deny-rules"
+      "vpc-peering",
+      "inter-region"
     ],
-    "difficulty": "easy",
+    "difficulty": "medium",
     "type": "single",
-    "stem": "A web application runs on EC2 instances in public subnets behind an Application Load Balancer. The security team has identified a single IP address that is sending malicious traffic to the load balancer and wants to block that address at the network layer immediately while allowing all other users.",
-    "prompt": "Which solution will meet these requirements?",
+    "stem": "An application tier in a VPC in us-east-1 connects to a database in a VPC in us-west-2 over an inter-Region VPC peering connection. Routing works. When an engineer edits the database's security group to allow port 5432 from the application tier's security group ID, the rule is rejected.",
+    "prompt": "Which change will allow only the application tier to reach the database?",
     "options": [
       {
         "key": "A",
-        "text": "Add a deny rule for the IP address to the load balancer's security group.",
+        "text": "Add the peer account ID before the security group ID, in the form account-id/sg-id.",
         "correct": false,
-        "why": "Security groups support only allow rules, so you can't deny a specific address with them."
+        "why": "That format references a security group in another account over a peering connection in the same Region. Inter-Region peering doesn't support security group references at all."
       },
       {
         "key": "B",
-        "text": "Remove the rule that allows HTTPS from 0.0.0.0/0 from the load balancer's security group.",
+        "text": "Turn on DNS resolution support for the peering connection, and reference the security group again.",
         "correct": false,
-        "why": "This would block every user, not only the malicious address."
+        "why": "DNS resolution lets each VPC resolve the other's private hostnames. It doesn't make security group references work across Regions."
       },
       {
         "key": "C",
-        "text": "Add an inbound deny rule for the IP address to the network ACL of the load balancer's subnets, with a lower rule number than the allow rules.",
+        "text": "Allow port 5432 from the CIDR ranges of the application tier's subnets in the other VPC.",
         "correct": true,
-        "why": "Network ACLs support deny rules and are evaluated in rule-number order, so a low-numbered deny blocks the address before the allow rule matches."
+        "why": "Security group rules can't reference a security group in a VPC that's peered from another Region, so the source must be the application subnets' CIDR ranges."
       },
       {
         "key": "D",
-        "text": "Add an outbound deny rule for the IP address to the network ACL of the instances' subnets.",
+        "text": "Replace the peering connection with Transit Gateway inter-Region peering, which supports security group references.",
         "correct": false,
-        "why": "The instances only talk to the load balancer, so a rule on their subnets wouldn't stop the attacker reaching the load balancer."
+        "why": "Transit Gateway security group referencing works only for VPCs attached to the same transit gateway in the same Region, not across inter-Region peering."
       }
     ],
     "explanation": {
-      "answer": "Security groups are stateful and support only allow rules. Network ACLs are stateless, apply to subnets, support both allow and deny rules, and are evaluated in order from the lowest rule number. To block a specific IP address at the network layer, add a deny rule with a lower number than the allow rule on the subnets where the traffic enters. AWS WAF IP sets are the application-layer option.",
-      "concept": "Security group: allow only, stateful, instance level. Network ACL: allow and deny, stateless, subnet level, ordered rules.",
-      "examTip": "'Block one specific IP address' means a network ACL deny rule (or an AWS WAF IP set), never a security group.",
+      "answer": "A security group rule can reference a security group in a peered VPC only when the peering connection is in the same Region (including cross-account, using account-id/sg-id). For inter-Region peering, rules must use CIDR blocks or prefix lists. Network ACLs and route tables still apply as usual.",
+      "concept": "Security group references across VPCs: same-Region peering yes, inter-Region peering no, so use CIDR ranges.",
+      "examTip": "'Reference fails across Regions' means use the peer subnets' CIDR ranges in the rule.",
       "references": [
         {
-          "title": "Control subnet traffic with network access control lists",
-          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+          "title": "Update your security groups to reference peer security groups",
+          "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html"
         }
       ]
     }
@@ -2632,54 +2632,54 @@
     "topic": "Logging & Audit",
     "tags": [
       "cloudtrail",
-      "data-events",
-      "log-file-validation"
+      "multi-region",
+      "kms"
     ],
     "difficulty": "medium",
     "type": "multi",
     "selectCount": 2,
-    "stem": "Auditors require a record of every user who downloads objects from a sensitive Amazon S3 bucket, and proof that the audit log files haven't been modified or deleted after delivery. The company already has a CloudTrail trail that records management events to a central S3 bucket.",
+    "stem": "A company created a CloudTrail trail in us-east-1 with default settings, except that it chose single-Region logging. During an incident, the team found no record of API activity in ap-southeast-2. The security team also requires the log files to be encrypted with a customer managed KMS key, but after selecting the key, log delivery to the S3 bucket stopped.",
     "prompt": "Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "key": "A",
-        "text": "Add S3 data events for the sensitive bucket to the existing CloudTrail trail.",
+        "text": "Update the trail so that it applies to all Regions.",
         "correct": true,
-        "why": "Object-level actions such as GetObject are data events, which trails don't record unless you add them."
+        "why": "A multi-Region trail records events from every Region, including Regions added later, in the same bucket."
       },
       {
         "key": "B",
-        "text": "Turn on CloudTrail log file integrity validation for the trail.",
+        "text": "Update the KMS key policy to allow the CloudTrail service principal to use the key, such as kms:GenerateDataKey*.",
         "correct": true,
-        "why": "Validation creates signed digest files that prove whether log files were changed or deleted after delivery."
+        "why": "CloudTrail encrypts each log file with a data key from the KMS key, so the key policy must allow cloudtrail.amazonaws.com to generate data keys."
       },
       {
         "key": "C",
-        "text": "Turn on S3 server access logging for the central log bucket.",
+        "text": "Add a statement to the S3 bucket policy that allows CloudTrail to call kms:Decrypt on the key.",
         "correct": false,
-        "why": "Server access logging on the log bucket records requests to the logs themselves, not object downloads from the sensitive bucket, and it doesn't prove integrity."
+        "why": "KMS permissions for a customer managed key are granted in its key policy. A bucket policy can't grant KMS actions."
       },
       {
         "key": "D",
-        "text": "Rely on the existing management events, which already include S3 GetObject requests.",
+        "text": "Turn on CloudTrail Insights for the trail in ap-southeast-2.",
         "correct": false,
-        "why": "Management events cover control-plane actions such as CreateBucket. GetObject is a data event."
+        "why": "Insights detects unusual API call rates in what a trail already records. It doesn't add Regions to the trail."
       },
       {
         "key": "E",
-        "text": "Turn on Amazon Macie for the sensitive bucket to record which users read each object.",
+        "text": "Turn on S3 Bucket Keys on the log bucket so that CloudTrail doesn't need to call KMS.",
         "correct": false,
-        "why": "Macie discovers sensitive data. It doesn't keep an access log of downloads."
+        "why": "Bucket Keys reduce KMS requests for SSE-KMS objects, but CloudTrail's own SSE-KMS encryption still needs permission in the key policy."
       }
     ],
     "explanation": {
-      "answer": "CloudTrail records management events by default, but S3 object-level API calls (GetObject, PutObject, DeleteObject) are data events that you must add to a trail, optionally limited to specific buckets. Log file integrity validation adds hourly, signed digest files so you can prove that delivered log files weren't changed or deleted. S3 Object Lock on the log bucket can add tamper resistance.",
-      "concept": "Data events are high-volume and billed separately, so scope them to the buckets that need them.",
-      "examTip": "'Who downloaded which S3 object' means CloudTrail data events. 'Prove logs weren't tampered with' means log file integrity validation.",
+      "answer": "A single-Region trail logs only its own Region. Multi-Region trails (the default for new trails in the console, and for organization trails) cover all Regions. When a trail uses SSE-KMS with a customer managed key, the key policy must allow CloudTrail to generate data keys, and readers of the logs need kms:Decrypt.",
+      "concept": "CloudTrail and KMS: the key policy must allow cloudtrail.amazonaws.com. Missing Regions: make the trail multi-Region.",
+      "examTip": "'No events from another Region' means a multi-Region trail. 'Delivery stopped after choosing a KMS key' means the key policy.",
       "references": [
         {
-          "title": "Logging data events (CloudTrail)",
-          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+          "title": "Configure AWS KMS key policies for CloudTrail",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-kms-key-policy-for-cloudtrail.html"
         }
       ]
     }
