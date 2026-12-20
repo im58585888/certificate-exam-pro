@@ -243,12 +243,12 @@
         "key": "D",
         "text": "Create an S3 Lifecycle rule that moves objects to S3 One Zone-Infrequent Access after 7 days and expires them after 365 days.",
         "correct": false,
-        "why": "Lifecycle rules can't move objects to an Infrequent Access class until they're 30 days old, and the logs are still queried often at day 7."
+        "why": "The logs are still queried often at day 7, so Infrequent Access retrieval fees would add up, and One Zone-IA keeps the only copy in one Availability Zone."
       }
     ],
     "explanation": {
       "answer": "When access patterns are known and time-based, S3 Lifecycle rules are the cheapest, zero-effort tool. Transition actions move objects to cheaper storage classes as they age, and expiration actions delete them. Standard-IA keeps millisecond access at roughly half the storage price, with a per-GB retrieval fee that is small for occasional access.",
-      "concept": "Lifecycle constraints to remember: an object must be stored at least 30 days before transitioning to Standard-IA or One Zone-IA, and IA classes have a 30-day minimum storage charge and a 128 KB minimum billable object size. For small objects, IA can cost more than Standard.",
+      "concept": "Lifecycle constraints to remember: Standard-IA and One Zone-IA bill a 30-day minimum storage duration and a 128 KB minimum object size, and by default lifecycle rules don't transition objects smaller than 128 KB. Moving data that's still read often to IA costs more in retrieval fees than it saves. For small objects, IA can cost more than Standard.",
       "examTip": "Predictable, age-based access means lifecycle rules. 'Millisecond access, infrequent' means Standard-IA (or Glacier Instant Retrieval for very rare access).",
       "references": [
         {

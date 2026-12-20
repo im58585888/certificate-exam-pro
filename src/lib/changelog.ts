@@ -14,6 +14,13 @@ export const CHANGELOG: ChangeEntry[] = [
   {
     date: "2026-12-20",
     exams: ["saa-c03"],
+    title: "Corrected an outdated S3 Lifecycle rule",
+    body: "S3 Lifecycle rules no longer require objects to be 30 days old before they move to S3 Standard-IA or One Zone-IA. The 30-day figure is now only a minimum storage charge. We updated the explanation that still taught the old rule. The answer didn't change.",
+    questionIds: ["saa-cost-005"],
+  },
+  {
+    date: "2026-12-20",
+    exams: ["saa-c03"],
     title: "Six repeated SAA-C03 questions replaced, three clarified",
     body: "Six questions that tested the same fact as another question were replaced with new ones: safely deleting a KMS key, security group references across Regions, Auto Scaling launch lifecycle hooks, what S3 replication doesn't copy, partial batch failures for Lambda with SQS, and multi-Region CloudTrail trails with KMS encryption. Three questions where a second answer could also be argued correct now have one clearly wrong alternative instead.",
     questionIds: [
