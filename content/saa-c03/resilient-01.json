@@ -28,9 +28,9 @@
       },
       {
         "key": "C",
-        "text": "Use Amazon SNS to push each order to the processing instances over HTTP.",
+        "text": "Put an Amazon SQS queue between the tiers, and set its message retention period to 1 minute.",
         "correct": false,
-        "why": "SNS pushes messages and retries for a limited time, so overwhelmed subscribers can still miss orders."
+        "why": "The queue would delete orders after 60 seconds, long before a tier that takes several minutes to scale out can process them, so orders would still be lost."
       },
       {
         "key": "D",
@@ -295,9 +295,9 @@
       },
       {
         "key": "D",
-        "text": "Launch both instances in a cluster placement group.",
+        "text": "Create an Auto Scaling group across two Availability Zones with a minimum and desired capacity of one instance.",
         "correct": false,
-        "why": "Cluster placement groups pack instances close together in one AZ, which reduces fault tolerance."
+        "why": "With only one instance, the application is down whenever that instance or its AZ fails, until a replacement launches. Staying available through an AZ failure needs at least two instances in different AZs."
       },
       {
         "key": "E",
@@ -550,9 +550,9 @@
       },
       {
         "key": "B",
-        "text": "Create a VPC peering connection between VPCs in the two Regions.",
+        "text": "Turn on S3 Versioning for the source bucket only.",
         "correct": false,
-        "why": "S3 replication runs between S3 buckets directly and doesn't use your VPCs."
+        "why": "Replication requires versioning on both the source and the destination bucket."
       },
       {
         "key": "C",

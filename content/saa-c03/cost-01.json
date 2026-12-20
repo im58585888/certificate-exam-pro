@@ -80,9 +80,9 @@
       },
       {
         "key": "C",
-        "text": "Run the jobs on a fleet of EC2 Dedicated Hosts sized for the peak number of jobs, and share the hosts across the team's accounts.",
+        "text": "Run the jobs on Spot Instances in an Auto Scaling group that uses one instance type and the lowest-price allocation strategy.",
         "correct": false,
-        "why": "Dedicated Hosts are for licensing or compliance needs that require a physical server. They're among the most expensive options and sit idle between peaks."
+        "why": "Using one instance type and the lowest-price pools raises the chance of interruptions and unavailable capacity, so more jobs restart from checkpoints and run longer. Diversifying with price-capacity-optimized lowers total cost."
       },
       {
         "key": "D",
@@ -488,9 +488,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Change all the instances' EBS volumes to Provisioned IOPS SSD (io2) volumes so that builds and tests finish faster.",
+        "text": "Purchase a 1-year Compute Savings Plan that covers all 150 instances running 24 hours a day.",
         "correct": false,
-        "why": "io2 costs more than gp3, and these lightly used instances have no need for provisioned IOPS."
+        "why": "The commitment would pay for 24/7 usage even though the instances are needed about 60 hours a week. Stopping them outside working hours saves more, and a commitment should only cover the remaining baseline."
       },
       {
         "key": "B",

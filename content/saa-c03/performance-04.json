@@ -1508,9 +1508,9 @@
       },
       {
         "key": "D",
-        "text": "Create Amazon Kendra indexes for the logs and the product catalog.",
+        "text": "Create a provisioned OpenSearch Service domain with UltraWarm storage and Auto-Tune turned on.",
         "correct": false,
-        "why": "Kendra searches enterprise documents. It isn't built for log analytics or faceted product search."
+        "why": "UltraWarm lowers storage cost and Auto-Tune adjusts settings, but the team would still choose instance types, node counts and shards for a provisioned domain."
       }
     ],
     "explanation": {
@@ -2202,43 +2202,43 @@
     "topic": "Caching",
     "tags": [
       "memcached",
-      "redis",
-      "multithreaded"
+      "node-failure",
+      "sharding"
     ],
-    "difficulty": "medium",
+    "difficulty": "hard",
     "type": "single",
-    "stem": "A company needs a simple caching layer for database query results to reduce load on Amazon RDS. The cache stores only flat key-value strings, can lose data if a node fails, and must use multiple CPU cores on each node to handle very high request rates. The team wants to scale out by adding and removing nodes.",
-    "prompt": "Which solution will meet these requirements MOST cost-effectively?",
+    "stem": "A web application caches database query results in a node-based Amazon ElastiCache for Memcached cluster with two very large nodes in one Availability Zone. When one node failed, half of the cached keys disappeared at once, and the flood of cache misses overloaded the Amazon RDS database for several minutes. The team wants to keep using Memcached and its existing client code.",
+    "prompt": "Which change will MOST reduce the impact of a future node failure?",
     "options": [
       {
         "key": "A",
-        "text": "Amazon ElastiCache for Redis OSS with cluster mode enabled and one replica per shard.",
+        "text": "Add a read replica for each Memcached node in another Availability Zone.",
         "correct": false,
-        "why": "Redis OSS offers replication and rich data types the cache doesn't need, and the replicas add cost for data that can be lost anyway."
+        "why": "ElastiCache for Memcached doesn't support replication. Replicas are a Redis OSS and Valkey feature."
       },
       {
         "key": "B",
-        "text": "Amazon ElastiCache for Memcached with several nodes and Auto Discovery in the client.",
-        "correct": true,
-        "why": "Memcached is multithreaded, stores simple key-value data, scales out by adding nodes, and doesn't spend money on replication the requirements don't need."
+        "text": "Turn on Multi-AZ with automatic failover for the Memcached cluster.",
+        "correct": false,
+        "why": "Multi-AZ with automatic failover is available for Redis OSS and Valkey replication groups, not for node-based Memcached clusters."
       },
       {
         "key": "C",
-        "text": "Amazon ElastiCache for Redis OSS Global Datastore across two Regions.",
-        "correct": false,
-        "why": "Global Datastore adds cross-Region replication, which is expensive and unnecessary for a single-Region cache."
+        "text": "Use more, smaller nodes spread across several Availability Zones.",
+        "correct": true,
+        "why": "Memcached shards keys across nodes with no copies, so each node holds 1/N of the data. With more, smaller nodes in several AZs, one node or AZ failure loses a much smaller share of the keys."
       },
       {
         "key": "D",
-        "text": "Amazon DynamoDB Accelerator (DAX) in front of the RDS database.",
+        "text": "Move to the largest Memcached node type so that fewer nodes hold all the keys.",
         "correct": false,
-        "why": "DAX is an in-memory cache only for DynamoDB tables. It can't cache query results from an RDS database."
+        "why": "Fewer, larger nodes make it worse: each failure removes an even bigger share of the cache."
       }
     ],
     "explanation": {
-      "answer": "ElastiCache for Memcached is a simple, multithreaded, in-memory key-value cache with no persistence or replication; you scale it horizontally by adding nodes, and Auto Discovery lets clients find nodes automatically. ElastiCache for Redis OSS and Valkey add data structures, replication, Multi-AZ failover, persistence, pub/sub and sorted sets.",
-      "concept": "Memcached: simple, multithreaded, no replication. Redis OSS/Valkey: data structures, replication, high availability, persistence.",
-      "examTip": "'Multithreaded', 'simple key-value' and 'data loss is acceptable' point to Memcached.",
+      "answer": "C",
+      "concept": "ElastiCache for Memcached is a simple, multithreaded cache with no replication, persistence or failover. Clients spread keys across nodes (using consistent hashing and Auto Discovery), so losing a node loses only that node's keys. Spreading the data over more, smaller nodes in multiple Availability Zones limits how much of the cache any single failure removes. If the data needs replicas or automatic failover, use Valkey or Redis OSS instead.",
+      "examTip": "Memcached: multithreaded, sharded, no replicas, no Multi-AZ failover, no persistence. To limit failure impact, use more nodes across AZs. Need replication or failover? Choose Valkey or Redis OSS.",
       "references": [
         {
           "title": "Comparing Valkey, Memcached, and Redis OSS (ElastiCache)",
@@ -2303,48 +2303,48 @@
     "domain": "performance",
     "topic": "Aurora",
     "tags": [
-      "aurora-auto-scaling",
-      "read-replicas",
-      "peaks"
+      "reader-endpoint",
+      "connection-pooling",
+      "load-balancing"
     ],
-    "difficulty": "medium",
+    "difficulty": "hard",
     "type": "single",
-    "stem": "An e-commerce company runs an Amazon Aurora MySQL cluster with one writer and one Aurora Replica. As the user base grows, the replica can't keep up with read traffic during daily peaks, but outside peaks it's mostly idle. All users are in one AWS Region.",
-    "prompt": "Which solution will resolve the issue MOST cost-effectively?",
+    "stem": "An application reads from an Amazon Aurora MySQL cluster through the cluster's reader endpoint, using a connection pool that opens 50 long-lived connections at startup. The team added two more Aurora Replicas during a busy period, but a week later the original replica still handles almost all reads, and the new replicas are nearly idle. The application hasn't been restarted.",
+    "prompt": "What is the MOST likely cause, and how should it be fixed?",
     "options": [
       {
         "key": "A",
-        "text": "Convert the cluster to an Aurora global database, and send reads to the secondary Region.",
+        "text": "The new replicas have a lower promotion tier, so set every replica to tier 0.",
         "correct": false,
-        "why": "A global database adds a second Region the users don't need, which costs more and adds latency."
+        "why": "Promotion tiers decide which replica Aurora promotes during a failover. They don't affect how reads are spread."
       },
       {
         "key": "B",
-        "text": "Configure Aurora Auto Scaling for Aurora Replicas with a target on average reader CPU utilization.",
+        "text": "The reader endpoint balances new connections, not queries, so set a maximum connection lifetime in the pool so connections reopen.",
         "correct": true,
-        "why": "Aurora Auto Scaling adds replicas during peaks and removes them afterward, and the reader endpoint balances reads across them."
+        "why": "The reader endpoint spreads connections across replicas through DNS when they're opened. Existing long-lived connections stay on the original replica until they're closed and reopened."
       },
       {
         "key": "C",
-        "text": "Create a cross-Region read replica, and route half of the reads to it.",
+        "text": "Cross-zone load balancing is off for the reader endpoint, so turn it on for the cluster.",
         "correct": false,
-        "why": "Cross-Region replicas cost more and add latency for users in the same Region."
+        "why": "Aurora endpoints don't have a cross-zone load balancing setting. That's an Elastic Load Balancing feature."
       },
       {
         "key": "D",
-        "text": "Move the replica to the largest instance class so it can handle peak traffic all day.",
+        "text": "The new replicas must be added to the reader endpoint by hand, so add them in the console.",
         "correct": false,
-        "why": "A permanently larger replica pays for peak capacity even when it's idle."
+        "why": "Every Aurora Replica joins the reader endpoint automatically. Only custom endpoints have members you choose."
       }
     ],
     "explanation": {
-      "answer": "Aurora Auto Scaling uses an Application Auto Scaling target tracking policy to add or remove Aurora Replicas based on a metric such as average CPU utilization or connections. New replicas join the cluster's reader endpoint automatically, so the application keeps one endpoint for reads.",
-      "concept": "Scale reads horizontally with replicas and Aurora Auto Scaling; scale writes vertically or with Aurora Limitless Database.",
-      "examTip": "'Read replica can't keep up during peaks, cost-effective' means Aurora Auto Scaling for replicas.",
+      "answer": "B",
+      "concept": "The Aurora reader endpoint load-balances at the connection level: each new connection resolves the endpoint's DNS name and is directed to one of the available replicas. It doesn't move queries on connections that are already open. Applications with long-lived connection pools should recycle connections periodically (a maximum connection lifetime) or use Amazon RDS Proxy, so new and existing replicas share the load.",
+      "examTip": "Reader endpoint = connection-level, DNS-based balancing. New replicas get traffic only from new connections. Promotion tiers affect failover only; custom endpoints group specific replicas.",
       "references": [
         {
-          "title": "Amazon Aurora Auto Scaling with Aurora Replicas",
-          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.html"
+          "title": "Amazon Aurora endpoint connections",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.Endpoints.html"
         }
       ]
     }

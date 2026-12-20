@@ -1342,9 +1342,9 @@
       },
       {
         "key": "B",
-        "text": "Keep the public endpoint, and add more IP ranges to the access policy.",
+        "text": "Change the existing domain's network setting from public access to VPC access, and turn on fine-grained access control.",
         "correct": false,
-        "why": "The domain stays reachable from the internet, with no per-team data control."
+        "why": "An OpenSearch Service domain's network type is chosen at creation. A domain with a public endpoint can't be switched to VPC access; it must be recreated in the VPC."
       },
       {
         "key": "C",
@@ -1706,9 +1706,9 @@
       },
       {
         "key": "D",
-        "text": "Create VPC peering connections between the tooling and target accounts.",
+        "text": "Create a deployment role in each target account whose permissions policy lists the pipeline's role as the principal.",
         "correct": false,
-        "why": "Deployments use AWS APIs and IAM, not VPC routing."
+        "why": "Permissions policies don't have a principal. Which roles may assume the deployment role is set in its trust policy."
       },
       {
         "key": "E",
@@ -2609,9 +2609,9 @@
       },
       {
         "key": "D",
-        "text": "Static website hosting requires the objects to use the S3 Standard-IA storage class.",
+        "text": "The policy grants s3:GetObject on the bucket's objects (bucket/*), but it must be granted on the bucket ARN itself.",
         "correct": false,
-        "why": "Website hosting works with any storage class that allows immediate access."
+        "why": "This reverses the rule: s3:GetObject applies to objects, so it must be granted on arn:aws:s3:::bucket/*. In a new account the 403 comes from Block Public Access, which is on by default."
       }
     ],
     "explanation": {

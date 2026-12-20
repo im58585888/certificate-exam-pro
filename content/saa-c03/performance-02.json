@@ -727,9 +727,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on field-level encryption for the distribution to protect form data.",
+        "text": "Add the CloudFront-Viewer-Country header to the cache key so that each country gets its own cached copy.",
         "correct": false,
-        "why": "Field-level encryption protects sensitive form fields and has no effect on caching."
+        "why": "Adding a header to the cache key creates a separate cached copy for each value, which lowers the cache hit ratio. Articles don't vary by country."
       },
       {
         "key": "B",
@@ -1472,9 +1472,9 @@
       },
       {
         "key": "D",
-        "text": "Turn on server-side encryption for the stream with an AWS managed key.",
+        "text": "Use the Kinesis Producer Library to aggregate records, and keep the 'web' partition key.",
         "correct": false,
-        "why": "Encryption doesn't change throughput limits."
+        "why": "Aggregation packs many records into fewer Kinesis records, but they all still hash to the same shard because the partition key doesn't change, so that shard stays hot."
       },
       {
         "key": "E",
@@ -1670,9 +1670,9 @@
       },
       {
         "key": "B",
-        "text": "Turn on Lambda SnapStart for the functions, and increase the function timeout.",
+        "text": "Turn on Lambda SnapStart, and have the API invoke each function's $LATEST version.",
         "correct": false,
-        "why": "SnapStart shortens Java cold starts but doesn't remove them, and the timeout has no effect on latency."
+        "why": "SnapStart works only on published function versions and aliases that point to them. Invocations of $LATEST still go through a full cold start."
       },
       {
         "key": "C",

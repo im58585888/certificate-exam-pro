@@ -28,9 +28,9 @@
       },
       {
         "key": "C",
-        "text": "Rotate the IAM user's access keys every 30 days with a cron job on each instance.",
+        "text": "Create an IAM role with the S3 permissions, and put the role's access key ID and secret key in the instances' user data.",
         "correct": false,
-        "why": "Rotation shortens exposure, but long-term keys still sit on disk, which is what the audit flagged."
+        "why": "IAM roles don't have long-term access keys. EC2 gets a role's temporary credentials from the instance metadata service through an instance profile, and user data is readable by anyone with access to the instance."
       },
       {
         "key": "D",
@@ -84,9 +84,9 @@
       },
       {
         "key": "C",
-        "text": "Create a VPC peering connection between the accounts, with a DynamoDB gateway endpoint in each VPC.",
+        "text": "Create a role in Production with read-only access, and list the engineers' Analytics role ARNs in that role's permissions policy.",
         "correct": false,
-        "why": "Peering and endpoints provide network paths, but access is still controlled by IAM in the Production account."
+        "why": "Who can assume a role is set in its trust policy, not its permissions policy. Listing the principals in the permissions policy doesn't let them assume the role."
       },
       {
         "key": "D",
@@ -136,9 +136,9 @@
       },
       {
         "key": "C",
-        "text": "Deploy AWS Config rules in every account that detect resources created in other Regions.",
+        "text": "Attach a permissions boundary to every IAM role in each account that denies requests outside the two Regions.",
         "correct": false,
-        "why": "Config detects violations after the resources exist. It doesn't prevent them."
+        "why": "Account administrators can create new roles without the boundary or remove it, so it doesn't bind them, and maintaining it in 40 accounts is a lot of work."
       },
       {
         "key": "D",
@@ -182,9 +182,9 @@
       },
       {
         "key": "B",
-        "text": "Attach an internet gateway to the VPC, and assign public IP addresses to the instances.",
+        "text": "Create an S3 gateway endpoint, and associate it with the route table of the VPC's public subnets.",
         "correct": false,
-        "why": "This makes the subnets effectively public and sends traffic over the internet."
+        "why": "A gateway endpoint adds a route only to the route tables it's associated with. The private subnets' route tables need the association, or their traffic to S3 has no path."
       },
       {
         "key": "C",
@@ -240,9 +240,9 @@
       },
       {
         "key": "C",
-        "text": "Client-side encryption with keys kept in a password vault on the firm's workstations.",
+        "text": "Server-side encryption with customer-provided keys (SSE-C), with the keys kept in the firm's key vault.",
         "correct": false,
-        "why": "The firm would have to build its own logging and key distribution, with no central audit trail."
+        "why": "With SSE-C, S3 uses the key supplied in each request and discards it. There's no KMS log of key use and no key policy, so the logging and separate-permissions requirements aren't met."
       },
       {
         "key": "D",
@@ -350,9 +350,9 @@
       },
       {
         "key": "D",
-        "text": "Turn on Amazon Inspector for the EC2 instances, and fix the findings that it reports.",
+        "text": "Associate an AWS WAF web ACL with each EC2 instance, and add the managed rule groups for SQL injection and XSS.",
         "correct": false,
-        "why": "Inspector reports known vulnerabilities in installed software. It doesn't block requests, and the flaw is in the company's own code."
+        "why": "AWS WAF can't be attached to EC2 instances. It attaches to CloudFront, Application Load Balancers, API Gateway REST APIs, AppSync, Cognito user pools and a few other resources."
       }
     ],
     "explanation": {
@@ -442,9 +442,9 @@
       },
       {
         "key": "B",
-        "text": "Turn on S3 Transfer Acceleration for the bucket.",
+        "text": "Configure origin access control, and add a bucket policy that names the distribution ID as the principal.",
         "correct": false,
-        "why": "Transfer Acceleration speeds up long-distance transfers. It doesn't restrict who can access the bucket."
+        "why": "A distribution ID isn't a valid principal. The OAC bucket policy names the CloudFront service principal (cloudfront.amazonaws.com) and limits it with an AWS:SourceArn condition set to the distribution's ARN."
       },
       {
         "key": "C",
@@ -783,9 +783,9 @@
       },
       {
         "key": "E",
-        "text": "Turn on S3 Transfer Acceleration for the bucket.",
+        "text": "Turn on S3 Object Lock in governance mode with a default retention period of 30 days.",
         "correct": false,
-        "why": "Transfer Acceleration speeds up long-distance transfers. It doesn't protect data."
+        "why": "Governance mode can be bypassed by users with special permissions, it doesn't require MFA, and it only protects objects for the retention period, not for good."
       }
     ],
     "explanation": {

@@ -126,9 +126,9 @@
       },
       {
         "key": "B",
-        "text": "Serve the assets from EC2 instances in us-east-1 that read the files from an Amazon EFS file system.",
+        "text": "Put a CloudFront distribution in front of the bucket with a cache policy that includes all headers and query strings in the cache key.",
         "correct": false,
-        "why": "This adds servers to manage and keeps the content in one Region, far from the customers."
+        "why": "Including every header and query string in the cache key makes almost every request unique, so CloudFront rarely gets a cache hit and most requests still go to S3."
       },
       {
         "key": "C",
@@ -179,9 +179,9 @@
       },
       {
         "key": "B",
-        "text": "Change the bucket's default storage class to S3 Standard-Infrequent Access.",
+        "text": "Upload each file with a single PUT request through the S3 accelerate endpoint.",
         "correct": false,
-        "why": "The storage class affects storage pricing and retrieval fees, not upload speed."
+        "why": "A single PUT can upload at most 5 GB, so 20–50 GB files can't be sent this way, and a failure still means resending everything. Files this size need multipart upload."
       },
       {
         "key": "C",

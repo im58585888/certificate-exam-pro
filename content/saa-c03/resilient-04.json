@@ -621,9 +621,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on S3 Transfer Acceleration for the bucket.",
+        "text": "Turn on S3 Versioning and S3 Object Lock in governance mode for the bucket.",
         "correct": false,
-        "why": "Transfer Acceleration affects upload speed, not protection against deletion."
+        "why": "Governance mode can be bypassed by principals with s3:BypassGovernanceRetention, which an attacker with administrator credentials would have. Only compliance mode stops everyone, including the root user."
       },
       {
         "key": "B",
@@ -2378,48 +2378,48 @@
     "domain": "resilient",
     "topic": "Load Balancing",
     "tags": [
-      "nlb",
-      "cross-zone",
-      "uneven-load"
+      "alb",
+      "x-forwarded-for",
+      "client-ip"
     ],
     "difficulty": "medium",
     "type": "single",
-    "stem": "A Network Load Balancer is enabled in two Availability Zones. AZ-a has 2 targets and AZ-b has 8 targets. Clients are spread evenly across the load balancer's two IP addresses, but the 2 targets in AZ-a are overloaded while the 8 in AZ-b are underused.",
-    "prompt": "Which solution will meet these requirements?",
+    "stem": "A web application runs on EC2 instances behind an internet-facing Application Load Balancer. For fraud checks, the application must record each customer's public IP address, but its access logs show only private IP addresses from the VPC. The security team also wants the instances to accept traffic only from the load balancer.",
+    "prompt": "How should the application get each customer's IP address?",
     "options": [
       {
         "key": "A",
-        "text": "Turn on sticky sessions for the target group so clients keep using the same target.",
+        "text": "Turn on proxy protocol version 2 on the target group, and read the address from the proxy protocol header.",
         "correct": false,
-        "why": "Stickiness pins clients to targets but doesn't spread traffic evenly across AZs."
+        "why": "Proxy protocol is a Network Load Balancer feature. Application Load Balancers don't send proxy protocol headers."
       },
       {
         "key": "B",
-        "text": "Turn on cross-zone load balancing for the Network Load Balancer.",
+        "text": "Read the client's address from the X-Forwarded-For header that the load balancer adds to each request.",
         "correct": true,
-        "why": "Cross-zone load balancing is off by default for NLBs, so each node sends traffic only to its own AZ. Turning it on spreads traffic across all 10 targets."
+        "why": "An ALB ends the client's connection and opens a new one to the target, so the source IP is the load balancer's. It passes the original client IP in the X-Forwarded-For header."
       },
       {
         "key": "C",
-        "text": "Replace the round robin algorithm with the least outstanding requests algorithm.",
+        "text": "Assign an Elastic IP address to the load balancer so the instances see consistent public source addresses.",
         "correct": false,
-        "why": "That algorithm is an Application Load Balancer setting, and it still wouldn't send AZ-a's traffic to AZ-b without cross-zone load balancing."
+        "why": "Application Load Balancers can't have Elastic IP addresses, and the instances would still see the load balancer's address, not the customer's."
       },
       {
         "key": "D",
-        "text": "Change the Route 53 record for the load balancer to weighted routing with weights of 20 and 80.",
+        "text": "Turn on client IP preservation on the target group so the instances see each customer's address as the source.",
         "correct": false,
-        "why": "Clients use the load balancer's DNS name, and per-AZ weighting through Route 53 is fragile and unnecessary when cross-zone load balancing fixes it."
+        "why": "Client IP preservation is a Network Load Balancer target group setting. With an ALB, the source is always the load balancer, and the client IP is in X-Forwarded-For."
       }
     ],
     "explanation": {
-      "answer": "Each load balancer node distributes traffic to targets in its own Availability Zone unless cross-zone load balancing is on. For Application Load Balancers it's on by default; for Network and Gateway Load Balancers it's off by default, and turning it on may add inter-AZ data transfer charges. Keeping a balanced number of targets in each AZ also avoids the problem.",
-      "concept": "ALB: cross-zone on by default, no extra charge. NLB and GWLB: off by default, inter-AZ data charges apply when on.",
-      "examTip": "'Uneven load across AZs behind an NLB' means turn on cross-zone load balancing.",
+      "answer": "B",
+      "concept": "An Application Load Balancer is a layer 7 proxy: it terminates the client connection and opens a new connection to the target, so the target sees the load balancer's private IP as the source. The ALB adds X-Forwarded-For (client IP), X-Forwarded-Proto and X-Forwarded-Port headers. Network Load Balancers work at layer 4 and can preserve the client IP directly, or pass it with proxy protocol v2.",
+      "examTip": "Client IP behind an ALB means X-Forwarded-For. Proxy protocol and client IP preservation are NLB features. Elastic IPs are possible on NLBs, not ALBs.",
       "references": [
         {
-          "title": "Cross-zone load balancing for Network Load Balancers",
-          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html#cross-zone-load-balancing"
+          "title": "HTTP headers and Application Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/x-forwarded-headers.html"
         }
       ]
     }

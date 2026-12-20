@@ -1353,9 +1353,9 @@
       },
       {
         "key": "C",
-        "text": "Run each common query more often so that Athena reuses its earlier results instead of scanning again.",
+        "text": "Create an Athena view that selects only the 5 needed columns, and point the analysts' queries at the view.",
         "correct": false,
-        "why": "Athena charges per TB scanned per query, so running queries more often adds cost."
+        "why": "A view is only a saved query. With row-based CSV files, Athena still reads every column of every file the query touches, so the data scanned doesn't change."
       },
       {
         "key": "D",

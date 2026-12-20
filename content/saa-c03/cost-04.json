@@ -1510,9 +1510,9 @@
       },
       {
         "key": "E",
-        "text": "Copy the data to Amazon EBS volumes attached to the query engine for faster scans.",
+        "text": "Compress the JSON files with gzip, and keep them in S3 Standard with the current layout.",
         "correct": false,
-        "why": "EBS costs more per GB than S3, and Athena can't query EBS volumes."
+        "why": "Gzip cuts storage and the bytes Athena scans, but every query still reads whole rows of every file. Parquet with partitions cuts scans far more, and S3 Standard stays the most expensive class for rarely read data."
       }
     ],
     "explanation": {

@@ -12,6 +12,21 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: "2026-12-20",
+    exams: ["saa-c03"],
+    title: "Harder SAA-C03 answer choices that test configuration details",
+    body: "Like the real exam, more SAA-C03 questions now include a wrong answer that uses the right service but gets one detail wrong, such as naming the wrong principal in a bucket or key policy, putting a setting in the trust policy instead of the permissions policy, choosing a governance-mode lock that administrators can bypass, or using a feature that belongs to a different load balancer type. To rule these out, you need to know how the feature is actually configured, not just its name. We also replaced three questions that repeated others with new ones on client IPs behind an Application Load Balancer, Memcached node failures and how the Aurora reader endpoint balances connections. No answer keys changed on the other questions.",
+    questionIds: [
+      "saa-cost-002 saa-cost-010 saa-cost-037 saa-cost-047 saa-cost-057 saa-cost-100 saa-perf-003 saa-perf-004",
+      "saa-perf-027 saa-perf-041 saa-perf-045 saa-perf-071 saa-perf-114 saa-perf-128 saa-perf-130 saa-res-001",
+      "saa-res-006 saa-res-011 saa-res-031 saa-res-040 saa-res-104 saa-res-138 saa-sec-001 saa-sec-002",
+      "saa-sec-003 saa-sec-004 saa-sec-005 saa-sec-007 saa-sec-009 saa-sec-015 saa-sec-016 saa-sec-018",
+      "saa-sec-019 saa-sec-020 saa-sec-022 saa-sec-024 saa-sec-027 saa-sec-031 saa-sec-037 saa-sec-041",
+      "saa-sec-042 saa-sec-046 saa-sec-048 saa-sec-057 saa-sec-066 saa-sec-082 saa-sec-083 saa-sec-089",
+      "saa-sec-132 saa-sec-139 saa-sec-156",
+    ],
+  },
+  {
     date: "2026-12-15",
     exams: ["saa-c03"],
     title: "SAA-C03 answer choices rewritten to match the real exam",

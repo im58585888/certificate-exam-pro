@@ -326,9 +326,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on detailed monitoring for all instances so that the team can see utilization at 1-minute intervals.",
+        "text": "Cover the fleet's average hourly compute spend for the whole week with a Compute Savings Plan.",
         "correct": false,
-        "why": "Detailed monitoring adds cost and doesn't change how much capacity is running."
+        "why": "The weekly average includes the daytime peak, so the commitment would go unused every night and weekend. A Savings Plan should cover only the minimum usage that runs all the time."
       },
       {
         "key": "B",
@@ -843,9 +843,9 @@
       },
       {
         "key": "B",
-        "text": "Replace each NAT gateway with a NAT instance on a small EC2 instance in each Availability Zone.",
+        "text": "Replace each NAT gateway with an egress-only internet gateway in each Availability Zone.",
         "correct": false,
-        "why": "NAT instances need patching and failover scripts across 120 instances, and three still run in every VPC."
+        "why": "Egress-only internet gateways handle outbound IPv6 traffic only. They can't give IPv4 workloads outbound internet access, and they're attached to the VPC, not to each AZ."
       },
       {
         "key": "C",

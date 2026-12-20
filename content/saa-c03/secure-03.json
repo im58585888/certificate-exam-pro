@@ -282,9 +282,9 @@
       },
       {
         "key": "C",
-        "text": "A VPC peering connection between the VPCs in the two accounts.",
+        "text": "A resource-based policy on the Lambda function in Account B that allows access to Account A's bucket.",
         "correct": false,
-        "why": "S3 access is authorized by policies and doesn't need network peering."
+        "why": "A function's resource-based policy controls who can invoke the function. What the function can access is set by its execution role, plus the bucket policy for cross-account access."
       },
       {
         "key": "D",
@@ -1105,9 +1105,9 @@
       },
       {
         "key": "C",
-        "text": "Turn on S3 Object Lock in compliance mode for uploaded objects.",
+        "text": "Turn on Amazon Inspector for the account so that it scans new objects in the bucket for malware.",
         "correct": false,
-        "why": "Object Lock prevents deletion. It doesn't detect malicious content."
+        "why": "Amazon Inspector scans EC2 instances, container images in ECR and Lambda functions for vulnerabilities. It doesn't scan S3 objects for malware."
       },
       {
         "key": "D",
@@ -1156,9 +1156,9 @@
       },
       {
         "key": "C",
-        "text": "Create GuardDuty suppression rules for this finding type.",
+        "text": "Turn on GuardDuty's built-in automatic remediation for the finding type to quarantine the instance.",
         "correct": false,
-        "why": "Suppression rules hide findings. They don't isolate the instance."
+        "why": "GuardDuty detects threats but has no built-in remediation for EC2 findings. Automatic isolation needs an EventBridge rule that runs your own response, such as a Lambda function."
       },
       {
         "key": "D",
@@ -1448,9 +1448,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Put CloudFront in front of the load balancer, and require signed URLs.",
+        "text": "Add an authenticate-cognito action to the listener rules, and point it directly at the OIDC provider.",
         "correct": false,
-        "why": "Signed URLs need an application to issue them. They aren't sign-in through the identity provider."
+        "why": "The authenticate-cognito action needs an Amazon Cognito user pool. To sign users in straight through an OIDC identity provider, the listener rule uses the authenticate-oidc action."
       },
       {
         "key": "B",

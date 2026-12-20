@@ -1140,9 +1140,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Increase the queue's message retention period from 4 days to 14 days.",
+        "text": "Use SendMessageBatch with up to 100 messages in each call, keeping each batch under 256 KB.",
         "correct": false,
-        "why": "Retention controls how long messages are kept, not how fast they're sent or received."
+        "why": "A batch can hold at most 10 messages. The 256 KB limit applies to the whole batch as well, but a 100-message batch is rejected."
       },
       {
         "key": "B",

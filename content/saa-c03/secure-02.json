@@ -26,9 +26,9 @@
       },
       {
         "key": "C",
-        "text": "Give developers the IAMFullAccess policy, and review CloudTrail logs for new roles every week.",
+        "text": "Allow iam:CreateRole and iam:PutRolePolicy, but deny attaching the AdministratorAccess managed policy to new roles.",
         "correct": false,
-        "why": "Developers could create and use an administrator role, and a weekly review finds it only afterward."
+        "why": "Developers could still write an inline policy with \"Action\": \"*\" through iam:PutRolePolicy, so they can escalate privileges anyway. A required permissions boundary caps every role they create."
       },
       {
         "key": "D",
@@ -133,9 +133,9 @@
       },
       {
         "key": "D",
-        "text": "Run a Lambda function every night that removes public bucket policies.",
+        "text": "Turn on all four S3 Block Public Access settings on each existing bucket.",
         "correct": false,
-        "why": "This reacts after the fact, leaves a window of exposure, and is custom code to maintain."
+        "why": "Bucket-level settings protect only the buckets they're set on, and anyone with permission can turn them off or create a bucket without them. The account-level setting covers every bucket, including future ones."
       }
     ],
     "explanation": {
@@ -178,9 +178,9 @@
       },
       {
         "key": "C",
-        "text": "Turn on S3 Versioning, and replicate the objects to a second bucket.",
+        "text": "Set S3 Object Ownership to bucket owner preferred, and keep accepting partner uploads as they are now.",
         "correct": false,
-        "why": "Replication doesn't change who owns the original objects, and it adds cost."
+        "why": "Bucket owner preferred takes ownership only when an upload includes the bucket-owner-full-control ACL. Uploads without it stay owned by the partner, so the bucket policy still doesn't apply to them."
       },
       {
         "key": "D",
@@ -222,9 +222,9 @@
       },
       {
         "key": "B",
-        "text": "Serve the videos through an Amazon CloudFront distribution that allows public access.",
+        "text": "Have the backend generate a 2-hour presigned URL, signed with the 1-hour credentials of its IAM role session.",
         "correct": false,
-        "why": "A public distribution lets anyone download the videos, not only signed-in students."
+        "why": "A presigned URL stops working when the credentials that signed it expire. Signed with 1-hour role credentials, the link would fail after about an hour, not two."
       },
       {
         "key": "C",
@@ -336,9 +336,9 @@
       },
       {
         "key": "D",
-        "text": "Turn on S3 Transfer Acceleration, which accepts only HTTPS requests.",
+        "text": "Add a bucket policy statement that allows s3:GetObject and s3:PutObject only when aws:SecureTransport is true.",
         "correct": false,
-        "why": "Clients could still use the standard endpoint, so this doesn't enforce anything."
+        "why": "An Allow with a condition doesn't block anything: principals whose IAM policies allow S3 access can still use HTTP. Enforcing HTTPS needs an explicit Deny when aws:SecureTransport is false."
       }
     ],
     "explanation": {
@@ -431,9 +431,9 @@
       },
       {
         "key": "C",
-        "text": "Allow engineers to launch only instance types that use instance store volumes.",
+        "text": "Set a customer managed KMS key as the default key for EBS encryption in us-east-1.",
         "correct": false,
-        "why": "This doesn't encrypt EBS volumes and limits instance choices unnecessarily."
+        "why": "Choosing the default KMS key only decides which key is used when a volume is encrypted. It doesn't force encryption; EBS encryption by default must also be turned on."
       },
       {
         "key": "D",
@@ -584,9 +584,9 @@
       },
       {
         "key": "C",
-        "text": "Use a self-signed certificate on the distribution for www.example.com.",
+        "text": "Request a certificate for example.com in ACM in us-east-1, and attach it to the distribution.",
         "correct": false,
-        "why": "Browsers don't trust self-signed certificates on a public website."
+        "why": "The certificate must cover the distribution's alternate domain name. A certificate for example.com alone doesn't cover www.example.com; it needs www.example.com or *.example.com."
       },
       {
         "key": "D",
@@ -776,9 +776,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Turn on CloudFront geographic restrictions for the /premium/ path.",
+        "text": "Configure origin access control so that only CloudFront can read the objects under /premium/.",
         "correct": false,
-        "why": "Geographic restrictions block by country. They can't tell subscribers from other viewers."
+        "why": "OAC stops viewers from bypassing CloudFront to reach S3, but it doesn't decide which viewers CloudFront serves. Anyone could still request /premium/ through the distribution."
       },
       {
         "key": "B",
@@ -1094,9 +1094,9 @@
       },
       {
         "key": "C",
-        "text": "Assign Elastic IP addresses to the instances so that Systems Manager can reach them.",
+        "text": "Create interface VPC endpoints for ssm, ssmmessages and ec2messages in the private subnets.",
         "correct": false,
-        "why": "The instances can stay private. Outbound access through the NAT gateway or VPC endpoints is enough."
+        "why": "These endpoints are needed only when instances have no internet path. Here the NAT gateway already lets the SSM Agent reach Systems Manager, so they aren't required."
       },
       {
         "key": "D",
@@ -1298,9 +1298,9 @@
       },
       {
         "key": "B",
-        "text": "Put the API behind an internet-facing Application Load Balancer, and allow only customers' NAT gateway IP addresses in its security group.",
+        "text": "Put an Application Load Balancer in front of the API, create a VPC endpoint service for it, and have customers create interface VPC endpoints.",
         "correct": false,
-        "why": "The traffic still crosses the public internet, so this isn't private connectivity, and keeping hundreds of customer IP addresses in security groups is ongoing work."
+        "why": "A VPC endpoint service must be backed by a Network Load Balancer or a Gateway Load Balancer. An Application Load Balancer can't be used directly; it would have to sit behind an NLB."
       },
       {
         "key": "C",
@@ -1355,9 +1355,9 @@
       },
       {
         "key": "C",
-        "text": "Turn on Amazon GuardDuty in every account with a delegated administrator.",
+        "text": "Use AWS Firewall Manager with a security group policy for the organization.",
         "correct": false,
-        "why": "GuardDuty detects threats. It doesn't manage WAF rules."
+        "why": "Firewall Manager is the right service, but a security group policy manages security groups. Protecting ALBs and distributions with central WAF rules needs an AWS WAF policy."
       },
       {
         "key": "D",
@@ -1559,9 +1559,9 @@
       },
       {
         "key": "B",
-        "text": "Run Amazon Macie sensitive data discovery jobs across all accounts.",
+        "text": "Use IAM Access Analyzer with each account as its own zone of trust.",
         "correct": false,
-        "why": "Macie looks for sensitive data in S3. It doesn't analyze sharing of roles, keys and functions."
+        "why": "Account-level analyzers must be set up in every account, and they also report access between the company's own accounts as findings, so there's far more noise to filter than with one organization-wide analyzer."
       },
       {
         "key": "C",
@@ -1662,9 +1662,9 @@
     "options": [
       {
         "key": "A",
-        "text": "Allow ec2:* for all developers, and require a naming convention for each project's instances.",
+        "text": "Use ABAC with an aws:RequestTag/Project condition that matches the developer's Project tag on start and stop actions.",
         "correct": false,
-        "why": "Naming conventions aren't enforced, so any developer could stop another team's instances."
+        "why": "aws:RequestTag checks tags passed in the request, such as when a resource is created or tagged. Start and stop requests carry no tags, so the condition must check the instance's existing tag (aws:ResourceTag) against aws:PrincipalTag."
       },
       {
         "key": "B",
@@ -2146,9 +2146,9 @@
       },
       {
         "key": "D",
-        "text": "Turn on S3 Versioning for the bucket that stores the backups.",
+        "text": "Turn on AWS Backup Vault Lock in governance mode for the backup vault.",
         "correct": false,
-        "why": "Backup vaults aren't S3 buckets that you manage, and versioning doesn't stop authorized deletes."
+        "why": "Governance mode can be removed by users with enough IAM permissions, so an attacker with an administrator account could unlock the vault. Only compliance mode is immutable after its grace period."
       }
     ],
     "explanation": {
