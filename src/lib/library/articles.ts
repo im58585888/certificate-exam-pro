@@ -1,3 +1,4 @@
+import { AI_GUIDES } from "./aiGuides";
 import type { Guide } from "./types";
 
 // Guides at /guides/[slug]: answer-first articles for the questions people ask search engines and AI assistants
@@ -6,6 +7,7 @@ import type { Guide } from "./types";
 const P = "2026-11-26";
 
 export const ARTICLES: Guide[] = [
+  ...AI_GUIDES,
   {
     kind: "guide", slug: "which-aws-certification-first", exams: ["clf-c02", "aif-c01", "saa-c03"],
     title: "Which AWS Certification Should I Take First?",
@@ -83,9 +85,9 @@ export const ARTICLES: Guide[] = [
 
   {
     kind: "guide", slug: "aws-retired-services-exam", exams: ["saa-c03", "clf-c02", "aif-c01"],
-    title: "AWS Services Retired or Changed in 2025–2026: What It Means for Your Exam",
-    metaTitle: "Retired & Renamed AWS Services 2026: What Changes for Your AWS Exam",
-    description: "Kendra, Q Business, SageMaker Clarify, Snowball Edge, Support plans and more: which AWS services are closed, retired or renamed in 2025–2026, and whether SAA-C03, CLF-C02 and AIF-C01 still test them.",
+    title: "AWS Service Changes and Replacements for Certification Exams",
+    metaTitle: "Retired AWS Services and Replacements | Search by Exam",
+    description: "Search AWS service retirements, name changes and alternatives. Filter by status or exam notes for AIF-C01, CLF-C02 and SAA-C03. Check each AWS source.",
     published: P, reviewed: P,
     answer: "AWS closes, retires and renames services every quarter, but its exam guides update more slowly. In 2026, Amazon Kendra, Amazon Q Business and several SageMaker AI features (Clarify, Model Monitor, A2I, Ground Truth) closed to new customers, Snowball Edge closed in late 2025, and AWS's Support plans are being replaced. Here is each change and what it means for your exam.",
     sections: [
@@ -117,10 +119,10 @@ export const ARTICLES: Guide[] = [
 
   {
     kind: "guide", slug: "aws-exam-cost-format-passing-score", exams: ["clf-c02", "aif-c01", "saa-c03"],
-    title: "AWS Exam Cost, Format and Passing Score (2026)",
-    metaTitle: "AWS Exam Cost, Passing Score & Format 2026 (CLF-C02, AIF-C01, SAA-C03)",
-    description: "How much AWS certification exams cost, how many questions they have, how long they take and the passing scores for CLF-C02, AIF-C01 and SAA-C03, plus retakes and discounts.",
-    published: P, reviewed: P,
+    title: "AWS Certification Exam Cost Calculator and Passing Scores",
+    metaTitle: "AWS Certification Exam Cost Calculator | Fees and Retakes",
+    description: "Estimate CLF-C02, AIF-C01 or SAA-C03 exam costs with vouchers, study expenses and retakes. Compare fees, passing scores and time limits.",
+    published: P, reviewed: "2026-12-24",
     answer: "AWS foundational exams (Cloud Practitioner CLF-C02 and AI Practitioner AIF-C01) cost $100 USD, have 65 questions in 90 minutes and need 700 out of 1,000 to pass. Solutions Architect – Associate (SAA-C03) costs $150 USD, has 65 questions in 130 minutes and needs 720. Fifteen questions on each exam are unscored.",
     sections: [
       { id: "table", heading: "At a glance", table: { head: ["Exam", "Fee", "Questions", "Time", "Passing score"], rows: [
@@ -145,6 +147,7 @@ export const ARTICLES: Guide[] = [
     ],
     samples: { match: /./, count: 0 },
     references: [
+      { title: "AWS exam fees and retake rules", url: "https://aws.amazon.com/certification/faqs/" },
       { title: "AWS Certification exam policies", url: "https://aws.amazon.com/certification/policies/" },
       { title: "AWS Certification exam prices", url: "https://aws.amazon.com/certification/policies/before-testing/" },
     ],

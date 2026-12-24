@@ -42,13 +42,13 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: "vpc-2", exam: "saa-c03", track: "vpc", title: "Let private servers out",
-    summary: "NAT gateway per AZ · egress-only internet gateway",
+    summary: "Zonal NAT gateway per AZ · egress-only internet gateway",
     missions: [
       { title: "Give private servers internet access", questions: [] },
       { title: "Survive an AZ outage", questions: [] },
       { title: "Outbound-only IPv6", questions: [] },
     ],
-    environment: `${NET_ENV} VPC northwind-prod 10.0.0.0/16 with public-a/public-b and app-a/app-b subnets in two AZs, an attached internet gateway, and app servers with private IPs only. A NAT gateway must sit in a public subnet and is zonal; private route tables send 0.0.0.0/0 to it. IPv6 outbound-only uses an egress-only internet gateway (::/0).`,
+    environment: `${NET_ENV} VPC northwind-prod 10.0.0.0/16 with public-a/public-b and app-a/app-b subnets in two AZs, an attached internet gateway, and app servers with private IPs only. This exercise uses zonal public NAT gateways in public subnets; private route tables send 0.0.0.0/0 to it. IPv6 outbound-only uses an egress-only internet gateway (::/0).`,
   },
   {
     id: "vpc-3", exam: "saa-c03", track: "vpc", title: "Security groups vs network ACLs",

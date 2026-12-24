@@ -111,13 +111,38 @@ export function LessonHome({ unlocked }: { unlocked: boolean }) {
   );
 }
 
+const preview: Record<string, string> = {
+  "vpc-1": "Two subnets share a VPC. Only one should have a direct internet route. Trace the route table association for each subnet, then check the gateway attachment and the public address of the test instance.",
+  "vpc-3": "An application accepts a request but the reply times out. Follow the return packet. Security groups track connections, while a network ACL needs a matching rule for the response traffic.",
+  "vpc-4": "An application needs to read S3 without sending traffic through a NAT gateway. Compare a gateway endpoint route with the private network interfaces and DNS configuration of an interface endpoint.",
+  "vpc-5": "VPC A peers with B and B peers with C. A cannot reach C through B because peering is not transitive. Trace the routes needed to connect spokes through a transit gateway.",
+  "vpc-6": "A branch office needs a backup path to AWS and a way to resolve private names. Test routing and DNS separately so a failed lookup does not hide a healthy connection.",
+  "s3-1": "A file disappears from a versioned bucket after a delete request. Look for a delete marker and identify the previous version before deciding how to restore it.",
+  "s3-2": "A team archives logs after a week but reads them frequently during audits. Compare retrieval charges and minimum storage durations with the monthly storage savings before adding a lifecycle rule.",
+  "s3-3": "A customer needs temporary access to a single receipt. Keep public access blocked and compare a presigned URL with a policy that would expose the entire bucket.",
+  "s3-4": "A bucket has default encryption but the audit requires a particular KMS key. Check which requests can override the default and how the bucket policy enforces the key requirement.",
+  "s3-5": "A replication rule copies new uploads but older records are missing at the destination. Compare live replication with Batch Replication and decide which versions require retention.",
+  "s3-6": "A large upload fails near completion. Split the object into parts so a retry sends only the failed parts. Compare this with accelerating transfers over a long network path.",
+};
+
 export function LessonLocked({ exam, id, title, signedInEmail }: { exam: LabExam; id: string; title: string; signedInEmail?: string }) {
   const free = LESSONS.find((l) => FREE_LESSONS.has(l.id) && l.exam === exam);
   const here = lessonHref(id);
+  const lesson = LESSONS.find(l => l.id === id);
   return (
     <Chrome crumbs={[<Link key="h" href="/lab">Cloud Lab</Link>, title]} nav={<Nav on={id} />}>
       <p className="desc" style={{ fontWeight: 700 }}>🔒 Cloud Lab · {LAB_EXAM_CODE[exam]}</p>
       <h1>{title}</h1>
+      {lesson && (
+        <section className="card" style={{ maxWidth: 760, marginTop: 14, padding: 18 }}>
+          <h2 style={{ fontSize: 17 }}>Lesson preview · {lesson.track.toUpperCase()}</h2>
+          <p style={{ margin: "8px 0", lineHeight: 1.6 }}>{preview[id] ?? lesson.summary}</p>
+          <ol style={{ listStyle: "decimal", paddingLeft: 22, lineHeight: 1.7, marginBottom: 12 }}>
+            {lesson.missions.map(m => <li key={m.title}>{m.title}</li>)}
+          </ol>
+          <Link href={`/aws/${lesson.track}`}>Review the {lesson.track.toUpperCase()} cheat sheet</Link> · <Link href="/exams/saa-c03/free-questions">Free SAA-C03 questions</Link>
+        </section>
+      )}
       <p style={{ maxWidth: 720, fontSize: 14.5, marginTop: 6 }}>This lesson is part of <b>Cloud Lab</b>, our hands-on practice console. Work through short missions in a console built like the real one, and see exactly why each setting matters, with Mia coaching you.</p>
       <ul style={{ fontSize: 14, lineHeight: 1.7, listStyle: "disc", paddingLeft: 22, margin: "8px 0" }}>
         <li>Every networking and S3 lesson for SAA-C03</li>

@@ -119,6 +119,10 @@ export default async function Home() {
               <p className={styles.examDescription}>{exam.blurb}</p>
               <p className={styles.examFacts}><strong>{bank}</strong> practice questions <span aria-hidden="true">·</span> {exam.examQuestions}-question mock exams</p>
               <form action={startQuizAction}><input type="hidden" name="exam" value={exam.slug} /><input type="hidden" name="mode" value="trial" /><button className={styles.primaryButton}>Try {exam.code} free <span aria-hidden="true">↗</span></button></form>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-bold text-brand">
+                <Link className="hover:underline" href={`/exams/${exam.slug}`}>{exam.code} study guide</Link>
+                <Link className="hover:underline" href={`/exams/${exam.slug}/free-questions`}>Free questions →</Link>
+              </div>
               <details className={styles.examCoverage}><summary>View exam coverage <span aria-hidden="true">+</span></summary><ul>{exam.domains.map((domain) => <li key={domain.id}><span>{domain.name}</span><span>{Math.round(domain.weight * 100)}%</span></li>)}</ul><p>Mock exam: {exam.examMinutes} minutes · Passing score: {exam.passingScaled}/1,000</p></details>
             </article>
           ))}

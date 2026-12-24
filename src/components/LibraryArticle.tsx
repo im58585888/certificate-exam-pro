@@ -72,6 +72,8 @@ export function LibraryArticle({ page: p, children }: { page: LibPage; children?
 
   const toc: { id: string; label: string }[] = [
     ...(p.kind === "compare" ? [{ id: "side-by-side", label: "Side by side" }, { id: "pick", label: "Which to choose" }] : []),
+    ...(p.slug === "aws-exam-cost-format-passing-score" ? [{ id: "calculator", label: "Calculate your exam budget" }] : []),
+    ...(p.slug === "aws-retired-services-exam" ? [{ id: "changes", label: "Search AWS service changes" }] : []),
     ...p.sections.map((s) => ({ id: s.id, label: s.heading })),
     ...(p.diagram ? [{ id: "diagram", label: "How it fits together" }] : []),
     ...(p.kind === "service" && Object.keys(p.exams).length ? [{ id: "exams", label: "What the exams ask" }] : []),
@@ -136,8 +138,8 @@ export function LibraryArticle({ page: p, children }: { page: LibPage; children?
         </>
       )}
 
-      {p.sections.map((s) => <SectionBlock key={s.id} s={s} />)}
       {children}
+      {p.sections.map((s) => <SectionBlock key={s.id} s={s} />)}
 
       {p.diagram && (
         <section id="diagram" className="mt-12 scroll-mt-20" aria-labelledby="diagram-h">
@@ -159,6 +161,15 @@ export function LibraryArticle({ page: p, children }: { page: LibPage; children?
             ))}
           </div>
         </section>
+      )}
+
+      {p.kind === "guide" && (
+        <nav aria-label="Related exam practice" className="mt-8 flex flex-wrap gap-4 text-sm font-bold text-brand">
+          {p.exams.map(slug => <Link key={slug} className="underline" href={`/exams/${slug}/free-questions`}>Free {EXAMS[slug].code} questions →</Link>)}
+        </nav>
+      )}
+      {["s3", "vpc", "security-groups-vs-nacls"].includes(p.slug) && (
+        <Link className="mt-6 block font-bold text-brand underline" href="/lab">Explore VPC and S3 lessons in Cloud Lab →</Link>
       )}
 
       {p.rules.length > 0 && (

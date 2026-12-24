@@ -15,15 +15,15 @@ import { PRICE, SITE_URL, examProduct, faqPage, graph } from "@/lib/seo";
 // Public exam guide: the page people land on from search and AI answers. Answer first, facts in a table, real
 // sample questions with full explanations, a study plan and a FAQ, then a way into the free trial.
 
-const updated = new Date(`${GUIDE_UPDATED}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const updated = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
 export const revalidate = 3600; // picks up admin edits to the sample questions within the hour
 
 export async function generateMetadata({ params }: PageProps<"/exams/[exam]">): Promise<Metadata> {
   const exam = getExam((await params).exam);
   if (!exam) return {};
-  const title = `${exam.code} Practice Exam & Study Guide (${new Date(GUIDE_UPDATED).getUTCFullYear()}): ${exam.name}`;
-  const description = `${exam.name} (${exam.code}): exam format, passing score, domains, a study plan and ${SAMPLE_COUNT} free practice questions with full explanations.`;
+  const title = exam.slug === "aif-c01" ? `AWS AI Practitioner Practice Exam (AIF-C01) | ${FREE_TRIAL_QUESTIONS} Free Questions` : `${exam.code} Practice Exam & Study Guide (${new Date(GUIDE_UPDATED).getUTCFullYear()}): ${exam.name}`;
+  const description = exam.slug === "aif-c01" ? `Try ${FREE_TRIAL_QUESTIONS} free AIF-C01 questions with Mia, your AI tutor. Find weak spots, review five exam domains and follow a 14-day study plan. No card required.` : `${exam.name} (${exam.code}): exam format, passing score, domains, a study plan and ${SAMPLE_COUNT} free practice questions with full explanations.`;
   return { title: { absolute: title }, description, alternates: { canonical: `/exams/${exam.slug}` }, openGraph: { title, description, type: "article" } };
 }
 
@@ -42,6 +42,7 @@ export default async function ExamGuide({ params }: PageProps<"/exams/[exam]">) 
   const exam = getExam(slug);
   const guide = GUIDES[slug];
   if (!exam || !guide) notFound();
+  const modified = slug === "aif-c01" ? "2026-12-24" : GUIDE_UPDATED;
   const bank = questionsFor(slug).length;
   const samples = samplesFor(slug);
   const others = EXAM_LIST.filter((e) => e.slug !== slug);
@@ -65,7 +66,7 @@ export default async function ExamGuide({ params }: PageProps<"/exams/[exam]">) 
       "@type": "Article",
       headline: `${exam.code} Practice Exam & Study Guide`,
       about: exam.name,
-      dateModified: GUIDE_UPDATED,
+      dateModified: modified,
       url,
       author: { "@id": `${SITE_URL}/#org` },
       publisher: { "@id": `${SITE_URL}/#org` },
@@ -86,16 +87,29 @@ export default async function ExamGuide({ params }: PageProps<"/exams/[exam]">) 
       <JsonLd data={structured} />
 
       {/* Answer first */}
-      <p className="eyebrow">{exam.vendor} · {exam.code} · Exam guide · Updated {updated}</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{exam.code} Practice Exam &amp; Study Guide</h1>
+      <p className="eyebrow">{exam.vendor} · {exam.code} · Exam guide · Updated {updated(modified)}</p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{slug === "aif-c01" ? "AWS AI Practitioner (AIF-C01)" : exam.code} Practice Exam &amp; Study Guide</h1>
       <p className="mt-1 text-lg font-semibold text-soft">{exam.name}</p>
       <p className="mt-5 text-[17px] leading-relaxed">{guide.summary}</p>
       <p className="mt-3 text-soft"><b className="text-ink">Who it&apos;s for:</b> {guide.audience}</p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <TrialButton slug={slug} label={`Try ${FREE_TRIAL_QUESTIONS} free practice questions`} />
+        {slug === "aif-c01" && <a href="#plan" className="btn-ghost">Follow the 14-day plan</a>}
         <a href="#samples" className="btn-ghost">See sample questions below</a>
       </div>
       <p className="mt-2 text-sm text-muted">No account or payment card needed.</p>
+
+      {slug === "aif-c01" && (
+        <aside className="mt-6 rounded-xl bg-brand-soft p-5">
+          <Link className="font-extrabold text-brand underline" href="/guides/aif-c01-cheat-sheet">AIF-C01 visual cheat sheet →</Link>
+          <p className="mt-2">Follow one customer request through all five exam domains, then review the decisions behind it.</p>
+          <ul className="mt-3 grid gap-2 text-sm font-bold text-brand">
+            <li><Link href="/guides/rag-vs-fine-tuning">RAG vs fine-tuning</Link></li>
+            <li><Link href="/guides/bedrock-agents-vs-knowledge-bases">Bedrock Agents vs Knowledge Bases</Link></li>
+            <li><Link href="/guides/bedrock-guardrails-examples">Guardrails and responsible AI</Link></li>
+          </ul>
+        </aside>
+      )}
 
       {/* Facts */}
       <section className="mt-12" aria-labelledby="facts">
@@ -111,7 +125,7 @@ export default async function ExamGuide({ params }: PageProps<"/exams/[exam]">) 
           </tbody>
         </table>
         <p className="mt-2 text-sm text-muted">
-          From the <a className="text-brand hover:underline" href={guide.officialUrl} rel="noopener" target="_blank">official AWS exam page</a>. Fees vary by country; check when you book.
+          From the <a className="text-brand hover:underline" href={guide.officialUrl} rel="noopener" target="_blank">official AWS exam page</a>. Fees vary by country. <Link className="text-brand underline" href="/guides/aws-exam-cost-format-passing-score#calculator">Estimate your exam and retake costs</Link>.
         </p>
       </section>
 
@@ -173,6 +187,7 @@ export default async function ExamGuide({ params }: PageProps<"/exams/[exam]">) 
       {/* Plan */}
       <section className="mt-12" aria-labelledby="plan">
         <h2 id="plan" className="text-2xl font-extrabold">How to study for {exam.code}: a {guide.studyWeeks} plan</h2>
+        {slug === "aif-c01" && <p className="mt-3 text-soft">Start with the free diagnostic. If a topic is new, spend an extra day on it. Use the <Link href="/guides/aws-retired-services-exam#changes" className="text-brand underline">service change tracker</Link> when older study materials name an unfamiliar service.</p>}
         <ol className="mt-5 grid gap-3">
           {guide.plan.map((p, i) => (
             <li key={p.title} className="flex gap-4">

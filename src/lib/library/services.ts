@@ -176,14 +176,14 @@ export const SERVICES: ServiceSheet[] = [
     title: "Amazon VPC Cheat Sheet",
     metaTitle: "Amazon VPC Cheat Sheet (2026): Subnets, NAT, Endpoints, Peering & Exam Tips",
     description: "Amazon VPC for AWS exams: public and private subnets, route tables, NAT gateways, security groups vs network ACLs, VPC endpoints, peering and Transit Gateway, with a diagram and free questions.",
-    published: P, reviewed: P,
+    published: P, reviewed: "2026-12-24",
     answer: "Amazon VPC (Virtual Private Cloud) is your own isolated network in an AWS Region. You choose its IP range, split it into subnets in each Availability Zone, and control traffic with route tables, security groups and network ACLs. A subnet is public if its route table sends internet traffic to an internet gateway; private subnets reach out through a NAT gateway.",
     sections: [
       { id: "building-blocks", heading: "Building blocks", table: { head: ["Component", "What it does"], rows: [
         ["Subnet", "A range of IPs in one Availability Zone. Spread subnets across AZs for high availability."],
         ["Route table", "Decides where traffic leaves a subnet. The local route lets everything in the VPC talk."],
         ["Internet gateway", "Connects the VPC to the internet. A subnet with a 0.0.0.0/0 route to it is public."],
-        ["NAT gateway", "Lets instances in private subnets start outbound IPv4 connections without being reachable from the internet. Lives in a public subnet; use one per AZ for resilience."],
+        ["NAT gateway", "Lets instances in private subnets start outbound IPv4 connections without being reachable from the internet. For a zonal public NAT gateway, use a public subnet in each active AZ. Regional NAT gateways can span AZs."],
         ["Egress-only internet gateway", "Outbound-only internet access for IPv6."],
         ["Security group", "Stateful firewall on a network interface. Allow rules only; return traffic is allowed automatically."],
         ["Network ACL", "Stateless firewall on a subnet. Allow and deny rules, evaluated in number order; return traffic needs its own rule."],
@@ -209,7 +209,7 @@ export const SERVICES: ServiceSheet[] = [
         ["igw", "Internet gateway", "network", "vpc", "Connects the VPC to the internet; the public subnet's route table points 0.0.0.0/0 here."],
         ["alb", "Load balancer", "network", "pub", "Accepts internet traffic and forwards it to private instances."],
         ["app", "App servers", "compute", "priv", "Have no public IPs; only the load balancer can reach them."],
-        ["nat", "NAT gateway", "network", "pub", "Lets private instances download patches without being reachable from the internet."],
+        ["nat", "Zonal NAT gateway", "network", "pub", "Lets private instances download patches without being reachable from the internet."],
         ["s3", "Amazon S3", "storage", null, "Reached privately through a gateway endpoint."],
       ],
       [
@@ -220,7 +220,7 @@ export const SERVICES: ServiceSheet[] = [
         ["app", "s3", "5. Private S3 access", "A gateway endpoint adds an S3 prefix-list route to the private route table, so S3 traffic never crosses the internet and avoids NAT data-processing charges."],
       ]),
     rules: [
-      "Private instances need outbound internet (patches) but no inbound → NAT gateway in a public subnet, one per AZ for HA.",
+      "Private instances need outbound internet (patches) but no inbound → public NAT gateway. For zonal deployments, use one per active AZ for resilience.",
       "Block a specific IP address → network ACL deny rule (security groups can't deny).",
       "Private access to S3 or DynamoDB without NAT costs → gateway endpoint.",
       "Private access to other AWS services (SQS, KMS, Secrets Manager) → interface endpoint.",
@@ -230,10 +230,11 @@ export const SERVICES: ServiceSheet[] = [
     faq: [
       ["What makes a subnet public?", "Its route table has a route for internet traffic (0.0.0.0/0, or ::/0 for IPv6) to an internet gateway. Instances also need a public IP or Elastic IP to be reachable."],
       ["Is VPC peering transitive?", "No. If VPC A peers with B and B peers with C, A can't reach C through B. Use a direct peering or AWS Transit Gateway."],
-      ["Do I need a NAT gateway in every AZ?", "For high availability, yes. A NAT gateway lives in one AZ; if that AZ fails, private subnets in other AZs that route through it lose internet access."],
+      ["Do I need a NAT gateway in every AZ?", "With zonal NAT gateways, route each private subnet to a gateway in the same AZ for resilience. A regional NAT gateway can automatically expand across AZs using one gateway ID and needs no public subnet to host it."],
     ],
     samples: { match: /\bVPC\b|NAT gateway|subnet/i, topic: /VPC|^Networking|Private Connectivity|Network Security/ },
     references: [
+      { title: "Regional NAT gateways", url: "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html" },
       { title: "What is Amazon VPC?", url: "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html" },
       { title: "Gateway endpoints", url: "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html" },
       { title: "Network ACLs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html" },
